@@ -39,6 +39,8 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.invoke('defaulttemplate:read', workspacePath, dirPath, ownOnly),
   writeDefaultTemplate: (folderPath, templateName) =>
     ipcRenderer.invoke('defaulttemplate:write', folderPath, templateName),
+  readFolderScaffold: (folderPath) => ipcRenderer.invoke('folderscaffold:read', folderPath),
+  writeFolderScaffold: (folderPath, files) => ipcRenderer.invoke('folderscaffold:write', folderPath, files),
   ensureSnippet: (workspacePath, category, title) => ipcRenderer.invoke('snippets:ensure', workspacePath, category, title),
 
   readDict: (workspacePath) => ipcRenderer.invoke('dict:read', workspacePath),

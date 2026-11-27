@@ -34,6 +34,8 @@ import {
   writeAutoCategory,
   readDefaultTemplate,
   writeDefaultTemplate,
+  readFolderScaffold,
+  writeFolderScaffold,
   ensureSnippet,
   DICT_DIR_NAME,
   readDictFile,
@@ -561,6 +563,14 @@ ipcMain.handle('defaulttemplate:read', (_event, workspacePath, dirPath, ownOnly)
 
 ipcMain.handle('defaulttemplate:write', (_event, folderPath, templateName) => {
   writeDefaultTemplate(folderPath, templateName)
+})
+
+ipcMain.handle('folderscaffold:read', (_event, folderPath) => {
+  return readFolderScaffold(folderPath)
+})
+
+ipcMain.handle('folderscaffold:write', (_event, folderPath, files) => {
+  writeFolderScaffold(folderPath, files)
 })
 
 ipcMain.handle('snippets:ensure', (_event, workspacePath, category, title) => {

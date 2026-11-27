@@ -26,6 +26,7 @@ import { CharCountBar } from './components/CharCountBar.jsx'
 import { Magnifier } from './components/Magnifier.jsx'
 import { stripLeadingNumber } from './lib/displayName.js'
 import { formatKeywordLines, parseKeywordInput } from './lib/autoCategory.js'
+import { formatScaffoldLines, parseScaffoldInput } from './lib/folderScaffold.js'
 import { NO_TEMPLATE } from './lib/defaultTemplate.js'
 import { buildMonoStack } from './lib/monoFont.js'
 import './App.css'
@@ -100,6 +101,7 @@ export default function App() {
     moveFile,
     saveAutoCategory,
     saveDefaultTemplate,
+    saveFolderScaffold,
     importFiles,
     setMode,
     promptRequest,
@@ -301,6 +303,33 @@ export default function App() {
     }
   }
 
+  // 폴더 우클릭 → "새 폴더 구성 설정…": 이 폴더 안에 하위 폴더를 만들 때 새 폴더 안에 자동으로 만들 문서 이름을 정한다
+  // (규칙은 lib/folderScaffold.js). 한 줄에 하나, 비우면 해제. 이 폴더 바로 아래에 만드는 폴더에만 적용된다.
+  const handleFolderScaffold = async (folderPath, folderName) => {
+    const own = (await getApi().readFolderScaffold?.(folderPath)) ?? []
+    const result = await requestPrompt({
+      title: `새 폴더 구성 — ${folderName}`,
+      confirmLabel: '저장',
+      fields: [
+        {
+          key: 'files',
+          label: '새 폴더에 자동으로 만들 문서 이름 (한 줄에 하나, 비우면 해제, 확인은 Ctrl+Enter) — 이 폴더 안에 하위 폴더를 만들 때 그 안에 이 문서들이 순서대로 만들어집니다(이 폴더 바로 아래에 만드는 폴더에만 적용)',
+          placeholder: '예:\n01 페르소나\n02 유저노트\n03 입력',
+          defaultValue: formatScaffoldLines(own),
+          required: false,
+          multiline: true,
+          rows: 8,
+        },
+      ],
+    })
+    if (!result) return
+    try {
+      await saveFolderScaffold(folderPath, parseScaffoldInput(result.files))
+    } catch (err) {
+      window.alert(`새 폴더 구성을 저장하지 못했습니다.\n\n${err.message}`)
+    }
+  }
+
   // 폴더 우클릭 → "자동 분류 설정…": 이 폴더 아래에서 새 문서를 만들 때 폴더·문서 이름에서 읽어들일 글자를
   // 입력받는다(규칙은 lib/autoCategory.js). 쉼표로 구분하고 비우면 해제. 이미 저장된 글자는 입력칸에 채워 보여
   // 주고, 이 폴더에는 설정이 없고 윗 폴더의 설정이 적용 중이면 그 사실을 안내한다.
@@ -415,6 +444,7 @@ export default function App() {
             onMove={handleMove}
             onAutoCategory={handleAutoCategory}
             onDefaultTemplate={handleDefaultTemplate}
+            onFolderScaffold={handleFolderScaffold}
             onImportFiles={importFiles}
             onImportImages={importImageFiles}
             docIndex={docIndex}

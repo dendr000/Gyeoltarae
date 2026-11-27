@@ -1685,6 +1685,11 @@ export const useAppStore = create((set, get) => ({
     await getApi().writeDefaultTemplate(folderPath, templateName)
   },
 
+  // 폴더의 "새 폴더 구성"(하위 폴더를 만들 때 자동으로 만들 문서 이름 목록)을 저장한다. 빈 목록이면 해제.
+  async saveFolderScaffold(folderPath, files) {
+    await getApi().writeFolderScaffold(folderPath, files)
+  },
+
   // 폴더의 "자동 분류" 설정(읽어들일 글자 목록)을 저장한다. 빈 목록이면 해제. 폴더 안의 숨김 파일에 저장되어
   // 폴더를 옮기거나 이름을 바꿔도 따라간다(electron/fileSystem.js 의 writeAutoCategory).
   async saveAutoCategory(folderPath, keywords) {
@@ -1714,8 +1719,26 @@ export const useAppStore = create((set, get) => ({
       return
     }
     const api = getApi()
-    await api.createFolder(dirPath, name)
+    // 폴더에 "새 폴더 구성"이 설정돼 있으면(lib/folderScaffold.js) 새 폴더 안에 그 문서들을 만들고 첫 문서를 연다.
+    const scaffoldFiles = (await api.readFolderScaffold?.(dirPath)) ?? []
+    const folderPath = await api.createFolder(dirPath, name)
+    if (scaffoldFiles.length === 0) {
+      await get().refreshTree()
+      return
+    }
+    let firstPath = null
+    let firstName = null
+    for (const docName of scaffoldFiles) {
+      const filePath = await api.createFile(folderPath, docName)
+      await writeAutoCategoryTags(api, filePath, folderPath)
+      if (firstPath === null) {
+        firstPath = filePath
+        firstName = docName
+      }
+    }
     await get().refreshTree()
+    await get().rebuildIndexes()
+    await get().openFile(firstPath, firstName)
   },
 
   // Auto-scaffold triggered by createFolder when the parent is 소설/웹툰/만화:

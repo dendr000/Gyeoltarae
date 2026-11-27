@@ -421,6 +421,33 @@ export function writeDefaultTemplate(folderPath, templateName) {
 `, 'utf-8')
 }
 
+// 폴더별 "새 폴더 구성" 설정 — 그 폴더 안에 하위 폴더를 만들 때 새 폴더 안에 자동으로 만들 문서 이름 목록. 그 폴더
+// 안의 숨김 파일 하나에 { "files": [...] } 로 저장한다. 윗 폴더로 올라가며 찾지 않고 그 폴더 자신의 설정만 읽는다
+// (설정 폴더 바로 아래에 만드는 폴더에만 적용). 규칙과 이름은 src/lib/folderScaffold.js(파일 이름도 같아야 하며 시험이 확인한다).
+export const FOLDER_SCAFFOLD_FILE_NAME = '.wikidesk-folder-scaffold.json'
+
+// 설정 파일에서 문서 이름 목록을 읽는다. 파일이 없거나 망가졌거나 모양이 틀리면 빈 목록. 문자열이 아닌 항목·빈 항목은 버린다.
+export function readFolderScaffold(folderPath) {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(folderPath, FOLDER_SCAFFOLD_FILE_NAME), 'utf-8'))
+    if (!Array.isArray(data?.files)) return []
+    return data.files.filter((n) => typeof n === 'string' && n.trim()).map((n) => n.trim())
+  } catch {
+    return []
+  }
+}
+
+// 설정을 쓴다. 목록이 비면 설정 파일을 지워서 해제한다.
+export function writeFolderScaffold(folderPath, files) {
+  const cleaned = [...new Set((files ?? []).map((n) => String(n).trim()).filter(Boolean))]
+  const file = path.join(folderPath, FOLDER_SCAFFOLD_FILE_NAME)
+  if (cleaned.length === 0) {
+    fs.rmSync(file, { force: true })
+    return
+  }
+  fs.writeFileSync(file, `${JSON.stringify({ files: cleaned }, null, 2)}\n`, 'utf-8')
+}
+
 // 각 상용구 폴더의 순서 목록 파일(추천 팝업의 후보 순서를 정함)의 내용 — { 폴더 이름: 글 }. 파일이 없는
 // 폴더는 키가 없다. 규칙과 해석은 src/lib/snippetOrder.js(파일 이름도 같아야 하며 시험이 확인한다).
 // 여기서는 읽기만 한다: 렌더러가 없는 파일을 읽으려 하면 IPC 오류가 쌓이므로 존재를 확인하고 읽는 건

@@ -127,7 +127,8 @@ const CATEGORIES_DIR_NAME = '.wikidesk-categories'
 const DATA_DIR_NAME = '.wikidesk-data'
 const SNIPPETS_DIR_NAME = '.wikidesk-snippets'
 const AUTO_CATEGORY_FILE = '.wikidesk-auto-category.json' // electron/fileSystem.js 의 AUTO_CATEGORY_FILE_NAME 과 같다
-const DEFAULT_TEMPLATE_FILE = '.wikidesk-default-template.json' // electron/fileSystem.js 의 DEFAULT_TEMPLATE_FILE_NAME 과 같다
+const FOLDER_SCAFFOLD_FILE = '.wikidesk-folder-scaffold.json' // electron/fileSystem.js 의 FOLDER_SCAFFOLD_FILE_NAME 과 같다
+const DEFAULT_TEMPLATE_FILE ='.wikidesk-default-template.json' // electron/fileSystem.js 의 DEFAULT_TEMPLATE_FILE_NAME 과 같다
 const DICT_DIR_NAME = '.wikidesk-dict'
 const TEMPLATES_DIR_NAME = '.wikidesk-templates'
 const IMAGES_DIR_NAME = '.wikidesk-images'
@@ -346,6 +347,22 @@ export function createMockApi() {
       const key = `${folderPath}/${DEFAULT_TEMPLATE_FILE}`
       if (!name) delete sampleDocs[key]
       else sampleDocs[key] = JSON.stringify({ template: name })
+    },
+    // 폴더별 새 폴더 구성 설정 — electron/fileSystem.js 의 readFolderScaffold/writeFolderScaffold 와 같은 규칙
+    // (폴더 안의 숨김 파일, 그 폴더 자신의 설정만, 빈 목록은 해제).
+    async readFolderScaffold(folderPath) {
+      try {
+        const data = JSON.parse(sampleDocs[`${folderPath}/${FOLDER_SCAFFOLD_FILE}`] ?? 'null')
+        return Array.isArray(data?.files) ? data.files.filter((n) => typeof n === 'string' && n.trim()).map((n) => n.trim()) : []
+      } catch {
+        return []
+      }
+    },
+    async writeFolderScaffold(folderPath, files) {
+      const cleaned = [...new Set((files ?? []).map((n) => String(n).trim()).filter(Boolean))]
+      const key = `${folderPath}/${FOLDER_SCAFFOLD_FILE}`
+      if (cleaned.length === 0) delete sampleDocs[key]
+      else sampleDocs[key] = JSON.stringify({ files: cleaned })
     },
     // 폴더별 순서 목록 파일(_순서.txt) 내용 — electron/fileSystem.js 의 readSnippetOrders 와 같은 모양.
     async readSnippetOrders(workspacePath) {
