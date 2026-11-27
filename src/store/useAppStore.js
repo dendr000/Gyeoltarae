@@ -1727,18 +1727,19 @@ export const useAppStore = create((set, get) => ({
       return
     }
     let firstPath = null
-    let firstName = null
-    for (const docName of scaffoldFiles) {
-      const filePath = await api.createFile(folderPath, docName)
-      await writeAutoCategoryTags(api, filePath, folderPath)
-      if (firstPath === null) {
-        firstPath = filePath
-        firstName = docName
+    try {
+      for (const docName of scaffoldFiles) {
+        const filePath = await api.createFile(folderPath, docName)
+        if (firstPath === null) firstPath = filePath
+        await writeAutoCategoryTags(api, filePath, folderPath)
       }
+    } finally {
+      // 중간에 실패해도 이미 만들어진 폴더·문서가 트리에 보이도록 갱신한다.
+      await get().refreshTree()
+      await get().rebuildIndexes()
     }
-    await get().refreshTree()
-    await get().rebuildIndexes()
-    await get().openFile(firstPath, firstName)
+    // 탭 제목은 실제로 만들어진 파일 이름에서 얻는다(이름이 겹쳐 ' (1)' 이 붙었을 수 있다).
+    await get().openFile(firstPath, basename(firstPath).replace(/\.md$/i, ''))
   },
 
   // Auto-scaffold triggered by createFolder when the parent is 소설/웹툰/만화:

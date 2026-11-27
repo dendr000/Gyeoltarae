@@ -57,3 +57,26 @@ describe('폴더 새 폴더 구성 — 하위 폴더를 만들 때 문서가 자
     expect(filePaths()).not.toContain(`${parent}/새 작품/01 페르소나.md`)
   })
 })
+
+describe('검수에서 찾은 경우', () => {
+  it('이름이 겹쳐도(대소문자만 달라도 이미 걸러짐, 금지 글자로 같아지는 경우) 문서가 모두 만들어지고 첫 문서가 열린다', async () => {
+    await ctx.state().saveFolderScaffold(parent, ['메모', '메모'])
+    await ctx.state().createFolder(parent, '새 작품')
+    expect(filePaths().filter((p) => p.startsWith(`${parent}/새 작품/`)).length).toBeGreaterThanOrEqual(1)
+    expect(ctx.state().openPath).toBe(`${parent}/새 작품/메모.md`)
+  })
+
+  it('만드는 중에 실패해도 만들어진 폴더가 트리에 보인다', async () => {
+    await ctx.state().saveFolderScaffold(parent, ['01 페르소나', '02 유저노트'])
+    const original = ctx.api.createFile
+    let calls = 0
+    ctx.api.createFile = async (...args) => {
+      calls += 1
+      if (calls === 2) throw new Error('실패')
+      return original.apply(ctx.api, args)
+    }
+    await expect(ctx.state().createFolder(parent, '반쪽 작품')).rejects.toThrow('실패')
+    ctx.api.createFile = original
+    expect(filePaths()).toContain(`${parent}/반쪽 작품/01 페르소나.md`)
+  })
+})

@@ -7,6 +7,7 @@
 ## [Unreleased]
 
 ### 수정 (Fixed)
+- 새 폴더 구성으로 문서를 만들다 중간에 실패해도, 이미 만들어진 폴더와 문서가 파일 트리에 바로 보이게 했고 탭 제목이 실제 파일 이름을 따르게 했다
 - Java 상용구 묶음의 추천 순서에서 `i` 를 쳤을 때 `interface` 가 `int` 보다 위에 오던 것을 고쳤다(이제 `int`, `interface`, `import`, `if` 순). 이미 설치한 폴더는 `_순서.txt` 에서 `int` 줄을 `interface` 위로 옮기면 된다. 이 PC 의 `D:\WikiDesk` 는 옮겨 두었다
 
 ### 변경 (Changed)
