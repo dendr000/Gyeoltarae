@@ -12,6 +12,7 @@ import { HTML_PACK } from './lang/html.js'
 import { JAVA_PACK } from './lang/java.js'
 import { JAVASCRIPT_PACK } from './lang/javascript.js'
 import { KOTLIN_PACK } from './lang/kotlin.js'
+import { LINUX_PACK } from './lang/linux.js'
 import { PHP_PACK } from './lang/php.js'
 import { PYTHON_PACK } from './lang/python.js'
 import { RUBY_PACK } from './lang/ruby.js'
@@ -36,4 +37,5 @@ export const LANGUAGE_PACKS = {
   php: PHP_PACK,
   ruby: RUBY_PACK,
   bash: BASH_PACK,
+  linux: LINUX_PACK,
 }

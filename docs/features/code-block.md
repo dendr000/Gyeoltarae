@@ -103,6 +103,7 @@ sel|     ← 여기서 추천 팝업이 뜬다 ("selx" 상용구 → SELECT * FR
 | C / C++ / C# | `c`, `c++`·`cpp`, `c#`·`csharp` | C / C++ / C# |
 | Go, Kotlin, PHP, Ruby, Rust, Swift | `go`·`golang`, `kotlin`·`kt`, `php`, `ruby`·`rb`, `rust`·`rs`, `swift` | 각 언어 |
 | HTML / XML / CSS / JSON / YAML / INI | `html`, `xml`, `css`, `json`, `yaml`·`yml`, `ini`·`toml` | 각 형식 |
+| Linux | `linux`, `리눅스` | Linux (Bash 와 같은 색) |
 | Bash / Dockerfile / Markdown / Diff | `bash`·`sh`·`shell`, `dockerfile`, `markdown`·`md`, `diff` | 각 형식 |
 
 - 이름을 비교할 때 공백·하이픈·밑줄·점·슬래시는 무시한다. (`No-SQL` = `nosql`, `node.js` = `nodejs`, `PL/SQL` = `plsql`)

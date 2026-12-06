@@ -5,7 +5,7 @@
 //   node scripts/install-snippet-pack.mjs sql-practice        (SQL 학습용 이름: emp, dept, student …)
 //   node scripts/install-snippet-pack.mjs commands            (슬래시 명령: /접기 /목차 /표 ...)
 //   node scripts/install-snippet-pack.mjs langs               (C++·Java·HTML·Python 등 언어 폴더 전부)
-//   node scripts/install-snippet-pack.mjs cpp                 (언어 하나만: cpp c java html css python javascript typescript csharp go kotlin rust swift php ruby bash)
+//   node scripts/install-snippet-pack.mjs cpp                 (언어 하나만: cpp c java html css python javascript typescript csharp go kotlin rust swift php ruby bash linux)
 //   node scripts/install-snippet-pack.mjs sql --dry-run       (아무것도 안 만들고 개수만 보여 줌)
 //   node scripts/install-snippet-pack.mjs sql --workspace D:\WikiDesk
 //   node scripts/install-snippet-pack.mjs langs --refresh     (처음 설치한 그대로인 단어의 본문만 새 묶음 내용으로 바꿈, 고친 것은 그대로)

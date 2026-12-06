@@ -1,4 +1,4 @@
-# 언어 상용구 묶음 (C++, Java, HTML, Python 등 16개)
+# 언어 상용구 묶음 (C++, Java, HTML, Python 등 17개)
 
 ## 한 줄 요약
 
@@ -8,8 +8,8 @@ C++·Java·HTML·Python 같은 프로그래밍 언어마다 **폴더 하나**를
 
 ```bash
 node scripts/install-snippet-pack.mjs langs --dry-run     # 미리보기 (아무것도 만들지 않고 개수만 보여 줌)
-node scripts/install-snippet-pack.mjs langs               # 16개 언어 전부 설치
-node scripts/install-snippet-pack.mjs cpp                 # 언어 하나만 (cpp c java html css python javascript typescript csharp go kotlin rust swift php ruby bash)
+node scripts/install-snippet-pack.mjs langs               # 17개 언어 전부 설치
+node scripts/install-snippet-pack.mjs cpp                 # 언어 하나만 (cpp c java html css python javascript typescript csharp go kotlin rust swift php ruby bash linux)
 node scripts/install-snippet-pack.mjs langs --workspace D:\WikiDesk
 ```
 
@@ -37,8 +37,9 @@ node scripts/install-snippet-pack.mjs langs --workspace D:\WikiDesk
 | `PHP` | `PHP` | 428 | 키워드, 내장 함수, 슈퍼글로벌, PDO·Laravel, 틀 75 |
 | `Ruby` | `Ruby`, `rb` | 409 | 키워드, 내장 메서드, Rails, 틀 72 |
 | `Bash` | `Bash`, `sh`, `shell` | 335 | 키워드, 리눅스 명령, 특수 변수(`$1`, `$@`), 틀 74 |
+| `Linux` | `Linux`, `리눅스` | 484 | Bash 폴더에 없는 리눅스 명령(시스템·네트워크·사용자·패키지·저장장치), 설정 파일·로그 이름, 시그널, 환경 변수, systemd 유닛 항목, 틀 52(`lx` 로 시작) |
 
-합계 6262개. 이 PC 의 `D:\WikiDesk` 에는 16개 폴더 전부를 설치했다(설치에 1분 반쯤 걸린다). 단어·틀의 전체 목록은 `scripts/snippet-packs/lang/<언어>.js`.
+합계 6746개(Linux 포함). 이 PC 의 `D:\WikiDesk` 에는 16개 폴더를 설치했고 Linux 는 새 앱으로 바꾼 뒤 설치한다(설치에 1분 반쯤 걸린다). 단어·틀의 전체 목록은 `scripts/snippet-packs/lang/<언어>.js`.
 
 ## 세 종류의 항목
 
@@ -103,7 +104,7 @@ node scripts/install-snippet-pack.mjs langs --workspace D:\WikiDesk
 
 ## 코드블록 색(뷰어 모드)
 
-문서에 ` ```C++ ` 처럼 언어 이름을 적으면 뷰어에서 VS Code 처럼 색이 입혀진다(`code-block.md`). 16개 언어 모두 같은 이름으로 칠해지는지 확인했다.
+문서에 ` ```C++ ` 처럼 언어 이름을 적으면 뷰어에서 VS Code 처럼 색이 입혀진다(`code-block.md`). 17개 언어 모두 같은 이름으로 칠해지는지 확인했다.
 
 - 이름은 대소문자·`-`·`_`·`.`·`/` 를 무시하고 별명도 받는다: `C++`/`cpp`/`CPP`/`hpp`/`C/C++`, `Java`/`JAVA`/`자바`, `HTML`/`htm`/`XHTML`, `Python`/`py`/`파이썬`, `JS`/`mjs`, `TS`, `C#`/`cs`/`dotnet`, `kt`, `rs`, `sh`/`shell` 등.
 - HTML 코드블록 안의 `<style>` 은 CSS 로, `<script>` 는 자바스크립트로 따로 칠한다.
@@ -130,7 +131,7 @@ node scripts/install-snippet-pack.mjs langs --workspace D:\WikiDesk
 
 ## 구현 위치
 
-- `scripts/snippet-packs/lang/*.js`(언어별 단어·틀), `lang/common.js`(`words`, `t`, `calls`, `languagePack` — 틀·호출 제목 중복·단어와 같은 틀 제목은 오류), `scripts/snippet-packs/langs.js`(16개 모음), `scripts/install-snippet-pack.mjs`(`langs`·언어 이름 설치, `--merge-order`, `--refresh`).
+- `scripts/snippet-packs/lang/*.js`(언어별 단어·틀), `lang/common.js`(`words`, `t`, `calls`, `languagePack` — 틀·호출 제목 중복·단어와 같은 틀 제목은 오류), `scripts/snippet-packs/langs.js`(17개 모음), `scripts/install-snippet-pack.mjs`(`langs`·언어 이름 설치, `--merge-order`, `--refresh`).
 - `src/lib/snippetLanguage.js` — 언어 폴더 규칙(`folderGrammar`, `snippetContextAt`, `scopeSnippetsToContext`). `src/lib/snippetMatch.js` — 코드블록 언어 폴더를 위로(`grammar` 옵션), 호출 항목 판별(`isCallEntry`), 스페이스바 치환에서 호출·이름 중간 일치 빼기(`findExactSnippetMatch` 의 `auto`·`wordBoundary`). `src/components/EditorPane.jsx` — 위 함수를 부르는 연결부.
 - `src/lib/codeHighlight.js`(언어 이름·별명), `src/App.css`(`.wiki-code .hljs-*` 색).
 - 테스트: `tests/scripts/langPacks.test.js`(데이터 규칙 160여 개·설치), `tests/lib/snippetLanguage.test.js`, `tests/lib/codeHighlight.test.js`(언어별 색).
@@ -144,3 +145,9 @@ node scripts/install-snippet-pack.mjs langs --workspace D:\WikiDesk
 - `-`, `|`, `[`, `(` 처럼 코드에서 늘 치는 글자로 시작하는 제목(`--help`, `||`, `[Serializable]`)은 일부러 뺐다. 칠 때마다 팝업이 뜨기 때문이다.
 - Windows 파일 이름에 못 쓰는 글자가 든 제목(`#[derive(Debug)]`, `println!`, `text/css`)은 앱이 `%XX` 로 바꿔 저장한다. 탐색기에서는 이름이 낯설게 보여도 앱 화면에는 제목 그대로 보인다.
 - 이 묶음을 지우려면 상용구 모달에서 항목을 지우거나 탐색기에서 `.wikidesk-snippets\<언어 폴더>` 를 삭제한다.
+
+## Linux 묶음 (2026-12-06)
+
+- 코드블록 이름 ` ```Linux `(또는 `리눅스`)는 Bash 와 같은 문법표로 칠하고 주석 단축키도 같다. 문법표가 같으므로 ` ```bash ` 블록에서도 Linux 폴더 상용구가 뜨고 그 반대도 같다.
+- 추천 팝업에 같은 단어가 두 번 뜨지 않도록 Bash 폴더에 있는 명령(`ls`, `grep`, `systemctl` 등)은 Linux 묶음에 넣지 않았다(시험이 확인). 틀 줄임말은 `lx`(예: `lxunit` systemd 서비스 파일, `lxapt`, `lxport`, `lxssh`)다.
+- 폴더 이름이 `Linux` 이므로 **앱을 새 버전으로 바꾼 뒤** 설치한다: `node scripts/install-snippet-pack.mjs linux`.

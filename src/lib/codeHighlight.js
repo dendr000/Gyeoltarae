@@ -76,6 +76,8 @@ const LANGUAGES = [
   { label: 'YAML', grammar: 'yaml', aliases: ['yaml', 'yml'] },
   { label: 'INI', grammar: 'ini', aliases: ['ini', 'toml', 'conf', 'properties'] },
   { label: 'Bash', grammar: 'bash', aliases: ['bash', 'sh', 'shell', 'shellscript', 'zsh', '쉘'] },
+  // Linux 는 언어가 아니라 운영체제지만, 코드블록에 ```Linux 로 쓰는 것은 셸 명령이라 Bash 문법표로 칠한다.
+  { label: 'Linux', grammar: 'bash', aliases: ['linux', '리눅스', 'gnulinux'] },
   { label: 'Dockerfile', grammar: 'dockerfile', aliases: ['dockerfile', 'docker', '도커'] },
   { label: 'Markdown', grammar: 'markdown', aliases: ['markdown', 'md'] },
   { label: 'Diff', grammar: 'diff', aliases: ['diff', 'patch'] },

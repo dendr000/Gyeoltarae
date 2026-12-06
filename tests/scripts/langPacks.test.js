@@ -11,7 +11,7 @@ import { calls, languagePack, t } from '../../scripts/snippet-packs/lang/common.
 const EXPECTED_GRAMMAR = {
   cpp: 'cpp', c: 'c', java: 'java', html: 'xml', css: 'css', python: 'python', javascript: 'javascript',
   typescript: 'typescript', csharp: 'csharp', go: 'go', kotlin: 'kotlin', rust: 'rust', swift: 'swift',
-  php: 'php', ruby: 'ruby', bash: 'bash',
+  php: 'php', ruby: 'ruby', bash: 'bash', linux: 'bash',
 }
 const titleOf = (entry) => (typeof entry === 'string' ? entry : entry.title)
 const contentOf = (entry) => (typeof entry === 'string' ? entry : entry.content)
@@ -19,7 +19,7 @@ const contentOf = (entry) => (typeof entry === 'string' ? entry : entry.content)
 const TYPED_ALL_THE_TIME = '[(-|,;:.=+*/<>{)}\'"'
 
 describe('언어 상용구 묶음 목록', () => {
-  it('요청한 언어(C++, Java, HTML, Python)를 포함해 16개 언어다', () => {
+  it('요청한 언어(C++, Java, HTML, Python)를 포함해 17개 언어다', () => {
     expect(Object.keys(LANGUAGE_PACKS).sort()).toEqual(Object.keys(EXPECTED_GRAMMAR).sort())
     for (const name of ['cpp', 'java', 'html', 'python']) expect(LANGUAGE_PACKS[name]).toBeDefined()
   })
@@ -189,7 +189,7 @@ describe('호출 항목 (printf -> printf();)', () => {
   it('모든 언어에 호출 항목이 있고, 커서 자리는 한 개 이하다', () => {
     for (const [key, pack] of Object.entries(LANGUAGE_PACKS)) {
       const found = callsOf(pack)
-      if (key === 'ruby' || key === 'bash' || key === 'html') continue
+      if (key === 'ruby' || key === 'bash' || key === 'linux' || key === 'html') continue
       expect(found.length, key).toBeGreaterThanOrEqual(5)
       for (const entry of found) expect(entry.content.split('{#}').length - 1, `${key}/${entry.title}`).toBeLessThanOrEqual(1)
     }
@@ -408,5 +408,31 @@ describe('자주 쓰는 순서 — 자주 쓰는 키워드가 드물게 쓰는 �
   it('C++ 에서 int 가 interface 급의 드문 이름보다 위다 (int 는 순서 목록의 앞쪽)', () => {
     const { order } = LANGUAGE_PACKS.cpp
     expect(order.indexOf('int')).toBeLessThan(20)
+  })
+})
+
+describe('Linux 묶음', () => {
+  const titles = (pack) => pack.entries.map(titleOf)
+
+  it('Bash 묶음과 같은 제목이 없다 (같은 문법표라 두 폴더가 한 코드블록에 같이 뜨므로 추천 팝업에 중복이 생긴다)', () => {
+    const bash = new Set(titles(LANGUAGE_PACKS.bash))
+    expect(titles(LANGUAGE_PACKS.linux).filter((title) => bash.has(title))).toEqual([])
+  })
+
+  it('틀 줄임말은 lx 로 시작하고 Bash 틀(sh)과 구분된다', () => {
+    const templates = LANGUAGE_PACKS.linux.entries.filter((e) => typeof e !== 'string')
+    for (const entry of templates) expect(entry.title, entry.title).toMatch(/^lx/)
+  })
+
+  it('틀의 커서 자리는 한 개 이하다', () => {
+    for (const entry of LANGUAGE_PACKS.linux.entries.filter((e) => typeof e !== 'string')) {
+      expect(entry.content.split('{#}').length - 1, entry.title).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('코드블록 이름 linux·리눅스는 Linux 로 읽고 Bash 문법표로 칠한다', () => {
+    for (const name of ['linux', 'Linux', '리눅스']) {
+      expect(resolveCodeLanguage(name), name).toEqual({ label: 'Linux', grammar: 'bash' })
+    }
   })
 })
