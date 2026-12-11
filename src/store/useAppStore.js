@@ -14,6 +14,7 @@ import { parseDictText } from '../lib/dictCycle.js'
 import { normalizeDictPair } from '../lib/dictEntry.js'
 import { clearScroll } from '../lib/scrollMemory.js'
 import { appendTocAndClearfix } from '../lib/workDocHeader.js'
+import { rewriteDocLinks, simulateDocIndex } from '../lib/docLinkRewrite.js'
 import { OPEN_TABS_STORAGE_KEY, parseOpenTabs, pickRestorable, serializeOpenTabs } from '../lib/tabRestore.js'
 import { ALL_FOLDER, diffDisabledFolders, nextFolderAfterClose, selectLoadableItems, summarizeSnippetFolders, withFolderEnabled } from '../lib/snippetScope.js'
 import { NO_TEMPLATE, chooseStartTemplate } from '../lib/defaultTemplate.js'
@@ -470,6 +471,16 @@ function findNodeByPath(nodes, targetPath) {
     }
   }
   return null
+}
+
+// 이름을 바꾸거나 옮기는 문서(폴더면 안의 모든 문서)의 Map(옛 경로 -> 새 경로). 폴더 경로의 앞부분만 새 경로로 바뀐다. 트리는 바꾸기 전 것이다.
+function collectDocMoves(tree, oldPath, newPath, type) {
+  const moves = new Map()
+  const node = findNodeByPath(tree, oldPath)
+  if (!node) return moves
+  const files = type === 'dir' ? flattenFiles(node.children ?? []) : node.type === 'file' ? [node] : []
+  for (const file of files) moves.set(file.path, `${newPath}${file.path.slice(oldPath.length)}`)
+  return moves
 }
 
 // The single [[분류:이름]] a folder under a work folder stands for — same
@@ -1831,9 +1842,66 @@ export const useAppStore = create((set, get) => ({
     return result
   },
 
-  async renameFile(filePath, newName, type) {
+  // 이름을 바꾸거나 옮기기 전에, 그 문서(폴더면 안의 문서들)를 가리키는 [[링크]] 가 몇 개 문서에 몇 군데 있는지 센다(확인창에 보이려고). 아무것도 바꾸지 않는다.
+  // kind: 'rename' (newName 필요) | 'move' (destDirPath 필요). 새 이름은 만들어 본 것이라 실제 저장 이름(금지 글자 정리 등)과 조금 다를 수 있다.
+  planDocLinkUpdate({ kind, filePath, type, newName, destDirPath }) {
+    const sep = filePath.includes('\\') ? '\\' : '/'
+    const base = kind === 'move' ? destDirPath : dirnameOf(filePath)
+    const leaf = kind === 'move' ? filePath.split(/[\\/]/).pop() : type === 'dir' ? newName : `${newName}.md`
+    const newPath = `${base}${sep}${leaf}`
+    const moves = collectDocMoves(get().tree, filePath, newPath, type)
+    if (moves.size === 0 || newPath === filePath) return { docs: 0, links: 0 }
+    const { docIndex, searchIndex, rawText, openPath } = get()
+    const newIndex = simulateDocIndex(docIndex, moves)
+    let docs = 0
+    let links = 0
+    for (const [path, entry] of Object.entries(searchIndex)) {
+      const text = path === openPath ? rawText : entry.content
+      const { count } = rewriteDocLinks(text, { oldIndex: docIndex, newIndex, moves })
+      if (count > 0) {
+        docs += 1
+        links += count
+      }
+    }
+    return { docs, links }
+  },
+
+  // 이름을 바꾼 뒤(또는 옮긴 뒤) 다른 문서의 [[링크]] 를 새 이름으로 고쳐 저장한다. 고치기 전의 글은 문서 기록에 사본으로 남기고,
+  // 열려 있는 탭의 글도 맞춘다. oldIndex 는 바꾸기 전의 문서 색인, moves 는 Map(옛 경로 -> 새 경로). 바꾼 { docs, links } 를 돌려준다.
+  async applyDocLinkUpdate(oldIndex, moves) {
+    const api = getApi()
+    await get().flushActiveTabToDisk()
+    const newIndex = simulateDocIndex(oldIndex, moves)
+    const rewritten = new Map()
+    let links = 0
+    for (const [path, entry] of Object.entries(get().searchIndex)) {
+      if (typeof entry.content !== 'string' || !entry.content.includes('[[')) continue
+      let content
+      try {
+        content = await api.readFile(path)
+      } catch {
+        continue
+      }
+      const result = rewriteDocLinks(content, { oldIndex, newIndex, moves })
+      if (result.count === 0) continue
+      await api.snapshotDocNow?.(path)
+      await api.writeFile(path, result.content)
+      rewritten.set(path, result.content)
+      links += result.count
+    }
+    if (rewritten.size === 0) return { docs: 0, links: 0 }
+    // 열려 있는 탭의 글도 방금 쓴 글로 바꾼다(안 그러면 그 탭이 나중에 저장되면서 옛 링크로 되돌려 버린다).
+    set((s) => {
+      const tabs = s.tabs.map((tab) => (rewritten.has(tab.openPath) ? { ...tab, rawText: rewritten.get(tab.openPath), isDirty: false } : tab))
+      return rewritten.has(s.openPath) ? { tabs, rawText: rewritten.get(s.openPath), isDirty: false } : { tabs }
+    })
+    return { docs: rewritten.size, links }
+  },
+
+  async renameFile(filePath, newName, type, { updateLinks = false } = {}) {
     const api = getApi()
     const oldCategoryName = type === 'dir' ? categoryNameForPath(filePath) : null
+    const linkBefore = updateLinks ? { oldIndex: get().docIndex, tree: get().tree } : null
     const newPath = await api.renameFile(filePath, newName)
     // 이름을 바꾼 파일/폴더를 가리키던 탭이 있으면(지금 보고 있는 탭이든 배경 탭이든, 폴더면
     // 그 안에 중첩된 파일을 가리키던 탭까지) 경로를 같이 갱신 — 안 그러면 그 탭은 이제
@@ -1881,14 +1949,17 @@ export const useAppStore = create((set, get) => ({
       }
     }
     await get().rebuildIndexes()
+    if (linkBefore) return get().applyDocLinkUpdate(linkBefore.oldIndex, collectDocMoves(linkBefore.tree, filePath, newPath, type))
+    return null
   },
 
   // 폴더/문서를 다른 위치로 옮김(우클릭 메뉴의 "다른 위치로 이동…") — 이름은 그대로 두고
   // 부모 폴더만 바뀐다는 점만 빼면 renameFile과 거의 같은 절차(탭 경로 갱신, 분류 태그
   // 캐스케이드)를 그대로 따름.
-  async moveFile(filePath, destDirPath, type) {
+  async moveFile(filePath, destDirPath, type, { updateLinks = false } = {}) {
     const api = getApi()
     const oldCategoryName = type === 'dir' ? categoryNameForPath(filePath) : null
+    const linkBefore = updateLinks ? { oldIndex: get().docIndex, tree: get().tree } : null
     const newPath = await api.moveFile(filePath, destDirPath)
     set((state) => {
       const tabs = state.tabs.map((t) => {
@@ -1912,6 +1983,8 @@ export const useAppStore = create((set, get) => ({
       }
     }
     await get().rebuildIndexes()
+    if (linkBefore) return get().applyDocLinkUpdate(linkBefore.oldIndex, collectDocMoves(linkBefore.tree, filePath, newPath, type))
+    return null
   },
 
   setMode(mode) {
