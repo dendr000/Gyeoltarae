@@ -305,9 +305,9 @@ export default function App() {
 
   // 이름을 바꾸거나 옮기면 깨질 [[링크]] 가 있을 때 묻는다: 'update'(이름과 링크를 함께), 'skip'(이름만), 'abort'(그만둠).
   // 가리키는 링크가 없으면 묻지 않고 'skip' 이다. 규칙은 lib/docLinkRewrite.js.
-  const askLinkUpdate = (plan, verb) => {
+  const askLinkUpdate = (plan, doing, verb) => {
     if (plan.docs === 0) return 'skip'
-    const first = `이 문서(폴더면 안의 문서)를 가리키는 링크가 ${plan.docs}개 문서의 ${plan.links}곳에 있습니다.\n\n[확인] ${verb}과 함께 링크도 새 이름으로 바꿉니다. 바꾸기 전의 글은 문서 기록에 남습니다.\n[취소] 다음 질문으로 넘어갑니다.`
+    const first = `이 문서(폴더면 안의 문서)를 가리키는 링크가 ${plan.docs}개 문서의 ${plan.links}곳에 있습니다.\n\n[확인] ${doing} 링크도 새 이름으로 바꿉니다. 바꾸기 전의 글은 문서 기록에 남습니다.\n[취소] 다음 질문으로 넘어갑니다.`
     if (window.confirm(first)) return 'update'
     return window.confirm(`링크는 그대로 두고 ${verb}만 할까요?\n(그러면 그 링크들은 없는 문서를 가리키게 됩니다. [취소]를 누르면 아무것도 바꾸지 않습니다.)`) ? 'skip' : 'abort'
   }
@@ -315,7 +315,7 @@ export default function App() {
   const handleRename = async (filePath, newName, type) => {
     try {
       const plan = useAppStore.getState().planDocLinkUpdate({ kind: 'rename', filePath, type, newName })
-      const choice = askLinkUpdate(plan, '이름 바꾸기')
+      const choice = askLinkUpdate(plan, '이름을 바꾸면서', '이름 바꾸기')
       if (choice === 'abort') return
       const result = await renameFile(filePath, newName, type, { updateLinks: choice === 'update' })
       if (result?.docs > 0) window.alert(`문서 ${result.docs}개의 링크 ${result.links}곳을 함께 바꿨습니다.`)
@@ -387,7 +387,7 @@ export default function App() {
   const handleMove = async (filePath, destDirPath, type) => {
     try {
       const plan = useAppStore.getState().planDocLinkUpdate({ kind: 'move', filePath, type, destDirPath })
-      const choice = askLinkUpdate(plan, '이동')
+      const choice = askLinkUpdate(plan, '옮기면서', '이동')
       if (choice === 'abort') return
       const result = await moveFile(filePath, destDirPath, type, { updateLinks: choice === 'update' })
       if (result?.docs > 0) window.alert(`문서 ${result.docs}개의 링크 ${result.links}곳을 함께 바꿨습니다.`)

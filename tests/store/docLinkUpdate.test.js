@@ -68,6 +68,14 @@ describe('이름 바꾸기와 링크 갱신', () => {
     expect(store.getState().planDocLinkUpdate({ kind: 'rename', filePath: other, type: 'file', newName: '새이름' })).toEqual({ docs: 0, links: 0 })
   })
 
+  it('링크를 고친 뒤 색인도 새 글로 맞춰져, 이어서 바꿀 때 개수를 제대로 센다', async () => {
+    const { store, blue } = await setup()
+    await store.getState().renameFile(blue, '01 빨강', 'file', { updateLinks: true })
+    const red = store.getState().tree.flatMap((n) => n.children ?? [n]).find((n) => n.name === '01 빨강').path
+    const plan = store.getState().planDocLinkUpdate({ kind: 'rename', filePath: red, type: 'file', newName: '01 노랑' })
+    expect(plan).toEqual({ docs: 1, links: 2 })
+  })
+
   it('없는 경로는 plan 이 0개다', async () => {
     const { store } = await setup()
     expect(store.getState().planDocLinkUpdate({ kind: 'rename', filePath: `${ROOT}/없음.md`, type: 'file', newName: 'x' })).toEqual({ docs: 0, links: 0 })

@@ -1890,6 +1890,7 @@ export const useAppStore = create((set, get) => ({
       links += result.count
     }
     if (rewritten.size === 0) return { docs: 0, links: 0 }
+    await get().rebuildIndexes() // 색인의 글도 새 글로(이어서 이름을 바꿀 때 링크 개수를 옛 글로 세지 않게)
     // 열려 있는 탭의 글도 방금 쓴 글로 바꾼다(안 그러면 그 탭이 나중에 저장되면서 옛 링크로 되돌려 버린다).
     set((s) => {
       const tabs = s.tabs.map((tab) => (rewritten.has(tab.openPath) ? { ...tab, rawText: rewritten.get(tab.openPath), isDirty: false } : tab))
