@@ -13,6 +13,7 @@ import { stripLeadingNumber } from '../lib/displayName.js'
 import { parseDictText } from '../lib/dictCycle.js'
 import { normalizeDictPair } from '../lib/dictEntry.js'
 import { clearScroll } from '../lib/scrollMemory.js'
+import { appendTocAndClearfix } from '../lib/workDocHeader.js'
 import { ALL_FOLDER, diffDisabledFolders, nextFolderAfterClose, selectLoadableItems, summarizeSnippetFolders, withFolderEnabled } from '../lib/snippetScope.js'
 import { NO_TEMPLATE, chooseStartTemplate } from '../lib/defaultTemplate.js'
 import { buildScopeWordIndex, withWholeTop } from '../lib/scopeWords.js'
@@ -442,6 +443,12 @@ async function writeAutoCategoryTags(api, filePath, dirPath) {
   if (categoryNames.length === 0) return
   const current = await api.readFile(filePath)
   await api.writeFile(filePath, applyAutoCategoryTags(current, categoryNames))
+}
+
+// 작품 폴더 스캐폴드가 만든 문서: 분류 태그를 채운 다음 그 아래에 [목차] 와 [clearfix] 를 붙인다(lib/workDocHeader.js).
+async function writeWorkDocStart(api, filePath, dirPath) {
+  await writeAutoCategoryTags(api, filePath, dirPath)
+  await api.writeFile(filePath, appendTocAndClearfix(await api.readFile(filePath)))
 }
 
 function flattenFiles(nodes, acc = []) {
@@ -1754,11 +1761,11 @@ export const useAppStore = create((set, get) => ({
       const subPath = await api.createFolder(folderPath, subName)
       for (const docName of docNames) {
         const filePath = await api.createFile(subPath, docName)
-        await writeAutoCategoryTags(api, filePath, subPath)
+        await writeWorkDocStart(api, filePath, subPath)
       }
     }
     const overviewPath = await api.createFile(folderPath, folderName)
-    await writeAutoCategoryTags(api, overviewPath, folderPath)
+    await writeWorkDocStart(api, overviewPath, folderPath)
     await get().refreshTree()
     await get().rebuildIndexes()
     await get().openFile(overviewPath, folderName)

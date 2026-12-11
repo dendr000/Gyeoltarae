@@ -20,6 +20,23 @@ describe('작품 폴더 스캐폴드 (소설/웹툰/만화 밑에 새 폴더 만
     expect(namesOf(work, 'file')).toEqual(['이야기'])
   })
 
+  it('만들어진 모든 문서는 분류 태그 아래에 목차와 clearfix 가 들어 있다', async () => {
+    const { api, work } = await withWork()
+    const paths = [
+      `${work}/이야기.md`,
+      `${work}/주인공/능력.md`,
+      `${work}/주인공/아이템.md`,
+      `${work}/등장인물/00 주인공.md`,
+      `${work}/등장인물/01 파랑.md`,
+      `${work}/등장인물/04 빨강.md`,
+      `${work}/사전/설정.md`,
+    ]
+    for (const p of paths) {
+      const content = await api.readFile(p)
+      expect(content, p).toMatch(/\[\[분류:[^\]]+\]\]\n\n\[목차\]\n\[clearfix\]\n$/)
+    }
+  })
+
   it('등장인물 폴더에 00 주인공 문서가 01~04 색 이름 문서와 함께 들어 있다', async () => {
     const { store } = await withWork()
     const characters = findNode(store.getState().tree, '등장인물')
