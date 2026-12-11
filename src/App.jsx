@@ -22,6 +22,7 @@ import { ViewerPane } from './components/ViewerPane.jsx'
 import { PromptModal } from './components/PromptModal.jsx'
 import { ShortcutSettingsModal } from './components/ShortcutSettingsModal.jsx'
 import { DocCheckModal } from './components/DocCheckModal.jsx'
+import { DocHistoryModal } from './components/DocHistoryModal.jsx'
 import { CharCountBar } from './components/CharCountBar.jsx'
 import { Magnifier } from './components/Magnifier.jsx'
 import { stripLeadingNumber } from './lib/displayName.js'
@@ -48,6 +49,8 @@ export default function App() {
   const [shortcutModalOpen, setShortcutModalOpen] = useState(false)
   // 메뉴 "편집" > "문서 점검" 으로 여는 문서 점검 창.
   const [docCheckOpen, setDocCheckOpen] = useState(false)
+  // 메뉴 "편집" > "문서 기록" 으로 여는 문서 기록(저장 이력) 창.
+  const [docHistoryOpen, setDocHistoryOpen] = useState(false)
   // 편집기·코드블록 글꼴: 고른 글꼴을 CSS 변수 --mono 에 넣는다(index.css 의 기본값을 덮어씀). 기본이면 index.css 의 값 그대로다.
   const monoFont = useAppStore((s) => s.monoFont)
   useEffect(() => {
@@ -176,6 +179,11 @@ export default function App() {
 
   useEffect(() => {
     const unsubscribe = getApi().onMenuOpenDocCheck?.(() => setDocCheckOpen(true))
+    return unsubscribe
+  }, [])
+
+  useEffect(() => {
+    const unsubscribe = getApi().onMenuOpenDocHistory?.(() => setDocHistoryOpen(true))
     return unsubscribe
   }, [])
 
@@ -527,6 +535,7 @@ export default function App() {
       <Magnifier />
       {shortcutModalOpen && <ShortcutSettingsModal onClose={() => setShortcutModalOpen(false)} />}
       {docCheckOpen && <DocCheckModal onClose={() => setDocCheckOpen(false)} />}
+      {docHistoryOpen && <DocHistoryModal onClose={() => setDocHistoryOpen(false)} />}
       {promptRequest && (
         <PromptModal
           {...promptRequest}

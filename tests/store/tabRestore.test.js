@@ -100,16 +100,15 @@ describe('시작 시 탭 복원', () => {
   })
 
   it('탭을 열면 잠시 뒤 저장 항목에 기록된다', async () => {
-    vi.useFakeTimers()
-    try {
-      const data = installStorage()
-      const { store, state } = await freshStore()
-      const [a] = await firstTwoDocs(store)
-      await state().openFile(a.path, a.name)
-      await vi.advanceTimersByTimeAsync(400)
-      expect(JSON.parse(data[OPEN_TABS_STORAGE_KEY])).toEqual({ workspace: ROOT, paths: [a.path], active: a.path })
-    } finally {
-      vi.useRealTimers()
-    }
+    const data = installStorage()
+    const { store, state } = await freshStore()
+    const [a] = await firstTwoDocs(store)
+    await state().openFile(a.path, a.name)
+    // 0.3초 모아서 저장하므로 실제 시간으로 기다린다(가짜 시계는 모듈을 불러오는 시간이 길 때 어긋나 흔들렸다)
+    // 작업 폴더를 불러올 때 먼저 빈 목록이 저장될 수 있어서, 탭이 든 값이 될 때까지 기다린다
+    await vi.waitFor(() => expect(JSON.parse(data[OPEN_TABS_STORAGE_KEY] ?? '{}')).toEqual({ workspace: ROOT, paths: [a.path], active: a.path }), {
+      timeout: 3000,
+      interval: 50,
+    })
   })
 })

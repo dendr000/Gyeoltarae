@@ -3,6 +3,8 @@
 // preload bridge. Backed by an in-memory tree so the UI is fully previewable
 // without a real filesystem/Electron shell.
 
+import { isSnapshotId, pickSnapshotsToPrune, shouldSnapshot, snapshotTimeMs, uniqueSnapshotId } from '../../shared/docHistory.js'
+
 const SAMPLE_ROOT = '/mock/workspace'
 
 const sampleDocs = {
@@ -158,6 +160,25 @@ const IMAGE_MIME_TYPES = {
   '.bmp': 'image/bmp',
 }
 
+// 문서 이력(가짜): 문서 경로 -> [{ id, content }] (오래된 것 먼저). 규칙은 실제 앱과 같은 shared/docHistory.js 를 쓴다.
+const sampleHistory = new Map()
+
+function moveMockHistory(oldPath, newPath) {
+  if (!sampleHistory.has(oldPath) || sampleHistory.has(newPath)) return
+  sampleHistory.set(newPath, sampleHistory.get(oldPath))
+  sampleHistory.delete(oldPath)
+}
+
+function pushMockSnapshot(filePath, content, now) {
+  const list = sampleHistory.get(filePath) ?? []
+  const id = uniqueSnapshotId(now, list.map((s) => s.id))
+  list.push({ id, content })
+  list.sort((a, b) => (a.id < b.id ? -1 : 1))
+  const drop = new Set(pickSnapshotsToPrune(list.map((s) => s.id)))
+  sampleHistory.set(filePath, list.filter((s) => !drop.has(s.id)))
+  return id
+}
+
 // Shared by renameFile (same dir, new name) and moveFile (new dir, same
 // name) below — both are really "swap this path prefix for a new one,
 // carrying every descendant doc/folder along with it," same as a real
@@ -167,6 +188,7 @@ function movePathPrefix(oldPath, newPath) {
   if (!isFolder) {
     sampleDocs[newPath] = sampleDocs[oldPath]
     delete sampleDocs[oldPath]
+    moveMockHistory(oldPath, newPath)
     return newPath
   }
   sampleFolders.delete(oldPath)
@@ -183,6 +205,7 @@ function movePathPrefix(oldPath, newPath) {
     if (docPath.startsWith(oldPrefix)) {
       sampleDocs[newPrefix + docPath.slice(oldPrefix.length)] = sampleDocs[docPath]
       delete sampleDocs[docPath]
+      moveMockHistory(docPath, newPrefix + docPath.slice(oldPrefix.length))
     }
   }
   return newPath
@@ -193,6 +216,7 @@ export function createMockApi() {
   const watchListeners = new Set()
   let mockSettings = { sortFlip: false, typewriterZone: 0, headingHighlight: true, footnoteColor: true, restoreTabs: true, countNewlines: false, magnifierSize: 'normal' }
   const settingsListeners = new Set()
+  const historyOpenListeners = new Set()
 
   return {
     async chooseWorkspace() {
@@ -210,7 +234,26 @@ export function createMockApi() {
       return sampleDocs[filePath] ?? ''
     },
     async writeFile(filePath, content) {
+      const now = new Date()
+      const newest = sampleHistory.get(filePath)?.at(-1)
+      if (shouldSnapshot({ previous: sampleDocs[filePath], next: content, lastSnapshotMs: newest ? snapshotTimeMs(newest.id) : null, nowMs: now.getTime() })) {
+        pushMockSnapshot(filePath, sampleDocs[filePath], now)
+      }
       sampleDocs[filePath] = content
+    },
+    async listDocHistory(filePath) {
+      return [...(sampleHistory.get(filePath) ?? [])].reverse().map((s) => ({ id: s.id, size: new TextEncoder().encode(s.content).length }))
+    },
+    async readDocHistory(filePath, id) {
+      if (!isSnapshotId(id)) return null
+      return sampleHistory.get(filePath)?.find((s) => s.id === id)?.content ?? null
+    },
+    async snapshotDocNow(filePath) {
+      const current = sampleDocs[filePath]
+      if (!current) return null
+      const newest = sampleHistory.get(filePath)?.at(-1)
+      if (newest?.content === current) return newest.id
+      return pushMockSnapshot(filePath, current, new Date())
     },
     async createFile(dirPath, name) {
       const filePath = `${dirPath}/${name}.md`
@@ -514,6 +557,14 @@ export function createMockApi() {
     },
     onMenuOpenDocCheck() {
       return () => {}
+    },
+    // 브라우저 미리보기에는 메뉴가 없어서 __openDocHistory() 로 직접 연다(__setSettings 와 같은 방식).
+    onMenuOpenDocHistory(callback) {
+      historyOpenListeners.add(callback)
+      return () => historyOpenListeners.delete(callback)
+    },
+    __openDocHistory() {
+      for (const listener of historyOpenListeners) listener()
     },
     onMenuOpenSnippetLoad() {
       return () => {}

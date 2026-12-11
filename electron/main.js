@@ -10,6 +10,7 @@ import { createWatchScheduler } from './watchScheduler.js'
 import { createWatchProcess } from './watchProcess.js'
 import { createSettingsMenu } from './settingsMenu.js'
 import { ensureStarterCommands } from './starterSnippets.js'
+import { listSnapshots, moveHistory, readSnapshot, snapshotNow, writeDocWithHistory } from './docHistory.js'
 import { normalizeMagnifierSize } from '../shared/magnifier.js'
 import { normalizeTypewriterZone } from '../shared/typewriterZone.js'
 import {
@@ -304,6 +305,8 @@ function buildMenu() {
         { type: 'separator' },
         // 지금 열린 문서의 흔한 실수(닫히지 않은 코드블록·{{{·각주 등)를 모아 보여 주는 창(렌더러)을 연다. 규칙은 src/lib/docCheck.js.
         { label: '문서 점검', click: () => mainWindow?.webContents.send('menu:open-doc-check') },
+        // 지금 문서의 저장 이력(덮어쓰기 직전의 옛 글)을 보고 되돌리는 창(렌더러)을 연다. 규칙은 shared/docHistory.js.
+        { label: '문서 기록', click: () => mainWindow?.webContents.send('menu:open-doc-history') },
       ],
     },
     {
@@ -460,9 +463,15 @@ ipcMain.handle('file:read', (_event, filePath) => {
   return readDoc(filePath)
 })
 
+// 저장할 때 덮어쓰기 직전의 옛 글을 문서 이력으로 남긴다(규칙: shared/docHistory.js). 이력 처리가 실패해도 저장은 된다.
 ipcMain.handle('file:write', (_event, filePath, content) => {
-  writeDoc(filePath, content)
+  writeDocWithHistory(currentWorkspacePath, filePath, content)
 })
+
+// --- IPC: 문서 이력(메뉴 "편집" > "문서 기록") ---
+ipcMain.handle('history:list', (_event, filePath) => listSnapshots(currentWorkspacePath, filePath))
+ipcMain.handle('history:read', (_event, filePath, id) => readSnapshot(currentWorkspacePath, filePath, id))
+ipcMain.handle('history:snapshotNow', (_event, filePath) => snapshotNow(currentWorkspacePath, filePath))
 
 ipcMain.handle('file:create', (_event, dirPath, name) => {
   return createDoc(dirPath, name)
@@ -501,7 +510,9 @@ ipcMain.handle('file:rename', async (_event, oldPath, newName) => {
   // same close-before/reopen-after treatment applies here too.
   await stopWatching()
   try {
-    return renamePath(oldPath, newName)
+    const newPath = renamePath(oldPath, newName)
+    moveHistory(currentWorkspacePath, oldPath, newPath)
+    return newPath
   } finally {
     if (currentWorkspacePath) watchScheduler.request(currentWorkspacePath)
   }
@@ -511,7 +522,9 @@ ipcMain.handle('file:move', async (_event, sourcePath, destDirPath) => {
   // Same watcher-vs-directory-handle race as file:delete/file:rename above.
   await stopWatching()
   try {
-    return movePath(sourcePath, destDirPath)
+    const destPath = movePath(sourcePath, destDirPath)
+    moveHistory(currentWorkspacePath, sourcePath, destPath)
+    return destPath
   } finally {
     if (currentWorkspacePath) watchScheduler.request(currentWorkspacePath)
   }

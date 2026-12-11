@@ -828,6 +828,20 @@ export const useAppStore = create((set, get) => ({
     }
   },
 
+  // 문서 기록 창에서 고른 옛 글로 되돌린다. 되돌리기 전의 현재 글도 사본으로 남겨 되돌리기를 다시 되돌릴 수 있다. 되돌렸으면 true.
+  async restoreHistoryVersion(id) {
+    const api = getApi()
+    const { openPath } = get()
+    if (!openPath) return false
+    await get().flushActiveTabToDisk()
+    const content = await api.readDocHistory?.(openPath, id)
+    if (typeof content !== 'string') return false
+    await api.snapshotDocNow?.(openPath)
+    get().updateText(content)
+    await get().saveOpenFile()
+    return true
+  },
+
   // 지난번에 열려 있던 문서 탭과 보던 탭을 되살린다(설정 "시작 시 탭 복원", 기본 켜짐). 지워졌거나 이름이 바뀐 문서는 건너뛴다.
   // 규칙은 lib/tabRestore.js. 이미 열린 탭이 있으면 아무것도 하지 않는다. 실패해도 시작을 막지 않는다.
   async restoreOpenTabs() {

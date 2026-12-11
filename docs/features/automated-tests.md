@@ -129,6 +129,10 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/lib/tabRestore.test.js` | 탭 저장 글 만들기·읽기, 다른 작업 폴더·깨진 값, 없어진 문서 건너뛰기 | 순수 함수 |
 | `tests/store/tabRestore.test.js` | 시작 시 탭 복원(설정 끔, 없어진 문서, 이미 열린 탭, 저장 기록) | mockApi · 가짜 localStorage |
 | `tests/electron/restoreTabsMenu.test.js` | 설정 메뉴 "시작 시 탭 복원" 체크 상태·콜백 | 메뉴 정의 |
+| `tests/lib/docHistory.test.js` | 사본을 남길 조건(5분 간격·큰 삭제·같은 글), 사본 이름, 개수 한도, 상대 경로 | 순수 함수 |
+| `tests/electron/docHistory.test.js` | 저장 때 사본 생성·한도·되돌리기용 읽기·이름 바꾸기 따라가기·경로 탈출 막기 | 임시 폴더 |
+| `tests/store/docHistory.test.js` | 가짜 api 이력, 되돌리기(현재 글도 사본으로) | mockApi |
+| `tests/electron/docHistoryWiring.test.js` | 저장·이름 바꾸기·메뉴·통로 연결 | 소스 점검 |
 | `tests/store/fileOperations.test.js` | 작품 폴더 스캐폴드, 주인공 폴더 ↔ `00` 문서 연동, 분류 태그 갱신, 폴더 이동, 삭제 | mockApi |
 | `tests/store/tabs.test.js` | 탭 열기·닫기, 전환 시 저장 안 된 입력 보존, 폴더 이동·이름 변경 시 탭 경로 갱신 | mockApi |
 

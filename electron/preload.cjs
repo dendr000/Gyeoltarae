@@ -22,6 +22,11 @@ contextBridge.exposeInMainWorld('api', {
   moveFile: (sourcePath, destDirPath) => ipcRenderer.invoke('file:move', sourcePath, destDirPath),
   createFolder: (parentPath, name) => ipcRenderer.invoke('dir:create', parentPath, name),
 
+  // 문서 이력: 사본 목록(최신 먼저), 사본 글 읽기, 지금 디스크의 글을 사본으로 남기기
+  listDocHistory: (filePath) => ipcRenderer.invoke('history:list', filePath),
+  readDocHistory: (filePath, id) => ipcRenderer.invoke('history:read', filePath, id),
+  snapshotDocNow: (filePath) => ipcRenderer.invoke('history:snapshotNow', filePath),
+
   scanCategories: (workspacePath) => ipcRenderer.invoke('categories:scan', workspacePath),
   ensureCategoryPage: (workspacePath, categoryName) =>
     ipcRenderer.invoke('categories:ensure', workspacePath, categoryName),
@@ -72,6 +77,12 @@ contextBridge.exposeInMainWorld('api', {
     return () => ipcRenderer.removeListener('settings:changed', listener)
   },
 
+  // 메뉴 "편집" > "문서 기록" — 화면의 문서 기록 창을 연다.
+  onMenuOpenDocHistory: (callback) => {
+    const listener = () => callback()
+    ipcRenderer.on('menu:open-doc-history', listener)
+    return () => ipcRenderer.removeListener('menu:open-doc-history', listener)
+  },
   // 메뉴 "편집" > "문서 점검" — 화면의 문서 점검 창을 연다.
   onMenuOpenDocCheck: (callback) => {
     const listener = () => callback()

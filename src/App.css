@@ -4454,3 +4454,100 @@
   border-radius: 4px;
   background: var(--code-bg);
 }
+
+/* 문서 기록 창(메뉴 "편집" > "문서 기록") */
+.doc-history-panel {
+  width: min(860px, 94vw);
+}
+
+.doc-history-btn {
+  white-space: nowrap;
+}
+
+.doc-history-summary {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.doc-history-empty,
+.doc-history-note,
+.doc-history-message {
+  margin: 8px 0 0;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.doc-history-message {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.doc-history-body {
+  display: flex;
+  gap: 12px;
+  height: min(52vh, 420px);
+}
+
+.doc-history-list {
+  flex: none;
+  width: 200px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.doc-history-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  color: var(--text-h);
+  background: var(--bg-header);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.doc-history-item:hover {
+  background: var(--accent-bg);
+}
+
+.doc-history-item.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.doc-history-size {
+  opacity: 0.7;
+}
+
+.doc-history-preview {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.doc-history-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}

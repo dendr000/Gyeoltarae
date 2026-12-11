@@ -171,6 +171,7 @@ MediaWiki 계열 위키에서 템플릿 문서를 `{{subst:틀}}`로 한 번만 
 - **탭 순서 바꾸기**: Ctrl+Alt+← / → 로 지금 열린 탭을 한 칸씩 옮김(글 쓰는 중에도 됨, Alt+← / → 만은 편집기의 줄 처음/끝 이동 그대로). 탭을 마우스로 누른 채 ← / → 를 눌러도 그 탭이 옮겨 감. [`docs/features/tab-reorder.md`](docs/features/tab-reorder.md)
 - **Ctrl+N (새 문서)**: 지금 열린 문서가 있는 폴더에 새 문서 만들기 창을 띄움(열린 문서가 없으면 작업 폴더). 폴더별 "새 문서" 단추와 같은 창이고, 다른 창이 떠 있으면 무시함. [`docs/features/new-doc-shortcut.md`](docs/features/new-doc-shortcut.md)
 - **숫자패드 Enter 로 [br] 입력**: 문서 편집 모드에서 숫자패드 Enter 를 누르면 커서 자리에 `[br]` 이 들어감(그냥 Enter·Shift+Enter·Alt+Enter 는 그대로, 노트북의 Fn+Enter 는 키보드에 따라 됨). [`docs/features/br-shortcut.md`](docs/features/br-shortcut.md)
+- **문서 기록**: 저장할 때마다 덮어쓰기 직전의 옛 글을 남기고(문서마다 최근 50개) 메뉴 "편집 > 문서 기록"에서 보고 되돌림. [`docs/features/doc-history.md`](docs/features/doc-history.md)
 - **시작 시 탭 복원**: 앱을 켜면 지난번에 열어 둔 문서 탭과 보던 탭을 되살림(메뉴 "설정"에서 끌 수 있음, 기본 켜짐). [`docs/features/restore-tabs.md`](docs/features/restore-tabs.md)
 - **설정 메뉴**: 창 맨 위 메뉴의 "설정"에서 "정렬 뒤집기"를 켜고 끔(기본 꺼짐 = 항상 오름차순)과 "타자기 스크롤"을 고름. [`docs/features/settings-menu.md`](docs/features/settings-menu.md)
 - **Ctrl+Shift+` (묶음 정렬)**: 선택한 줄들을 묶음(맨 윗줄 + 딸린 들여쓴 줄) 단위로 이름순 정렬. `* 항목`·`1. 항목`·들여쓰기·빈 줄로 묶음을 나누고, 번호 목록은 번호를 제자리에 둠. [`docs/features/block-sort.md`](docs/features/block-sort.md)
