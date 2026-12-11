@@ -4354,6 +4354,11 @@
   padding-left: 52px;
 }
 
+.mobile-mode .tree-actions,
+.mobile-mode .tree-delete-btn {
+  display: none; /* 폰은 읽기 전용: 새 문서·새 폴더·삭제 버튼 숨김 */
+}
+
 .mobile-mode .wiki-heading-edit-link {
   display: none; /* 폰에서는 편집으로 이동하는 [편집] 링크를 숨긴다(읽기 전용) */
 }
