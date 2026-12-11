@@ -1646,8 +1646,8 @@ export function parseWikiText(
 
     const fileRefMatch = trimmed.match(FILE_REF_LINE_RE)
     if (fileRefMatch) {
-      flush()
-      htmlParts.push(renderImageBlock(fileRefMatch[1].trim(), fileRefMatch[2], imageIndex, docIndex))
+      // 목록 항목 바로 아래(빈 줄 없이)에 쓴 그림은 코드블록처럼 그 항목 안에 넣어 목록이 끊기지 않게 한다.
+      pushCodeBlock(renderImageBlock(fileRefMatch[1].trim(), fileRefMatch[2], imageIndex, docIndex))
       continue
     }
 
