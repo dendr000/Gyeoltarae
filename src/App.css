@@ -897,6 +897,11 @@
   margin: 2px 0;
 }
 
+/* 빈 줄로 나뉜 목록 블록 사이는 문단 사이(10px)와 같은 간격으로 띄운다. 목록 자체의 위아래 여백이 4px 뿐이라 빈 줄이 안 먹은 것처럼 붙어 보였다. */
+.wiki-list + .wiki-list {
+  margin-top: 10px;
+}
+
 .wiki-quote {
   margin: 8px 0;
   padding: 2px 14px;
