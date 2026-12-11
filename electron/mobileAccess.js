@@ -19,6 +19,12 @@ function describeListenError(err, port) {
   return '서버를 켜지 못했습니다. 다른 포트를 골라 다시 시도하세요.'
 }
 
+const VIRTUAL_INTERFACE = /vmware|virtualbox|vbox|vethernet|hyper-v|wsl|docker|vmnet|loopback|pseudo|bluetooth/i
+
+export function isVirtualInterface(name) {
+  return VIRTUAL_INTERFACE.test(String(name ?? ''))
+}
+
 export function createMobileAccess({ loadConfig, saveConfig, handlers, getWorkspace, distDir, host = '0.0.0.0', networkInterfaces = os.networkInterfaces }) {
   let server = null
   let running = false
@@ -35,14 +41,18 @@ export function createMobileAccess({ loadConfig, saveConfig, handlers, getWorksp
   }
 
   // 이 PC 의 사설 IPv4 주소들(폰이 접속할 수 있는 주소 후보).
+  // VMware·VirtualBox·Hyper-V·WSL·Docker 같은 가상 어댑터 주소는 폰이 닿을 수 없으므로 뺀다(진짜 주소가 하나도 없을 때만 보여 준다).
   function addresses(port) {
-    const out = []
-    for (const list of Object.values(networkInterfaces())) {
+    const real = []
+    const virtual = []
+    for (const [name, list] of Object.entries(networkInterfaces())) {
       for (const item of list ?? []) {
-        if (item.family === 'IPv4' && !item.internal && isPrivateAddress(item.address)) out.push({ ip: item.address, url: `http://${item.address}:${port}` })
+        if (item.family === 'IPv4' && !item.internal && isPrivateAddress(item.address)) {
+          ;(isVirtualInterface(name) ? virtual : real).push({ ip: item.address, name, url: `http://${item.address}:${port}` })
+        }
       }
     }
-    return out
+    return real.length > 0 ? real : virtual
   }
 
   function status() {

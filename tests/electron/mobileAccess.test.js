@@ -4,7 +4,7 @@ import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createMobileAccess, normalizePort } from '../../electron/mobileAccess.js'
+import { createMobileAccess, isVirtualInterface, normalizePort } from '../../electron/mobileAccess.js'
 
 // 켜기/끄기·포트·토큰 관리(설정 창이 부르는 쪽). 임시 폴더와 임의 포트만 쓴다.
 let tmp
@@ -37,7 +37,8 @@ function make(extra = {}) {
         { family: 'IPv6', address: 'fe80::1', internal: false },
       ],
       Loop: [{ family: 'IPv4', address: '127.0.0.1', internal: true }],
-      Docker: [{ family: 'IPv4', address: '172.20.0.1', internal: false }],
+      Lan2: [{ family: 'IPv4', address: '172.20.0.1', internal: false }],
+      'VMware Network Adapter VMnet8': [{ family: 'IPv4', address: '192.168.2.1', internal: false }],
       Public: [{ family: 'IPv4', address: '8.8.4.4', internal: false }],
     }),
     ...extra,
@@ -74,10 +75,24 @@ describe('상태', () => {
     expect(status.running).toBe(false)
     expect(status.port).toBe(config.mobilePort)
     expect(status.addresses).toEqual([
-      { ip: '192.168.0.10', url: `http://192.168.0.10:${config.mobilePort}` },
-      { ip: '172.20.0.1', url: `http://172.20.0.1:${config.mobilePort}` },
+      { ip: '192.168.0.10', name: 'Wi', url: `http://192.168.0.10:${config.mobilePort}` },
+      { ip: '172.20.0.1', name: 'Lan2', url: `http://172.20.0.1:${config.mobilePort}` },
     ])
     expect(JSON.stringify(status)).not.toMatch(/token/i)
+  })
+})
+
+describe('가상 어댑터', () => {
+  it('이름으로 가상 어댑터를 알아본다', () => {
+    for (const name of ['VMware Network Adapter VMnet1', 'vEthernet (WSL)', 'VirtualBox Host-Only', 'docker0', 'Bluetooth 네트워크']) expect(isVirtualInterface(name)).toBe(true)
+    for (const name of ['Wi-Fi', 'Ethernet', '이더넷', 'Tailscale', '', undefined]) expect(isVirtualInterface(name)).toBe(false)
+  })
+
+  it('가상 어댑터 주소는 목록에서 빼되, 진짜 주소가 하나도 없으면 가상 주소라도 보여 준다', () => {
+    const only = make({ networkInterfaces: () => ({ 'VMware Network Adapter VMnet1': [{ family: 'IPv4', address: '192.168.252.1', internal: false }] }) })
+    expect(only.status().addresses.map((a) => a.ip)).toEqual(['192.168.252.1'])
+    const mixed = make({ networkInterfaces: () => ({ 'VMware Network Adapter VMnet1': [{ family: 'IPv4', address: '192.168.252.1', internal: false }], 'Wi-Fi': [{ family: 'IPv4', address: '172.30.1.93', internal: false }] }) })
+    expect(mixed.status().addresses.map((a) => a.ip)).toEqual(['172.30.1.93'])
   })
 })
 

@@ -103,6 +103,7 @@ export function MobileAccessModal({ onClose }) {
                 {status.addresses.map((a) => (
                   <li key={a.ip}>
                     <code>{a.url}</code>
+                    {a.name && <span className="mobile-access-iface">{a.name}</span>}
                     <CopyButton text={a.url} onError={setMessage} />
                   </li>
                 ))}

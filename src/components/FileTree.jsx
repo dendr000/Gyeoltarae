@@ -5,36 +5,13 @@ import { getApi } from '../lib/api.js'
 import { TreeLabel } from './TreeLabel.jsx'
 import { docLinkFor } from '../lib/docLink.js'
 import { isMobileMode } from '../lib/mobileMode.js'
+import { isFolderOpen, rememberFolderOpen } from '../lib/treeOpenState.js'
 import { readFileAsBase64, IMPORTABLE_IMAGE_EXT } from '../lib/fileEncoding.js'
 
-// Which folders the user collapsed, by path — everything defaults to
-// expanded, so this only needs to remember the exceptions. Plain per-device
-// UI state (not document data), so localStorage is enough; a folder no one
-// touched stays expanded across restarts same as before, but one the user
-// explicitly collapsed stays collapsed instead of silently re-expanding.
-const COLLAPSED_STORAGE_KEY = 'wikidesk-collapsed-folders'
-
-function loadCollapsedPaths() {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(COLLAPSED_STORAGE_KEY) ?? '[]'))
-  } catch {
-    return new Set()
-  }
-}
-
-function setFolderCollapsed(path, collapsed) {
-  try {
-    const paths = loadCollapsedPaths()
-    if (collapsed) paths.add(path)
-    else paths.delete(path)
-    localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify([...paths]))
-  } catch {
-    /* localStorage unavailable — collapse state just won't persist */
-  }
-}
+// 폴더 펼침 기억은 lib/treeOpenState.js (PC: 접은 것만, 폰: 펼친 것만 기억).
 
 function TreeNode({ node, depth, onOpenFile, onCreateDoc, onCreateFolder, onDelete, onRename, onContextMenu, onCopyLink, openPath }) {
-  const [expanded, setExpanded] = useState(() => !loadCollapsedPaths().has(node.path))
+  const [expanded, setExpanded] = useState(() => isFolderOpen(node.path, isMobileMode()))
   const [renaming, setRenaming] = useState(false)
   const [draft, setDraft] = useState(node.name)
 
@@ -96,7 +73,7 @@ function TreeNode({ node, depth, onOpenFile, onCreateDoc, onCreateFolder, onDele
               getApi().softRefocusWindow?.()
               setExpanded((v) => {
                 const next = !v
-                setFolderCollapsed(node.path, !next)
+                rememberFolderOpen(node.path, next, isMobileMode())
                 return next
               })
             }}
