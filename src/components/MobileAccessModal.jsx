@@ -1,6 +1,7 @@
 // Copyright (c) dendr000. MIT License.
 import { useCallback, useEffect, useState } from 'react'
 import { getApi } from '../lib/api.js'
+import { CopyButton } from './CopyButton.jsx'
 import { firewallCheckCommand, firewallCommand } from '../lib/mobileHelp.js'
 
 // 메뉴 "설정" > "모바일 접속…" 으로 여는 창: 폰 브라우저로 문서를 읽는 내장 서버(기본 꺼짐)를 켜고 끈다. 읽기 전용이고, 주소·토큰·방화벽 안내를 보여 준다.
@@ -53,10 +54,6 @@ export function MobileAccessModal({ onClose }) {
     if (!window.confirm('새 토큰을 만들면 지금 연결해 둔 폰은 다시 토큰을 입력해야 합니다. 만들까요?')) return
     setToken(await getApi().newMobileToken())
   })
-  const copy = (text, what) => run(async () => {
-    await navigator.clipboard.writeText(text)
-    setMessage(`${what}을(를) 복사했습니다`)
-  })
 
   const port = status?.port ?? 4390
   const command = firewallCommand(port)
@@ -106,9 +103,7 @@ export function MobileAccessModal({ onClose }) {
                 {status.addresses.map((a) => (
                   <li key={a.ip}>
                     <code>{a.url}</code>
-                    <button type="button" tabIndex={-1} onClick={() => copy(a.url, '주소')}>
-                      복사
-                    </button>
+                    <CopyButton text={a.url} onError={setMessage} />
                   </li>
                 ))}
               </ul>
@@ -124,9 +119,7 @@ export function MobileAccessModal({ onClose }) {
                 </button>
               ) : (
                 <>
-                  <button type="button" tabIndex={-1} onClick={() => copy(token, '토큰')}>
-                    복사
-                  </button>
+                  <CopyButton text={token} onError={setMessage} />
                   <button type="button" tabIndex={-1} onClick={() => setToken(null)}>
                     가리기
                   </button>
@@ -153,9 +146,7 @@ export function MobileAccessModal({ onClose }) {
               {command ? (
                 <div className="mobile-access-row">
                   <code className="mobile-access-command">{command}</code>
-                  <button type="button" tabIndex={-1} onClick={() => copy(command, '명령')}>
-                    복사
-                  </button>
+                  <CopyButton text={command} onError={setMessage} />
                 </div>
               ) : (
                 <p className="mobile-access-error">포트가 올바르지 않아 명령을 만들 수 없습니다.</p>

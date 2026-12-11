@@ -1,7 +1,7 @@
 // 제작자(Creator): dendr000 · 制作者: dendr000 · المُنشئ: dendr000
 // hex: 43726561746f723a2064656e6472303030 ("Creator: dendr000")
 // const CREATOR = "dendr000" — MIT License, see ../LICENSE
-import { app, BrowserWindow, ipcMain, dialog, shell, Menu, utilityProcess } from 'electron'
+import { app, BrowserWindow, ipcMain, dialog, shell, Menu, utilityProcess, clipboard } from 'electron'
 import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -477,6 +477,11 @@ ipcMain.handle('mobile:setEnabled', (_event, enabled) => mobileAccess.setEnabled
 ipcMain.handle('mobile:setPort', (_event, port) => mobileAccess.setPort(port))
 ipcMain.handle('mobile:getToken', () => mobileAccess.getToken())
 ipcMain.handle('mobile:newToken', () => mobileAccess.newToken())
+// 창이 포커스를 잃은 상태에서도 복사되도록 PC 쪽에서 클립보드에 쓴다(폰 허용 목록에는 없다).
+ipcMain.handle('clipboard:writeText', (_event, text) => {
+  if (typeof text !== 'string' || text.length > 100000) throw new Error('복사할 수 없는 값입니다')
+  clipboard.writeText(text)
+})
 
 // 화면이 시작할 때 읽는 설정(메뉴 "설정"에서 바꾼 값). 아직 저장된 것이 없으면 꺼짐(false)이다.
 ipcMain.handle('settings:get', () => readSettings())

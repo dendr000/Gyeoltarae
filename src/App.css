@@ -4410,6 +4410,22 @@
   color: #d33;
 }
 
+/* 복사 버튼: 누르면 잠깐 글자가 바뀌어 눌렸는지 알 수 있다 */
+.copy-btn {
+  white-space: nowrap;
+  min-width: 64px;
+}
+
+.copy-btn-done {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.copy-btn-failed {
+  color: var(--text-h);
+  text-decoration: line-through;
+}
+
 /* --- 인물 표 보기 (CharacterTableView) --- */
 
 .ctable-open {

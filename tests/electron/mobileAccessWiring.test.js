@@ -34,6 +34,22 @@ describe('모바일 접속 연결', () => {
     for (const channel of ['mobile:status', 'mobile:setEnabled', 'mobile:setPort', 'mobile:getToken', 'mobile:newToken']) expect(READ_CHANNELS.has(channel)).toBe(false)
   })
 
+  it('복사는 PC 쪽 클립보드 채널로 하고(창 포커스와 무관), 폰 허용 목록에는 없다', async () => {
+    expect(main).toContain("ipcMain.handle('clipboard:writeText'")
+    expect(main).toContain('clipboard.writeText(text)')
+    expect(preload).toContain("ipcRenderer.invoke('clipboard:writeText', text)")
+    const { READ_CHANNELS } = await import('../../electron/mobileGuard.js')
+    expect(READ_CHANNELS.has('clipboard:writeText')).toBe(false)
+  })
+
+  it('모바일 접속 창의 복사 버튼은 누르면 글자가 바뀌는 CopyButton 을 쓴다', () => {
+    const modal = readFileSync(new URL('../../src/components/MobileAccessModal.jsx', import.meta.url), 'utf8')
+    expect(modal).not.toContain('navigator.clipboard')
+    expect((modal.match(/<CopyButton /g) ?? []).length).toBe(3)
+    const button = readFileSync(new URL('../../src/components/CopyButton.jsx', import.meta.url), 'utf8')
+    expect(button).toContain("'복사됨'")
+  })
+
   it('폰 서버는 앱 창과 같은 IPC 핸들러를 쓰되 마지막 작업 폴더 조회는 부작용 없는 값으로 대신한다', () => {
     expect(main).toMatch(/ipcMain\.handle = \(channel, listener\) => \{\s*ipcHandlers\.set\(channel, listener\)/)
     expect(main).toMatch(/channel === 'workspace:getLast' \? \(\) => currentWorkspacePath/)
