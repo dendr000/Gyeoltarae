@@ -4,6 +4,8 @@
 // without a real filesystem/Electron shell.
 
 import { isSnapshotId, pickSnapshotsToPrune, shouldSnapshot, snapshotTimeMs, uniqueSnapshotId } from '../../shared/docHistory.js'
+import { createHttpApi } from './httpApi.js'
+import { clearStoredToken, getStoredToken, usesHttpApi } from './mobileMode.js'
 
 const SAMPLE_ROOT = '/mock/workspace'
 
@@ -614,6 +616,19 @@ export function createMockApi() {
 
 export function getApi() {
   if (typeof window !== 'undefined' && window.api) return window.api
+  // 폰 브라우저: PC 의 내장 서버에서 읽기 전용으로 받는다(lib/httpApi.js).
+  if (usesHttpApi()) {
+    if (!getApi._http) {
+      getApi._http = createHttpApi({
+        getToken: getStoredToken,
+        onUnauthorized: () => {
+          clearStoredToken()
+          window.location.reload()
+        },
+      })
+    }
+    return getApi._http
+  }
   if (!getApi._mock) getApi._mock = createMockApi()
   return getApi._mock
 }

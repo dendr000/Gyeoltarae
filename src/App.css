@@ -4289,6 +4289,122 @@
   overflow-wrap: anywhere;
 }
 
+/* 폰 읽기 전용 모드(PC 앱 내장 서버가 내려 준 화면, src/lib/mobileMode.js): 목록은 화면을 덮는 서랍, 편집 도구 없음, 누르는 곳은 44px 이상 */
+.mobile-mode .app-sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  width: min(86vw, 320px);
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.3);
+}
+
+.mobile-mode .app-sidebar.collapsed {
+  width: 0;
+  box-shadow: none;
+}
+
+.mobile-mode .app-sidebar-title {
+  padding-left: 56px;
+}
+
+.mobile-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.mobile-mode .sidebar-toggle-btn {
+  position: fixed;
+  top: 6px;
+  left: 6px;
+  z-index: 60;
+  width: 40px;
+  height: 40px;
+  align-self: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  opacity: 1;
+}
+
+.mobile-mode .sidebar-toggle-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mobile-mode .editor-header {
+  grid-template-columns: 1fr auto;
+  padding-left: 56px;
+  padding-right: 8px;
+}
+
+.mobile-mode .tree-row {
+  min-height: 44px;
+  align-items: center;
+}
+
+.mobile-mode .search-bar input {
+  font-size: 16px;
+  min-height: 40px;
+}
+
+.mobile-mode .tab-bar {
+  padding-left: 52px;
+}
+
+.mobile-mode .wiki-heading-edit-link {
+  display: none; /* 폰에서는 편집으로 이동하는 [편집] 링크를 숨긴다(읽기 전용) */
+}
+
+.mobile-mode .tab-bar-item {
+  min-height: 36px;
+}
+
+.mobile-gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.mobile-gate-form {
+  width: min(360px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobile-gate-form h1 {
+  margin: 0;
+  color: var(--text-h);
+}
+
+.mobile-gate-form input {
+  font-size: 16px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-header);
+  color: var(--text-h);
+}
+
+.mobile-gate-form button {
+  min-height: 44px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.mobile-gate-error {
+  margin: 0;
+  color: #d33;
+}
+
 /* --- 인물 표 보기 (CharacterTableView) --- */
 
 .ctable-open {

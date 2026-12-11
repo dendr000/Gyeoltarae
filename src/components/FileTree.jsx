@@ -4,6 +4,7 @@ import { MoveItemModal } from './MoveItemModal.jsx'
 import { getApi } from '../lib/api.js'
 import { TreeLabel } from './TreeLabel.jsx'
 import { docLinkFor } from '../lib/docLink.js'
+import { isMobileMode } from '../lib/mobileMode.js'
 import { readFileAsBase64, IMPORTABLE_IMAGE_EXT } from '../lib/fileEncoding.js'
 
 // Which folders the user collapsed, by path — everything defaults to
@@ -51,6 +52,7 @@ function TreeNode({ node, depth, onOpenFile, onCreateDoc, onCreateFolder, onDele
   // double-click was the actual cause of "이름 바꾸려고 더블클릭하면 순간
   // 깜빡이면서 뒤에 있는 다른 창이 비쳐 보임".
   function beginRename() {
+    if (isMobileMode()) return // 폰에서는 읽기만 한다
     setRenaming(true)
   }
 
@@ -260,6 +262,7 @@ export function FileTree({
   }
 
   function openContextMenu(e, node, startRenaming) {
+    if (isMobileMode()) return // 폰에서는 읽기만 한다(이름 바꾸기·이동·삭제 메뉴 없음)
     e.preventDefault()
     const items =
       node.type === 'dir'
@@ -326,7 +329,7 @@ export function FileTree({
         setDragOver(true)
       }}
       onDragLeave={() => setDragOver(false)}
-      onDrop={handleDrop}
+      onDrop={isMobileMode() ? undefined : handleDrop}
     >
       {dragOver && (
         <div className="file-tree-drop-hint">

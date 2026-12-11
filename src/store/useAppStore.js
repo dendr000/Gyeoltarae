@@ -15,6 +15,7 @@ import { normalizeDictPair } from '../lib/dictEntry.js'
 import { clearScroll } from '../lib/scrollMemory.js'
 import { appendTocAndClearfix } from '../lib/workDocHeader.js'
 import { rewriteDocLinks, simulateDocIndex } from '../lib/docLinkRewrite.js'
+import { isMobileMode } from '../lib/mobileMode.js'
 import { OPEN_TABS_STORAGE_KEY, parseOpenTabs, pickRestorable, serializeOpenTabs } from '../lib/tabRestore.js'
 import { ALL_FOLDER, diffDisabledFolders, nextFolderAfterClose, selectLoadableItems, summarizeSnippetFolders, withFolderEnabled } from '../lib/snippetScope.js'
 import { NO_TEMPLATE, chooseStartTemplate } from '../lib/defaultTemplate.js'
@@ -1989,6 +1990,7 @@ export const useAppStore = create((set, get) => ({
   },
 
   setMode(mode) {
+    if (isMobileMode() && mode !== 'preview') return // 폰은 읽기 전용이라 늘 뷰어 모드
     set({ mode })
   },
 

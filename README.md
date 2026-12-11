@@ -171,6 +171,7 @@ MediaWiki 계열 위키에서 템플릿 문서를 `{{subst:틀}}`로 한 번만 
 - **탭 순서 바꾸기**: Ctrl+Alt+← / → 로 지금 열린 탭을 한 칸씩 옮김(글 쓰는 중에도 됨, Alt+← / → 만은 편집기의 줄 처음/끝 이동 그대로). 탭을 마우스로 누른 채 ← / → 를 눌러도 그 탭이 옮겨 감. [`docs/features/tab-reorder.md`](docs/features/tab-reorder.md)
 - **Ctrl+N (새 문서)**: 지금 열린 문서가 있는 폴더에 새 문서 만들기 창을 띄움(열린 문서가 없으면 작업 폴더). 폴더별 "새 문서" 단추와 같은 창이고, 다른 창이 떠 있으면 무시함. [`docs/features/new-doc-shortcut.md`](docs/features/new-doc-shortcut.md)
 - **숫자패드 Enter 로 [br] 입력**: 문서 편집 모드에서 숫자패드 Enter 를 누르면 커서 자리에 `[br]` 이 들어감(그냥 Enter·Shift+Enter·Alt+Enter 는 그대로, 노트북의 Fn+Enter 는 키보드에 따라 됨). [`docs/features/br-shortcut.md`](docs/features/br-shortcut.md)
+- **모바일 접속**: 설정 > 모바일 접속…에서 같은 와이파이의 폰 브라우저로 문서 읽기·검색(읽기 전용, 토큰). [`docs/features/mobile-read.md`](docs/features/mobile-read.md)
 - **링크 점검**: 편집 > 링크 점검으로 작업 폴더 전체의 깨진 `[[링크]]`를 모아 보고 그 자리로 이동. [`docs/features/link-check.md`](docs/features/link-check.md)
 - **링크 갱신**: 문서·폴더 이름을 바꾸거나 옮길 때 그 문서를 가리키는 `[[링크]]`를 확인 후 함께 고침. [`docs/features/link-update.md`](docs/features/link-update.md)
 - **문서 기록**: 저장할 때마다 덮어쓰기 직전의 옛 글을 남기고(문서마다 최근 50개) 메뉴 "편집 > 문서 기록"에서 보고 되돌림. [`docs/features/doc-history.md`](docs/features/doc-history.md)

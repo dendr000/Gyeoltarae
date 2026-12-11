@@ -6,9 +6,12 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import 'katex/dist/katex.min.css'
 import App from './App.jsx'
+import { MobileGate } from './components/MobileGate.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <MobileGate>
+      <App />
+    </MobileGate>
   </StrictMode>,
 )

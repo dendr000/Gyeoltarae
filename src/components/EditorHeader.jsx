@@ -2,6 +2,7 @@ import { FontSettings } from './FontSettings.jsx'
 import { snippetLoadPercent } from '../lib/snippetLoad.js'
 import { formatCount } from '../lib/charCount.js'
 import { useAppStore } from '../store/useAppStore.js'
+import { isMobileMode } from '../lib/mobileMode.js'
 
 const MODES = [
   { key: 'preview', label: '뷰어', shortcut: 'Ctrl+1' },
@@ -30,6 +31,8 @@ const SAVE_LABEL = {
 }
 
 export function EditorHeader({ title, mode, onModeChange, saveStatus, theme, onThemeChange }) {
+  // 폰 읽기 전용 모드에서는 편집 관련 버튼(모드 전환·인물 표·저장 상태·글꼴)을 빼고 제목과 화면 모드 전환만 둔다.
+  const mobile = isMobileMode()
   // 상용구를 불러오는 중이면 { done, total }(lib/snippetLoad.js). "저장됨" 옆에 돌아가는 표시와 게이지바로 보여 준다.
   const snippetLoad = useAppStore((s) => s.snippetLoad)
   const characterTableOpen = useAppStore((s) => s.characterTableOpen)
@@ -48,6 +51,7 @@ export function EditorHeader({ title, mode, onModeChange, saveStatus, theme, onT
   return (
     <div className="editor-header">
       <div className="editor-header-title">{title || '문서를 선택하세요'}</div>
+      {!mobile && (
       <div className="mode-switch">
         {MODES.map((m) => (
           <button
@@ -60,6 +64,7 @@ export function EditorHeader({ title, mode, onModeChange, saveStatus, theme, onT
           </button>
         ))}
       </div>
+      )}
       <div className="editor-header-right">
         {snippetLoad && (
           <span
@@ -76,6 +81,7 @@ export function EditorHeader({ title, mode, onModeChange, saveStatus, theme, onT
             </span>
           </span>
         )}
+        {!mobile && (
         <button
           type="button"
           className={`mode-btn character-table-btn${characterTableOpen ? ' active' : ''}`}
@@ -84,8 +90,9 @@ export function EditorHeader({ title, mode, onModeChange, saveStatus, theme, onT
         >
           인물 표
         </button>
-        <span className={`save-status save-status-${saveStatus}`}>{SAVE_LABEL[saveStatus]}</span>
-        <FontSettings />
+        )}
+        {!mobile && <span className={`save-status save-status-${saveStatus}`}>{SAVE_LABEL[saveStatus]}</span>}
+        {!mobile && <FontSettings />}
         <button
           className="theme-toggle-btn"
           onClick={nextTheme}

@@ -140,6 +140,8 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/electron/mobileAccess.test.js` | 켜기/끄기·포트 충돌·포트 바꾸기·토큰 새로 만들기 | 임시 폴더 |
 | `tests/electron/mobileAccessWiring.test.js` | 설정 메뉴·채널·창 연결, 폰 허용 목록에 관리 채널 없음 | 소스 점검 |
 | `tests/lib/mobileHelp.test.js` | 방화벽 명령(포트 검증) | 순수 함수 |
+| `tests/lib/httpApi.test.js` | 폰용 api: 채널·토큰·문서 일괄 받기·거절·preload 이름 빠짐 없음 | 가짜 fetch |
+| `tests/lib/mobileMode.test.js` | 폰 모드 판별, 토큰 저장 | 가짜 window |
 | `tests/lib/docLinkRewrite.test.js` | 링크 모양별 새 이름, 코드 안·애매한 링크 제외, 폴더·이동, 그림 link= | 순수 함수 |
 | `tests/store/docLinkUpdate.test.js` | 이름 바꾸기·이동·폴더 이름 바꾸기 때 링크 갱신, 사본, 열린 탭 | mockApi |
 | `tests/electron/docLinkUpdateWiring.test.js` | 확인 흐름 연결(App) | 소스 점검 |

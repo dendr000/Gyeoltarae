@@ -25,6 +25,7 @@ import { DocCheckModal } from './components/DocCheckModal.jsx'
 import { DocHistoryModal } from './components/DocHistoryModal.jsx'
 import { LinkCheckModal } from './components/LinkCheckModal.jsx'
 import { MobileAccessModal } from './components/MobileAccessModal.jsx'
+import { isMobileMode } from './lib/mobileMode.js'
 import { CharCountBar } from './components/CharCountBar.jsx'
 import { Magnifier } from './components/Magnifier.jsx'
 import { stripLeadingNumber } from './lib/displayName.js'
@@ -44,7 +45,9 @@ function isUnderPokedexFolder(dirPath) {
 }
 
 export default function App() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  // 폰(읽기 전용) 모드에서는 목록이 화면을 덮는 서랍이라 처음엔 닫아 두고, 문서를 고르면 닫는다.
+  const mobile = isMobileMode()
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(mobile)
   // Ctrl+N 이 부르는 "새 문서 만들기"(사이드바 단추와 같은 handleCreateDoc). 키 처리는 한 번만 등록해 두고, 항상 최신 함수를 부르도록 ref 로 넘긴다.
   const createDocRef = useRef(null)
   // 메뉴 "설정" > "단축키…" 로 여는 단축키 설정 창.
@@ -119,6 +122,13 @@ export default function App() {
     moveTab,
     shortcuts,
   } = useAppStore()
+
+  // 폰 읽기 전용 모드: 문서를 고르면(또는 다른 문서로 이동하면) 목록 서랍을 닫는다. 화면 모드는 늘 뷰어다.
+  useEffect(() => {
+    if (!mobile) return
+    setSidebarCollapsed(true)
+    useAppStore.setState({ mode: 'preview' })
+  }, [mobile, openPath])
 
   const handleCreateDoc = async (dirPath) => {
     const availableSkeletons = Object.keys(templateIndex).filter((n) => templateIndex[n].path)
@@ -459,16 +469,19 @@ export default function App() {
   const showEditor = mode !== 'preview'
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${mobile ? ' mobile-mode' : ''}`}>
+      {mobile && !sidebarCollapsed && <div className="mobile-sidebar-backdrop" onClick={() => setSidebarCollapsed(true)} />}
       <aside className={`app-sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
         <div className="app-sidebar-title">결타래</div>
         {/* 검색칸과 "+ 새 문서"·"+ 새 폴더" 는 목록을 스크롤해도 늘 보이도록 스크롤 영역(app-sidebar-body) 밖에 둔다. */}
         <div className="app-sidebar-fixed">
           <SearchBar />
-          <div className="file-tree-root-actions">
-            <button onClick={() => handleCreateDoc(workspacePath)}>+ 새 문서</button>
-            <button onClick={() => handleCreateFolder(workspacePath)}>+ 새 폴더</button>
-          </div>
+          {!mobile && (
+            <div className="file-tree-root-actions">
+              <button onClick={() => handleCreateDoc(workspacePath)}>+ 새 문서</button>
+              <button onClick={() => handleCreateFolder(workspacePath)}>+ 새 폴더</button>
+            </div>
+          )}
         </div>
         <div className="app-sidebar-body">
           <FileTree
@@ -494,6 +507,8 @@ export default function App() {
             onOpenCategory={openCategory}
             onDeleteCategoryPage={handleDeleteCategoryPage}
           />
+          {!mobile && (
+            <>
           <DataSidebar
             dataIndex={dataIndex}
             activeEntry={viewingData}
@@ -522,6 +537,8 @@ export default function App() {
             onDeleteSnippet={handleDeleteSnippet}
           />
           <DictSidebar />
+            </>
+          )}
         </div>
       </aside>
       <button
