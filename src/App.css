@@ -3951,6 +3951,44 @@
   opacity: 0.8;
 }
 
+/* 링크 점검 창(메뉴 "편집" > "링크 점검"): 문서 점검 창의 항목 모양을 그대로 쓴다 */
+.link-check-panel {
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.link-check-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.link-check-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.link-check-doc {
+  margin: 0 0 6px;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-check-count {
+  font-weight: 400;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
 /* 단축키 설정 창(메뉴 "설정" > "단축키…") */
 .shortcut-modal-panel {
   width: min(680px, 94vw);

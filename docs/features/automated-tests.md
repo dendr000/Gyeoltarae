@@ -133,6 +133,8 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/electron/docHistory.test.js` | 저장 때 사본 생성·한도·되돌리기용 읽기·이름 바꾸기 따라가기·경로 탈출 막기 | 임시 폴더 |
 | `tests/store/docHistory.test.js` | 가짜 api 이력, 되돌리기(현재 글도 사본으로) | mockApi |
 | `tests/electron/docHistoryWiring.test.js` | 저장·이름 바꾸기·메뉴·통로 연결 | 소스 점검 |
+| `tests/lib/brokenLinks.test.js` | 없는 문서·애매한 링크·#제목·다른 공간·link=·코드 안 제외, 문서 묶음, 511개 속도 | 순수 함수 |
+| `tests/electron/linkCheckWiring.test.js` | 메뉴 -> 알림 -> 창 연결 | 소스 점검 |
 | `tests/lib/docLinkRewrite.test.js` | 링크 모양별 새 이름, 코드 안·애매한 링크 제외, 폴더·이동, 그림 link= | 순수 함수 |
 | `tests/store/docLinkUpdate.test.js` | 이름 바꾸기·이동·폴더 이름 바꾸기 때 링크 갱신, 사본, 열린 탭 | mockApi |
 | `tests/electron/docLinkUpdateWiring.test.js` | 확인 흐름 연결(App) | 소스 점검 |

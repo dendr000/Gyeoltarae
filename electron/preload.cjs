@@ -83,6 +83,12 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.on('menu:open-doc-history', listener)
     return () => ipcRenderer.removeListener('menu:open-doc-history', listener)
   },
+  // 메뉴 "편집" > "링크 점검" — 화면의 링크 점검 창을 연다.
+  onMenuOpenLinkCheck: (callback) => {
+    const listener = () => callback()
+    ipcRenderer.on('menu:open-link-check', listener)
+    return () => ipcRenderer.removeListener('menu:open-link-check', listener)
+  },
   // 메뉴 "편집" > "문서 점검" — 화면의 문서 점검 창을 연다.
   onMenuOpenDocCheck: (callback) => {
     const listener = () => callback()

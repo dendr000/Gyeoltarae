@@ -1,8 +1,7 @@
 // Copyright (c) dendr000. MIT License.
 import { lookupDocCandidates, docLinkFor, parentFolderName } from './docLink.js'
 import { stripLeadingNumber } from './displayName.js'
-import { inlineCodeLineRanges } from './inlineCode.js'
-import { isCodeFenceClose, matchCodeFenceOpen } from './codeFence.js'
+import { inRanges, linkScanLines } from './linkScan.js'
 
 // 문서(또는 폴더)의 이름을 바꾸거나 옮길 때, 다른 문서의 [[링크]] 를 새 이름으로 같이 고치는 규칙(순수 함수, tests/lib/docLinkRewrite.test.js).
 //   - 바꿀 링크: [[이름]], [[이름|표시]], [[이름#제목]], [[이름(폴더)]], 그림의 |link=이름. 지금 그 문서 하나로 풀리는 링크만 바꾼다
@@ -134,9 +133,8 @@ function rewriteTarget(target, ctx) {
 
 // 한 줄에서 코드 범위를 뺀 곳의 링크만 고친다.
 function rewriteLine(line, ranges, ctx) {
-  if (!line.includes('[[')) return line
   return line.replace(WIKILINK_RE, (whole, inner, offset) => {
-    if (ranges.some(([s, e]) => offset >= s && offset < e)) return whole
+    if (inRanges(ranges, offset)) return whole
     const next = rewriteInner(inner, ctx)
     return next === inner ? whole : `[[${next}]]`
   })
@@ -146,28 +144,15 @@ function rewriteLine(line, ranges, ctx) {
 export function rewriteDocLinks(content, { oldIndex, newIndex, moves }) {
   if (typeof content !== 'string' || !content.includes('[[') || !moves || moves.size === 0) return { content, count: 0 }
   const ctx = { oldIndex, newIndex, moves }
-  const rangesPerLine = inlineCodeLineRanges(content)
-  // 코드블록(```) 안의 줄은 inlineCodeLineRanges 가 빈 목록을 주므로 따로 구분한다(같은 펜스 규칙: lib/codeFence.js).
-  const fenceFree = new Set()
-  let open = null
   const lines = content.split('\n')
-  lines.forEach((raw, i) => {
-    const line = raw.replace(/\r$/, '')
-    if (open !== null) {
-      if (isCodeFenceClose(line, open.ticks)) open = null
-      return
-    }
-    open = matchCodeFenceOpen(line)
-    if (open === null) fenceFree.add(i)
-  })
   let count = 0
-  const out = lines.map((line, i) => {
-    if (!fenceFree.has(i)) return line
-    const next = rewriteLine(line, rangesPerLine[i] ?? [], ctx)
-    if (next !== line) count += countChangedLinks(line, next)
-    return next
-  })
-  return count === 0 ? { content, count: 0 } : { content: out.join('\n'), count }
+  for (const scan of linkScanLines(content)) {
+    const next = rewriteLine(scan.line, scan.ranges, ctx)
+    if (next === scan.line) continue
+    count += countChangedLinks(scan.line, next)
+    lines[scan.index] = next
+  }
+  return count === 0 ? { content, count: 0 } : { content: lines.join('\n'), count }
 }
 
 function countChangedLinks(before, after) {

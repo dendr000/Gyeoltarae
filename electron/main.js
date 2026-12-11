@@ -307,6 +307,8 @@ function buildMenu() {
         { label: '문서 점검', click: () => mainWindow?.webContents.send('menu:open-doc-check') },
         // 지금 문서의 저장 이력(덮어쓰기 직전의 옛 글)을 보고 되돌리는 창(렌더러)을 연다. 규칙은 shared/docHistory.js.
         { label: '문서 기록', click: () => mainWindow?.webContents.send('menu:open-doc-history') },
+        // 작업 폴더 전체의 없는 문서 링크를 모아 보여 주는 창(렌더러)을 연다. 규칙은 src/lib/brokenLinks.js.
+        { label: '링크 점검', click: () => mainWindow?.webContents.send('menu:open-link-check') },
       ],
     },
     {

@@ -217,6 +217,7 @@ export function createMockApi() {
   let mockSettings = { sortFlip: false, typewriterZone: 0, headingHighlight: true, footnoteColor: true, restoreTabs: true, countNewlines: false, magnifierSize: 'normal' }
   const settingsListeners = new Set()
   const historyOpenListeners = new Set()
+  const linkCheckOpenListeners = new Set()
 
   return {
     async chooseWorkspace() {
@@ -557,6 +558,14 @@ export function createMockApi() {
     },
     onMenuOpenDocCheck() {
       return () => {}
+    },
+    // 브라우저 미리보기에는 메뉴가 없어서 __openLinkCheck() 로 직접 연다.
+    onMenuOpenLinkCheck(callback) {
+      linkCheckOpenListeners.add(callback)
+      return () => linkCheckOpenListeners.delete(callback)
+    },
+    __openLinkCheck() {
+      for (const listener of linkCheckOpenListeners) listener()
     },
     // 브라우저 미리보기에는 메뉴가 없어서 __openDocHistory() 로 직접 연다(__setSettings 와 같은 방식).
     onMenuOpenDocHistory(callback) {
