@@ -2,7 +2,7 @@
 
 ## 한 줄 요약
 
-창 맨 위 메뉴(파일·편집·보기·**설정**·창)의 **설정**에서 편집기의 동작을 고른다. 항목은 다음과 같다: ① "정렬 뒤집기", ② "제목 강조"([editor-gutter.md](editor-gutter.md)), ③ "타자기 스크롤"([typewriter-scroll.md](typewriter-scroll.md)), ④ "돋보기 크기"([magnifier.md](magnifier.md)). 아래는 ①의 설명이다. 기본은 **항상 오름차순**이고, 항목을 켜면 **이미 오름차순일 때 다시 눌러 내림차순으로 뒤집을 수 있다**(오름차순/내림차순 둘 다 가능).
+창 맨 위 메뉴(파일·편집·보기·**설정**·창)의 **설정**에서 편집기의 동작을 고른다. 항목은 다음과 같다: ① "정렬 뒤집기", ② "제목 강조"([editor-gutter.md](editor-gutter.md)), ③ "타자기 스크롤"([typewriter-scroll.md](typewriter-scroll.md)), ④ "돋보기 크기"([magnifier.md](magnifier.md)), ⑤ "시작 시 탭 복원"([restore-tabs.md](restore-tabs.md)). 아래는 ①의 설명이다. 기본은 **항상 오름차순**이고, 항목을 켜면 **이미 오름차순일 때 다시 눌러 내림차순으로 뒤집을 수 있다**(오름차순/내림차순 둘 다 가능).
 
 ## 메뉴 항목
 

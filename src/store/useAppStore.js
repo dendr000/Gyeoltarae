@@ -14,6 +14,7 @@ import { parseDictText } from '../lib/dictCycle.js'
 import { normalizeDictPair } from '../lib/dictEntry.js'
 import { clearScroll } from '../lib/scrollMemory.js'
 import { appendTocAndClearfix } from '../lib/workDocHeader.js'
+import { OPEN_TABS_STORAGE_KEY, parseOpenTabs, pickRestorable, serializeOpenTabs } from '../lib/tabRestore.js'
 import { ALL_FOLDER, diffDisabledFolders, nextFolderAfterClose, selectLoadableItems, summarizeSnippetFolders, withFolderEnabled } from '../lib/snippetScope.js'
 import { NO_TEMPLATE, chooseStartTemplate } from '../lib/defaultTemplate.js'
 import { buildScopeWordIndex, withWholeTop } from '../lib/scopeWords.js'
@@ -56,6 +57,7 @@ function settingsPatch(settings) {
     footnoteColor: settings?.footnoteColor !== false, // 기본 켜짐 — 값이 없으면 켜짐
     countNewlines: settings?.countNewlines === true, // 기본 꺼짐 — 값이 없으면 꺼짐
     magnifierSize: normalizeMagnifierSize(settings?.magnifierSize), // 기본 보통 — 값이 없거나 이상하면 보통
+    restoreTabs: settings?.restoreTabs !== false, // 기본 켜짐 — 값이 없으면 켜짐
   }
 }
 
@@ -497,6 +499,9 @@ function rewriteCategoryPrefix(content, oldCategoryName, newCategoryName) {
   })
 }
 
+// 시작 복원이 끝나 탭 목록 저장을 시작해도 되는지. 시작 중(initWorkspace)에만 false 로 둔다.
+let tabsPersistReady = true
+
 export const useAppStore = create((set, get) => ({
   workspacePath: null,
   tree: [],
@@ -584,6 +589,7 @@ export const useAppStore = create((set, get) => ({
   // 편집 모드에서 제목 줄(=제목=)에 배경을 얹어 강조할지. 기본 켜짐. 메인의 config.json 사본(메뉴 "설정" > "제목 강조").
   headingHighlight: true,
   footnoteColor: true,
+  restoreTabs: true, // 시작할 때 지난번 탭을 되살릴지(메뉴 설정). 실제 복원은 restoreOpenTabs 가 설정을 직접 읽는다
   // 드래그한 글자의 글자 수를 셀 때 줄바꿈도 1자로 셀지. 기본 꺼짐(줄바꿈을 세지 않는 기본 글자 수). 메인의 config.json 사본(메뉴 "설정" > "줄바꿈 포함 글자 수").
   countNewlines: false,
   // 돋보기(마우스 휠 클릭) 크기: small·normal·large·xlarge. 기본 보통. 메인의 config.json 사본(메뉴 "설정" > "돋보기 크기").
@@ -809,8 +815,35 @@ export const useAppStore = create((set, get) => ({
 
   async initWorkspace() {
     const api = getApi()
-    const last = await api.getLastWorkspace()
-    if (last) await get().loadWorkspace(last)
+    // 시작 복원이 끝나기 전의 빈 탭 목록이 저장돼 있던 탭을 덮어쓰지 않도록, 끝날 때까지 저장을 미룬다.
+    tabsPersistReady = false
+    try {
+      const last = await api.getLastWorkspace()
+      if (last) {
+        await get().loadWorkspace(last)
+        await get().restoreOpenTabs()
+      }
+    } finally {
+      tabsPersistReady = true
+    }
+  },
+
+  // 지난번에 열려 있던 문서 탭과 보던 탭을 되살린다(설정 "시작 시 탭 복원", 기본 켜짐). 지워졌거나 이름이 바뀐 문서는 건너뛴다.
+  // 규칙은 lib/tabRestore.js. 이미 열린 탭이 있으면 아무것도 하지 않는다. 실패해도 시작을 막지 않는다.
+  async restoreOpenTabs() {
+    const api = getApi()
+    try {
+      const settings = await api.getSettings?.()
+      const { workspacePath, tabs, tree } = get()
+      if (settings?.restoreTabs === false || !workspacePath || tabs.length > 0) return
+      const saved = parseOpenTabs(localStorage.getItem(OPEN_TABS_STORAGE_KEY), workspacePath)
+      const files = new Map(flattenFiles(tree).map((f) => [f.path, f.name]))
+      const { paths, active } = pickRestorable(saved, new Set(files.keys()))
+      for (const p of paths) await get().openFile(p, files.get(p))
+      if (active) await get().switchTab(`file:${active}`)
+    } catch {
+      /* 복원은 편의 기능이라 실패하면 빈 화면으로 시작할 뿐 */
+    }
   },
 
   async chooseWorkspace() {
@@ -1887,3 +1920,20 @@ export const useAppStore = create((set, get) => ({
     set({ characterTableOpen: !!open })
   },
 }))
+
+// 탭을 열고 닫거나 보는 탭을 바꿀 때마다(0.3초 모아서) 문서 탭 목록을 저장한다 — 다음에 켤 때 되살리려고(restoreOpenTabs).
+let persistTabsTimer = null
+useAppStore.subscribe((state, prev) => {
+  if (state.tabs === prev.tabs && state.activeTabId === prev.activeTabId && state.workspacePath === prev.workspacePath) return
+  if (persistTabsTimer) clearTimeout(persistTabsTimer)
+  persistTabsTimer = setTimeout(() => {
+    if (!tabsPersistReady) return
+    try {
+      const { tabs, activeTabId, workspacePath } = useAppStore.getState()
+      const text = serializeOpenTabs({ tabs, activeTabId, workspacePath })
+      if (text) localStorage.setItem(OPEN_TABS_STORAGE_KEY, text)
+    } catch {
+      /* localStorage unavailable; 다음 시작 때 탭이 복원되지 않을 뿐 */
+    }
+  }, 300)
+})

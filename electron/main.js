@@ -118,6 +118,7 @@ function readSettings() {
     typewriterZone: normalizeTypewriterZone(config.typewriterZone),
     headingHighlight: config.headingHighlight !== false, // 제목 강조는 기본 켜짐 — 꺼 둔(false) 때만 꺼짐
     footnoteColor: config.footnoteColor !== false, // 각주 색 구분은 기본 켜짐 — 꺼 둔(false) 때만 꺼짐
+    restoreTabs: config.restoreTabs !== false, // 시작 시 탭 복원은 기본 켜짐 — 꺼 둔(false) 때만 꺼짐
     countNewlines: config.countNewlines === true, // 줄바꿈 포함 글자 수는 기본 꺼짐 — 켠(true) 때만 켜짐
     magnifierSize: normalizeMagnifierSize(config.magnifierSize), // 돋보기 크기: small·normal·large·xlarge (그 밖은 보통)
   }
@@ -336,6 +337,11 @@ function buildMenu() {
       getHeadingHighlight: () => readSettings().headingHighlight,
       onHeadingHighlightChange: (headingHighlight) => {
         saveConfig({ ...loadConfig(), headingHighlight })
+        mainWindow?.webContents.send('settings:changed', readSettings())
+      },
+      getRestoreTabs: () => readSettings().restoreTabs,
+      onRestoreTabsChange: (restoreTabs) => {
+        saveConfig({ ...loadConfig(), restoreTabs })
         mainWindow?.webContents.send('settings:changed', readSettings())
       },
       getFootnoteColor: () => readSettings().footnoteColor,

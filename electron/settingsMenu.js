@@ -33,6 +33,8 @@ export function createSettingsMenu({
   onTypewriterZoneChange = () => {},
   getHeadingHighlight = () => true,
   onHeadingHighlightChange = () => {},
+  getRestoreTabs = () => true,
+  onRestoreTabsChange = () => {},
   getFootnoteColor = () => true,
   onFootnoteColorChange = () => {},
   getMagnifierSize = () => 'normal',
@@ -72,6 +74,13 @@ export function createSettingsMenu({
         type: 'checkbox',
         checked: getCountNewlines() === true,
         click: (menuItem) => onCountNewlinesChange(menuItem.checked === true),
+      },
+      {
+        // 앱을 켤 때 지난번에 열려 있던 문서 탭과 보던 탭을 되살릴지(기본 켜짐). 끄면 빈 화면으로 시작한다.
+        label: '시작 시 탭 복원',
+        type: 'checkbox',
+        checked: getRestoreTabs() !== false,
+        click: (menuItem) => onRestoreTabsChange(menuItem.checked === true),
       },
       { type: 'separator' },
       {
