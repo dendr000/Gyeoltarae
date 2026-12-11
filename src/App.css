@@ -3989,6 +3989,98 @@
   opacity: 0.7;
 }
 
+/* 모바일 접속 창(메뉴 "설정" > "모바일 접속…") */
+.mobile-access-panel {
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.mobile-access-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-access-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mobile-access-state {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.mobile-access-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mobile-access-row button,
+.mobile-access-list button {
+  white-space: nowrap;
+}
+
+.mobile-access-row input {
+  width: 96px;
+}
+
+.mobile-access-heading {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.mobile-access-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-access-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-access-token,
+.mobile-access-command {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-header);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.mobile-access-error {
+  margin: 0;
+  color: #d33;
+}
+
+.mobile-access-message {
+  margin: 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.mobile-access-help {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.mobile-access-help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
 /* 단축키 설정 창(메뉴 "설정" > "단축키…") */
 .shortcut-modal-panel {
   width: min(680px, 94vw);

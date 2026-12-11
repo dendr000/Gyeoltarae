@@ -218,6 +218,8 @@ export function createMockApi() {
   const settingsListeners = new Set()
   const historyOpenListeners = new Set()
   const linkCheckOpenListeners = new Set()
+  const mobileOpenListeners = new Set()
+  const mockMobile = { running: false, port: 4390, token: '0'.repeat(48) }
 
   return {
     async chooseWorkspace() {
@@ -560,6 +562,34 @@ export function createMockApi() {
       return () => {}
     },
     // 브라우저 미리보기에는 메뉴가 없어서 __openLinkCheck() 로 직접 연다.
+    // 모바일 접속 창(브라우저 미리보기용 가짜 상태). 실제 서버는 앱(Electron)에서만 켜진다.
+    async getMobileStatus() {
+      return { enabled: mockMobile.running, running: mockMobile.running, port: mockMobile.port, addresses: [{ ip: '192.168.0.10', url: `http://192.168.0.10:${mockMobile.port}` }], error: '' }
+    },
+    async setMobileEnabled(enabled) {
+      mockMobile.running = enabled === true
+      return this.getMobileStatus()
+    },
+    async setMobilePort(port) {
+      const n = Number(port)
+      if (!Number.isInteger(n) || n < 1024 || n > 65535) throw new Error('포트는 1024 ~ 65535 사이의 숫자여야 합니다')
+      mockMobile.port = n
+      return this.getMobileStatus()
+    },
+    async getMobileToken() {
+      return mockMobile.token
+    },
+    async newMobileToken() {
+      mockMobile.token = 'f'.repeat(48)
+      return mockMobile.token
+    },
+    onMenuOpenMobileAccess(callback) {
+      mobileOpenListeners.add(callback)
+      return () => mobileOpenListeners.delete(callback)
+    },
+    __openMobileAccess() {
+      for (const listener of mobileOpenListeners) listener()
+    },
     onMenuOpenLinkCheck(callback) {
       linkCheckOpenListeners.add(callback)
       return () => linkCheckOpenListeners.delete(callback)

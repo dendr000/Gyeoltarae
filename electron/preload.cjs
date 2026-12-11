@@ -83,6 +83,17 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.on('menu:open-doc-history', listener)
     return () => ipcRenderer.removeListener('menu:open-doc-history', listener)
   },
+  // 모바일 접속(폰 읽기 전용 서버) 창: 상태·켜기/끄기·포트·토큰. 메뉴 "설정" > "모바일 접속…" 이 창을 연다.
+  getMobileStatus: () => ipcRenderer.invoke('mobile:status'),
+  setMobileEnabled: (enabled) => ipcRenderer.invoke('mobile:setEnabled', enabled),
+  setMobilePort: (port) => ipcRenderer.invoke('mobile:setPort', port),
+  getMobileToken: () => ipcRenderer.invoke('mobile:getToken'),
+  newMobileToken: () => ipcRenderer.invoke('mobile:newToken'),
+  onMenuOpenMobileAccess: (callback) => {
+    const listener = () => callback()
+    ipcRenderer.on('menu:open-mobile-access', listener)
+    return () => ipcRenderer.removeListener('menu:open-mobile-access', listener)
+  },
   // 메뉴 "편집" > "링크 점검" — 화면의 링크 점검 창을 연다.
   onMenuOpenLinkCheck: (callback) => {
     const listener = () => callback()

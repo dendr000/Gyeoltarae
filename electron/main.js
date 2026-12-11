@@ -11,6 +11,7 @@ import { createWatchProcess } from './watchProcess.js'
 import { createSettingsMenu } from './settingsMenu.js'
 import { ensureStarterCommands } from './starterSnippets.js'
 import { listSnapshots, moveHistory, readSnapshot, snapshotNow, writeDocWithHistory } from './docHistory.js'
+import { createMobileAccess } from './mobileAccess.js'
 import { normalizeMagnifierSize } from '../shared/magnifier.js'
 import { normalizeTypewriterZone } from '../shared/typewriterZone.js'
 import {
@@ -73,6 +74,27 @@ app.setAppUserModelId('com.gyeoltarae.app')
 
 let mainWindow = null
 let currentWorkspacePath = null
+
+// 화면이 부르는 IPC 핸들러를 채널 이름으로 모아 둔다. 폰 읽기 전용 서버(mobileAccess.js)가 허용 목록(mobileGuard.js)에 있는 읽기 채널만 같은 핸들러로 부른다.
+// ipcMain.handle 로 등록하는 코드는 그대로 두고, 등록될 때 여기에도 기록한다.
+const ipcHandlers = new Map()
+const registerIpcHandler = ipcMain.handle.bind(ipcMain)
+ipcMain.handle = (channel, listener) => {
+  ipcHandlers.set(channel, listener)
+  return registerIpcHandler(channel, listener)
+}
+// 폰은 앱을 켠 PC 의 현재 작업 폴더만 본다. 처음 화면이 묻는 "마지막 작업 폴더"는 부작용(바로가기·시작 명령 제안)이 있는 앱 창용 핸들러 대신 이 값으로 답한다.
+const mobileHandlers = {
+  get: (channel) => (channel === 'workspace:getLast' ? () => currentWorkspacePath : ipcHandlers.get(channel)),
+}
+
+const mobileAccess = createMobileAccess({
+  loadConfig: () => loadConfig(),
+  saveConfig: (config) => saveConfig(config),
+  handlers: mobileHandlers,
+  getWorkspace: () => currentWorkspacePath,
+  distDir: path.join(__dirname, '../dist'),
+})
 
 // 폴더 감시기는 별도 프로세스에서 돈다(electron/watchWorker.js). 메인에서 직접 돌리면 문서 1만 개 폴더를 처음 훑는 동안 메인이 막혀
 // 입력·자동 저장이 최대 18초 멈췄다. 바뀐 파일은 메시지로 받아 화면에 그대로 전달한다.
@@ -339,6 +361,7 @@ function buildMenu() {
       },
       onOpenShortcuts: () => mainWindow?.webContents.send('menu:open-shortcuts'),
       onOpenSnippetLoad: () => mainWindow?.webContents.send('menu:open-snippet-load'),
+      onOpenMobileAccess: () => mainWindow?.webContents.send('menu:open-mobile-access'),
       getHeadingHighlight: () => readSettings().headingHighlight,
       onHeadingHighlightChange: (headingHighlight) => {
         saveConfig({ ...loadConfig(), headingHighlight })
@@ -385,6 +408,7 @@ function buildMenu() {
 app.whenReady().then(() => {
   buildMenu()
   createWindow()
+  void mobileAccess.startIfEnabled()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -446,6 +470,13 @@ ipcMain.handle('workspace:getLast', () => {
   }
   return null
 })
+
+// --- IPC: 모바일 접속(메뉴 "설정" > "모바일 접속…"의 창). 켜기/끄기·포트·토큰. 이 채널들은 폰에는 열려 있지 않다(mobileGuard.js 의 허용 목록에 없음).
+ipcMain.handle('mobile:status', () => mobileAccess.status())
+ipcMain.handle('mobile:setEnabled', (_event, enabled) => mobileAccess.setEnabled(enabled === true))
+ipcMain.handle('mobile:setPort', (_event, port) => mobileAccess.setPort(port))
+ipcMain.handle('mobile:getToken', () => mobileAccess.getToken())
+ipcMain.handle('mobile:newToken', () => mobileAccess.newToken())
 
 // 화면이 시작할 때 읽는 설정(메뉴 "설정"에서 바꾼 값). 아직 저장된 것이 없으면 꺼짐(false)이다.
 ipcMain.handle('settings:get', () => readSettings())

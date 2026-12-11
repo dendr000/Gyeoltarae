@@ -43,6 +43,7 @@ export function createSettingsMenu({
   onCountNewlinesChange = () => {},
   onOpenShortcuts = () => {},
   onOpenSnippetLoad = () => {},
+  onOpenMobileAccess = () => {},
 }) {
   return {
     label: '설정',
@@ -107,6 +108,11 @@ export function createSettingsMenu({
         // 상용구 폴더 중 앱을 켤 때 읽을 폴더를 고르는 창("폴더별 사용" 탭)을 연다. 안 읽는 폴더는 시작이 빨라진다.
         label: '상용구 불러오기…',
         click: () => onOpenSnippetLoad(),
+      },
+      {
+        // 폰 브라우저로 문서를 읽는 내장 서버(기본 꺼짐)를 켜고 끄는 창(렌더러)을 연다. 규칙은 electron/mobileGuard.js.
+        label: '모바일 접속…',
+        click: () => onOpenMobileAccess(),
       },
       { type: 'separator' },
       {
