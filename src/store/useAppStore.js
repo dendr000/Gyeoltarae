@@ -16,7 +16,7 @@ import { clearScroll } from '../lib/scrollMemory.js'
 import { appendTocAndClearfix } from '../lib/workDocHeader.js'
 import { rewriteDocLinks, simulateDocIndex } from '../lib/docLinkRewrite.js'
 import { isMobileMode } from '../lib/mobileMode.js'
-import { OPEN_TABS_STORAGE_KEY, parseOpenTabs, pickRestorable, serializeOpenTabs } from '../lib/tabRestore.js'
+import { OPEN_TABS_STORAGE_KEY, openTabsKey, parseOpenTabs, pickRestorable, serializeOpenTabs } from '../lib/tabRestore.js'
 import { ALL_FOLDER, diffDisabledFolders, nextFolderAfterClose, selectLoadableItems, summarizeSnippetFolders, withFolderEnabled } from '../lib/snippetScope.js'
 import { NO_TEMPLATE, chooseStartTemplate } from '../lib/defaultTemplate.js'
 import { buildScopeWordIndex, withWholeTop } from '../lib/scopeWords.js'
@@ -862,7 +862,7 @@ export const useAppStore = create((set, get) => ({
       const settings = await api.getSettings?.()
       const { workspacePath, tabs, tree } = get()
       if (settings?.restoreTabs === false || !workspacePath || tabs.length > 0) return
-      const saved = parseOpenTabs(localStorage.getItem(OPEN_TABS_STORAGE_KEY), workspacePath)
+      const saved = parseOpenTabs(localStorage.getItem(openTabsKey(workspacePath)) ?? localStorage.getItem(OPEN_TABS_STORAGE_KEY), workspacePath)
       const files = new Map(flattenFiles(tree).map((f) => [f.path, f.name]))
       const { paths, active } = pickRestorable(saved, new Set(files.keys()))
       for (const p of paths) await get().openFile(p, files.get(p))
@@ -2021,7 +2021,7 @@ useAppStore.subscribe((state, prev) => {
     try {
       const { tabs, activeTabId, workspacePath } = useAppStore.getState()
       const text = serializeOpenTabs({ tabs, activeTabId, workspacePath })
-      if (text) localStorage.setItem(OPEN_TABS_STORAGE_KEY, text)
+      if (text) localStorage.setItem(openTabsKey(workspacePath), text)
     } catch {
       /* localStorage unavailable; 다음 시작 때 탭이 복원되지 않을 뿐 */
     }

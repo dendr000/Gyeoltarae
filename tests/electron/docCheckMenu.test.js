@@ -9,7 +9,7 @@ const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta
 describe('문서 점검 연결', () => {
   it('"편집" 메뉴에 "문서 점검" 항목이 있고 누르면 렌더러에 알린다', () => {
     const main = read('electron/main.js')
-    expect(main).toMatch(/label: '문서 점검', click: \(\) => mainWindow\?\.webContents\.send\('menu:open-doc-check'\)/)
+    expect(main).toMatch(/label: '문서 점검', click: \(\) => sendToFocused\('menu:open-doc-check'\)/)
   })
 
   it('메뉴 글자는 2~4글자(공백 제외)이고 괄호·설명문이 없다', () => {

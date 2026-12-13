@@ -8,7 +8,7 @@ const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta
 
 describe('링크 점검 연결', () => {
   it('"편집" 메뉴에 "링크 점검" 이 있고 렌더러에 알린다', () => {
-    expect(read('electron/main.js')).toMatch(/label: '링크 점검', click: \(\) => mainWindow\?\.webContents\.send\('menu:open-link-check'\)/)
+    expect(read('electron/main.js')).toMatch(/label: '링크 점검', click: \(\) => sendToFocused\('menu:open-link-check'\)/)
   })
 
   it('preload 가 같은 채널을 듣는다', () => {

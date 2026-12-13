@@ -46,7 +46,7 @@ describe('설정 메뉴 항목: 단축키…', () => {
 describe('소스 점검: 메인·preload·화면 연결', () => {
   it('메인이 메뉴를 누르면 렌더러에 menu:open-shortcuts 를 보낸다', () => {
     const main = read('electron/main.js')
-    expect(main).toMatch(/onOpenShortcuts: \(\) => mainWindow\?\.webContents\.send\('menu:open-shortcuts'\)/)
+    expect(main).toMatch(/onOpenShortcuts: \(\) => sendToFocused\('menu:open-shortcuts'\)/)
   })
 
   it('preload 가 onMenuOpenShortcuts 로 같은 채널을 노출하고 구독 해제 함수를 돌려준다', () => {

@@ -12,7 +12,8 @@ import { createSettingsMenu } from './settingsMenu.js'
 import { ensureStarterCommands } from './starterSnippets.js'
 import { listSnapshots, moveHistory, readSnapshot, snapshotNow, writeDocWithHistory } from './docHistory.js'
 import { createMobileAccess } from './mobileAccess.js'
-import { claimSlot, ownsSharedServices, releaseSlot, sessionDirFor, workspaceKeyFor } from './instanceSlot.js'
+import { createWindowRegistry } from './windowRegistry.js'
+import { cascadeBounds, planStartupWindows, serializeWindows, windowTitle } from './windowSession.js'
 import { normalizeMagnifierSize } from '../shared/magnifier.js'
 import { normalizeTypewriterZone } from '../shared/typewriterZone.js'
 import {
@@ -73,19 +74,28 @@ app.setName('wikidesk')
 // 바로가기가 새 창을 "다른 앱"으로 취급해 묶이지 않는다.
 app.setAppUserModelId('com.gyeoltarae.app')
 
-// 여러 개 켜기(가상 데스크톱마다 하나씩 등): 창마다 자리 번호를 받는다. 2번 이후 자리는 화면 기억(브라우저 저장소)과
-// 마지막 작업 폴더를 자리마다 따로 두고, 폰 접속 서버는 1번 자리만 맡는다(electron/instanceSlot.js). 준비되기 전에 정해야 한다.
-const instanceSlot = claimSlot(app.getPath('userData'))
-const slotSessionDir = sessionDirFor(app.getPath('userData'), instanceSlot.slot)
-if (slotSessionDir) {
-  fs.mkdirSync(slotSessionDir, { recursive: true })
-  app.setPath('sessionData', slotSessionDir)
-}
-const lastWorkspaceKey = workspaceKeyFor(instanceSlot.slot)
-app.on('quit', () => releaseSlot(instanceSlot.lock))
+// 결타래는 프로세스 하나에서 창을 여러 개 연다(크롬·VS Code 방식). 두 번째로 실행하면 새 프로세스를 만들지 않고 이미 떠 있는 쪽에
+// "새 창"을 요청한 뒤 끝난다. 그래서 저장소·설정은 하나이고, 창마다 작업 폴더·감시기만 따로 가진다(electron/windowRegistry.js).
+const isPrimaryInstance = app.requestSingleInstanceLock()
+if (!isPrimaryInstance) app.quit()
 
-let mainWindow = null
-let currentWorkspacePath = null
+const registry = createWindowRegistry()
+let isQuitting = false
+
+// 이 IPC 를 보낸 창의 상태. 폰 서버처럼 창이 없는 호출은 가장 최근에 포커스된 창을 쓴다.
+function ctxOf(event) {
+  const byId = event?.sender ? registry.get(event.sender.id) : null
+  return byId ?? registry.focused()
+}
+
+// 메뉴처럼 창이 정해지지 않은 동작: 지금 포커스된 창에만 보낸다 / 설정 변경처럼 모두에게 보낸다.
+function sendToFocused(channel, payload) {
+  const win = BrowserWindow.getFocusedWindow() ?? registry.focused()?.win
+  if (win && !win.isDestroyed()) win.webContents.send(channel, payload)
+}
+function sendToAll(channel, payload) {
+  for (const ctx of registry.all()) if (!ctx.win.isDestroyed()) ctx.win.webContents.send(channel, payload)
+}
 
 // 화면이 부르는 IPC 핸들러를 채널 이름으로 모아 둔다. 폰 읽기 전용 서버(mobileAccess.js)가 허용 목록(mobileGuard.js)에 있는 읽기 채널만 같은 핸들러로 부른다.
 // ipcMain.handle 로 등록하는 코드는 그대로 두고, 등록될 때 여기에도 기록한다.
@@ -97,39 +107,15 @@ ipcMain.handle = (channel, listener) => {
 }
 // 폰은 앱을 켠 PC 의 현재 작업 폴더만 본다. 처음 화면이 묻는 "마지막 작업 폴더"는 부작용(바로가기·시작 명령 제안)이 있는 앱 창용 핸들러 대신 이 값으로 답한다.
 const mobileHandlers = {
-  get: (channel) => (channel === 'workspace:getLast' ? () => currentWorkspacePath : ipcHandlers.get(channel)),
+  get: (channel) => (channel === 'workspace:getLast' ? () => registry.focused()?.workspacePath ?? null : ipcHandlers.get(channel)),
 }
 
 const mobileAccess = createMobileAccess({
   loadConfig: () => loadConfig(),
   saveConfig: (config) => saveConfig(config),
   handlers: mobileHandlers,
-  getWorkspace: () => currentWorkspacePath,
+  getWorkspace: () => registry.focused()?.workspacePath ?? null,
   distDir: path.join(__dirname, '../dist'),
-})
-
-// 폴더 감시기는 별도 프로세스에서 돈다(electron/watchWorker.js). 메인에서 직접 돌리면 문서 1만 개 폴더를 처음 훑는 동안 메인이 막혀
-// 입력·자동 저장이 최대 18초 멈췄다. 바뀐 파일은 메시지로 받아 화면에 그대로 전달한다.
-const watchProcess = createWatchProcess({
-  fork: () => utilityProcess.fork(path.join(__dirname, 'watchWorker.js'), [], { serviceName: 'gyeoltarae-watch' }),
-  onEvent: (eventType, changedPath) => {
-    mainWindow?.webContents.send('watch:event', { eventType, path: changedPath })
-  },
-  onExit: (code) => console.error('폴더 감시 프로세스가 끝났습니다. 종료 코드:', code),
-})
-
-// 감시기는 켜자마자 작업 폴더 전체를 훑어서 화면의 첫 색인 읽기와 서로 늦춘다(상용구 4천여 개에서 시작이 15초 걸림).
-// 그래서 직접 켜지 않고, 화면이 첫 색인을 끝냈다고 알린 뒤(workspace:watch) 사용자가 3초 입력이 없는 틈에 켠다.
-// 계속 입력 중이어도 20초가 지나면 켠다. 규칙: electron/watchScheduler.js
-const WATCH_IDLE_MS = 3000
-const WATCH_MAX_WAIT_MS = 20000
-const watchScheduler = createWatchScheduler({
-  idleMs: WATCH_IDLE_MS,
-  maxWaitMs: WATCH_MAX_WAIT_MS,
-  start: (workspacePath) => {
-    // 기다리는 사이에 다른 워크스페이스로 바뀌었으면 옛 경로는 켜지 않는다.
-    if (workspacePath === currentWorkspacePath) startWatching(workspacePath)
-  },
 })
 
 function getConfigPath() {
@@ -220,11 +206,12 @@ function ensureWorkspaceShortcut(workspacePath) {
 // showing anything that autofocuses an input — new document/folder
 // prompts, rename fields, and (see EditorPane.jsx) a freshly-opened empty
 // document's editor.
-function refocusMainWindow() {
-  if (!mainWindow) return
-  mainWindow.blur()
-  mainWindow.focus()
-  mainWindow.webContents.focus()
+function refocusMainWindow(ctx) {
+  const win = ctx?.win
+  if (!win || win.isDestroyed()) return
+  win.blur()
+  win.focus()
+  win.webContents.focus()
 }
 
 // 클릭만으로 문서·탭·사이드바 항목을 여는 경우의 가벼운 포커스 맞춤. refocusMainWindow 와 달리 blur() 를 하지 않는다 —
@@ -232,9 +219,10 @@ function refocusMainWindow() {
 // 뒤의 다른 앱이 깜빡이며 비쳐 보이는 원인이었다. 클릭했다는 것 자체가 이 창이 이미 활성이라는 뜻이라 OS 포커스를
 // 다시 맞출 필요가 없고, 모달이 닫힌 직후 새 문서를 자동 포커스하는 경우(실제로 키 입력이 끊기던 때)는 기존
 // refocusMainWindow 를 그대로 쓴다.
-function softRefocusMainWindow() {
-  if (!mainWindow) return
-  mainWindow.webContents.focus()
+function softRefocusMainWindow(ctx) {
+  const win = ctx?.win
+  if (!win || win.isDestroyed()) return
+  win.webContents.focus()
 }
 
 // Deleting/renaming a directory the watcher is actively watching can fail
@@ -242,15 +230,17 @@ function softRefocusMainWindow() {
 // directory handles, or shell.trashItem's Recycle-Bin move rejecting
 // outright) — closing the watcher first, then restarting it after, avoids
 // that race. See stopWatching's callers below.
-async function stopWatching() {
-  await watchProcess.stop()
+async function stopWatching(ctx) {
+  await ctx?.watchProcess.stop()
 }
 
 // 작업 폴더를 정한다. 감시는 여기서 켜지 않는다 — 옛 감시기와 대기 중이던 예약만 치우고, 화면이 알려 주면(workspace:watch) 켠다.
-function selectWorkspace(workspacePath) {
-  currentWorkspacePath = workspacePath
-  watchScheduler.cancel()
-  void watchProcess.stop()
+function selectWorkspace(ctx, workspacePath) {
+  ctx.workspacePath = workspacePath
+  ctx.watchScheduler.cancel()
+  void ctx.watchProcess.stop()
+  if (!ctx.win.isDestroyed()) ctx.win.setTitle(windowTitle(workspacePath))
+  persistWindows()
 }
 
 // 새 워크스페이스를 열 때 슬래시 명령(상용구 폴더 `명령`)을 자동으로 넣는다(규칙: electron/starterSnippets.js). 이미 확인한 폴더는 이 PC 의 설정
@@ -265,8 +255,8 @@ function offerStarterCommands(workspacePath) {
   }
 }
 
-function startWatching(workspacePath) {
-  currentWorkspacePath = workspacePath
+function startWatching(ctx, workspacePath) {
+  ctx.workspacePath = workspacePath
   // 점 파일·node_modules 는 감시에서 빼지만, 분류·자료·틀·이미지·상용구·사전 폴더는 진짜 내용이라 문서 폴더처럼 감시한다(규칙: electron/watchIgnore.js).
   const contentDirs = [
     CATEGORIES_DIR_NAME,
@@ -276,13 +266,53 @@ function startWatching(workspacePath) {
     SNIPPETS_DIR_NAME,
     DICT_DIR_NAME,
   ]
-  watchProcess.start(workspacePath, contentDirs)
+  ctx.watchProcess.start(workspacePath, contentDirs)
 }
 
-function createWindow() {
-  mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 800,
+// 열려 있는 창들(작업 폴더·위치)을 config.json 에 적어 두어 다음에 켤 때 되살린다. 종료 중에는 창이 하나씩 닫히므로 적지 않는다.
+function persistWindows() {
+  if (isQuitting || registry.size === 0) return
+  const contexts = registry.all().map((ctx) => ({ workspacePath: ctx.workspacePath, bounds: ctx.win.isDestroyed() ? ctx.bounds : ctx.win.getBounds() }))
+  const windows = serializeWindows(contexts)
+  const config = loadConfig()
+  if (JSON.stringify(config.windows ?? []) === JSON.stringify(windows)) return
+  saveConfig({ ...config, windows })
+}
+
+// 폴더 감시기는 별도 프로세스에서 돈다(electron/watchWorker.js). 메인에서 직접 돌리면 문서 1만 개 폴더를 처음 훑는 동안 메인이 막혀
+// 입력·자동 저장이 최대 18초 멈췄다. 창마다 하나씩 두고, 바뀐 파일은 그 창에만 전달한다.
+// 감시기는 켜자마자 작업 폴더 전체를 훑어서 화면의 첫 색인 읽기와 서로 늦춘다(상용구 4천여 개에서 시작이 15초 걸림).
+// 그래서 직접 켜지 않고, 화면이 첫 색인을 끝냈다고 알린 뒤(workspace:watch) 사용자가 3초 입력이 없는 틈에 켠다.
+// 계속 입력 중이어도 20초가 지나면 켠다. 규칙: electron/watchScheduler.js
+const WATCH_IDLE_MS = 3000
+const WATCH_MAX_WAIT_MS = 20000
+
+function createContext(win) {
+  const ctx = { win, workspacePath: null, bounds: null }
+  ctx.watchProcess = createWatchProcess({
+    fork: () => utilityProcess.fork(path.join(__dirname, 'watchWorker.js'), [], { serviceName: 'gyeoltarae-watch' }),
+    onEvent: (eventType, changedPath) => {
+      if (!win.isDestroyed()) win.webContents.send('watch:event', { eventType, path: changedPath })
+    },
+    onExit: (code) => console.error('폴더 감시 프로세스가 끝났습니다. 종료 코드:', code),
+  })
+  ctx.watchScheduler = createWatchScheduler({
+    idleMs: WATCH_IDLE_MS,
+    maxWaitMs: WATCH_MAX_WAIT_MS,
+    start: (workspacePath) => {
+      // 기다리는 사이에 다른 워크스페이스로 바뀌었으면 옛 경로는 켜지 않는다.
+      if (workspacePath === ctx.workspacePath) startWatching(ctx, workspacePath)
+    },
+  })
+  return ctx
+}
+
+// initial: { workspace, bounds } — 켤 때 되살리는 창이면 작업 폴더가 정해져 있고, 새 창이면 비어 있다(작업 폴더를 고르는 첫 화면).
+function createWindow(initial = { workspace: null, bounds: null }) {
+  const win = new BrowserWindow({
+    width: initial.bounds?.width ?? 1280,
+    height: initial.bounds?.height ?? 800,
+    ...(initial.bounds ? { x: initial.bounds.x, y: initial.bounds.y } : {}),
     minWidth: 780,
     minHeight: 480,
     backgroundColor: '#1e1f22',
@@ -297,19 +327,46 @@ function createWindow() {
       sandbox: true,
     },
   })
+  const ctx = createContext(win)
+  ctx.pendingWorkspace = initial.workspace
+  ctx.bounds = initial.bounds
+  const key = win.webContents.id
+  registry.add(key, ctx)
+
+  // 제목은 작업 폴더 이름을 붙여 가상 데스크톱 전환 화면에서 창을 구분하게 한다(페이지 제목이 덮어쓰지 못하게 막는다).
+  win.on('page-title-updated', (event) => event.preventDefault())
+  win.setTitle(windowTitle(initial.workspace))
+  win.on('focus', () => registry.markFocused(key))
+  win.on('moved', persistWindows)
+  win.on('resized', persistWindows)
+  win.on('closed', () => {
+    void ctx.watchProcess.stop()
+    ctx.watchScheduler.cancel()
+    registry.remove(key)
+    // 마지막 창을 닫아 앱이 끝나는 경우는 그 창을 목록에 남겨 다음에 되살린다(isQuitting 은 window-all-closed 에서 정해진다).
+    if (registry.size > 0) persistWindows()
+  })
 
   // 사용자가 입력 중이면 감시기 시작을 미룬다(watchScheduler). input-event 는 키보드·마우스·휠 전부, before-input-event 는
   // 키보드가 빠지는 경우를 대비한 보조다.
-  mainWindow.webContents.on('input-event', () => watchScheduler.touch())
-  mainWindow.webContents.on('before-input-event', () => watchScheduler.touch())
+  win.webContents.on('input-event', () => ctx.watchScheduler.touch())
+  win.webContents.on('before-input-event', () => ctx.watchScheduler.touch())
 
   if (isDev) {
     const devUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:3171'
-    mainWindow.loadURL(devUrl)
-    mainWindow.webContents.openDevTools({ mode: 'detach' })
+    win.loadURL(devUrl)
+    if (registry.size === 1) win.webContents.openDevTools({ mode: 'detach' })
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'))
+    win.loadFile(path.join(__dirname, '../dist/index.html'))
   }
+  return ctx
+}
+
+// 새 창: 포커스된 창에서 조금 비켜서, 작업 폴더를 고르는 빈 창으로 연다.
+function openNewWindow() {
+  const base = registry.focused()
+  const bounds = base && !base.win.isDestroyed() ? cascadeBounds(base.win.getBounds()) : null
+  return createWindow({ workspace: null, bounds })
 }
 
 function buildMenu() {
@@ -317,10 +374,11 @@ function buildMenu() {
     {
       label: '파일',
       submenu: [
+        { label: '새 창', accelerator: 'CmdOrCtrl+Shift+N', click: () => openNewWindow() },
         {
           label: '워크스페이스 열기',
           accelerator: 'CmdOrCtrl+O',
-          click: () => mainWindow?.webContents.send('menu:choose-workspace'),
+          click: () => sendToFocused('menu:choose-workspace'),
         },
         { type: 'separator' },
         { role: 'quit', label: '종료' },
@@ -338,11 +396,11 @@ function buildMenu() {
         { role: 'selectAll', label: '모두 선택' },
         { type: 'separator' },
         // 지금 열린 문서의 흔한 실수(닫히지 않은 코드블록·{{{·각주 등)를 모아 보여 주는 창(렌더러)을 연다. 규칙은 src/lib/docCheck.js.
-        { label: '문서 점검', click: () => mainWindow?.webContents.send('menu:open-doc-check') },
+        { label: '문서 점검', click: () => sendToFocused('menu:open-doc-check') },
         // 지금 문서의 저장 이력(덮어쓰기 직전의 옛 글)을 보고 되돌리는 창(렌더러)을 연다. 규칙은 shared/docHistory.js.
-        { label: '문서 기록', click: () => mainWindow?.webContents.send('menu:open-doc-history') },
+        { label: '문서 기록', click: () => sendToFocused('menu:open-doc-history') },
         // 작업 폴더 전체의 없는 문서 링크를 모아 보여 주는 창(렌더러)을 연다. 규칙은 src/lib/brokenLinks.js.
-        { label: '링크 점검', click: () => mainWindow?.webContents.send('menu:open-link-check') },
+        { label: '링크 점검', click: () => sendToFocused('menu:open-link-check') },
       ],
     },
     {
@@ -364,40 +422,40 @@ function buildMenu() {
       getSortFlip: () => readSettings().sortFlip,
       onSortFlipChange: (sortFlip) => {
         saveConfig({ ...loadConfig(), sortFlip })
-        mainWindow?.webContents.send('settings:changed', readSettings())
+        sendToAll('settings:changed', readSettings())
       },
       getTypewriterZone: () => readSettings().typewriterZone,
       onTypewriterZoneChange: (typewriterZone) => {
         saveConfig({ ...loadConfig(), typewriterZone })
-        mainWindow?.webContents.send('settings:changed', readSettings())
+        sendToAll('settings:changed', readSettings())
       },
-      onOpenShortcuts: () => mainWindow?.webContents.send('menu:open-shortcuts'),
-      onOpenSnippetLoad: () => mainWindow?.webContents.send('menu:open-snippet-load'),
-      onOpenMobileAccess: () => mainWindow?.webContents.send('menu:open-mobile-access'),
+      onOpenShortcuts: () => sendToFocused('menu:open-shortcuts'),
+      onOpenSnippetLoad: () => sendToFocused('menu:open-snippet-load'),
+      onOpenMobileAccess: () => sendToFocused('menu:open-mobile-access'),
       getHeadingHighlight: () => readSettings().headingHighlight,
       onHeadingHighlightChange: (headingHighlight) => {
         saveConfig({ ...loadConfig(), headingHighlight })
-        mainWindow?.webContents.send('settings:changed', readSettings())
+        sendToAll('settings:changed', readSettings())
       },
       getRestoreTabs: () => readSettings().restoreTabs,
       onRestoreTabsChange: (restoreTabs) => {
         saveConfig({ ...loadConfig(), restoreTabs })
-        mainWindow?.webContents.send('settings:changed', readSettings())
+        sendToAll('settings:changed', readSettings())
       },
       getFootnoteColor: () => readSettings().footnoteColor,
       onFootnoteColorChange: (footnoteColor) => {
         saveConfig({ ...loadConfig(), footnoteColor })
-        mainWindow?.webContents.send('settings:changed', readSettings())
+        sendToAll('settings:changed', readSettings())
       },
       getMagnifierSize: () => readSettings().magnifierSize,
       onMagnifierSizeChange: (magnifierSize) => {
         saveConfig({ ...loadConfig(), magnifierSize })
-        mainWindow?.webContents.send('settings:changed', readSettings())
+        sendToAll('settings:changed', readSettings())
       },
       getCountNewlines: () => readSettings().countNewlines,
       onCountNewlinesChange: (countNewlines) => {
         saveConfig({ ...loadConfig(), countNewlines })
-        mainWindow?.webContents.send('settings:changed', readSettings())
+        sendToAll('settings:changed', readSettings())
       },
     }),
     {
@@ -417,32 +475,56 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
 
+app.on('second-instance', () => {
+  if (app.isReady()) openNewWindow()
+})
+
 app.whenReady().then(() => {
+  if (!isPrimaryInstance) return
   buildMenu()
-  createWindow()
-  if (ownsSharedServices(instanceSlot.slot)) void mobileAccess.startIfEnabled()
+  // 지난번에 열려 있던 창들을 되살린다(없으면 마지막 작업 폴더 하나, 그것도 없으면 빈 창).
+  const exists = (target) => fs.existsSync(target)
+  const startup = planStartupWindows(loadConfig(), exists)
+  for (const initial of startup) createWindow(initial)
+  void mobileAccess.startIfEnabled()
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (registry.size === 0) createWindow()
   })
 })
 
+app.on('before-quit', () => {
+  // 종료가 시작되면 지금 열린 창들을 그대로 저장하고, 이후 창이 하나씩 닫히는 것은 목록에 반영하지 않는다.
+  persistWindows()
+  isQuitting = true
+})
+
 app.on('window-all-closed', () => {
-  void watchProcess.stop()
   if (process.platform !== 'darwin') app.quit()
 })
 
 // --- IPC: workspace ---
 
-ipcMain.handle('workspace:choose', async () => {
-  const result = await dialog.showOpenDialog(mainWindow, {
+// 이미 다른 창에 열려 있는 폴더면 새로 열지 않고 그 창을 앞으로 가져온다(같은 문서를 두 창에서 고쳐 덮어쓰는 사고를 막는다). 가져왔으면 true.
+function focusExistingWorkspaceWindow(ctx, workspacePath) {
+  const other = registry.findByWorkspace(workspacePath, ctx?.win.webContents.id)
+  if (!other || other.win.isDestroyed()) return false
+  if (other.win.isMinimized()) other.win.restore()
+  other.win.show()
+  other.win.focus()
+  return true
+}
+
+ipcMain.handle('workspace:choose', async (event) => {
+  const ctx = ctxOf(event)
+  const result = await dialog.showOpenDialog(ctx?.win ?? undefined, {
     properties: ['openDirectory', 'createDirectory'],
   })
-  refocusMainWindow()
+  refocusMainWindow(ctx)
   if (result.canceled || result.filePaths.length === 0) return null
   const chosen = result.filePaths[0]
   if (isInsideAppDir(chosen)) {
-    await dialog.showMessageBox(mainWindow, {
+    await dialog.showMessageBox(ctx?.win ?? undefined, {
       type: 'warning',
       buttons: ['확인'],
       title: '앱 설치 폴더는 워크스페이스로 사용할 수 없습니다',
@@ -450,24 +532,28 @@ ipcMain.handle('workspace:choose', async () => {
       detail:
         '이 위치는 앱을 업데이트하거나 다시 설치할 때 폴더째 삭제될 수 있어 위험합니다.\n문서, 바탕화면 등 앱과 무관한 안전한 폴더를 다시 선택해 주세요.',
     })
-    refocusMainWindow()
+    refocusMainWindow(ctx)
     return null
   }
-  saveConfig({ ...loadConfig(), [lastWorkspaceKey]: chosen })
-  selectWorkspace(chosen)
+  if (focusExistingWorkspaceWindow(ctx, chosen)) return null
+  saveConfig({ ...loadConfig(), lastWorkspace: chosen })
+  selectWorkspace(ctx, chosen)
   offerStarterCommands(chosen)
   ensureWorkspaceShortcut(chosen)
   return chosen
 })
 
-ipcMain.handle('workspace:getLast', () => {
-  // 2번 이후 자리는 자기 기록이 없으면(처음 켠 두 번째 창) 1번 자리가 마지막으로 연 폴더로 시작한다.
-  const config = loadConfig()
-  const lastWorkspace = config[lastWorkspaceKey] ?? config.lastWorkspace
+// 창이 시작할 때 묻는 "이 창의 작업 폴더". 켤 때 되살린 창은 저장돼 있던 폴더, 새 창은 없음(작업 폴더를 고르는 화면).
+ipcMain.handle('workspace:getLast', (event) => {
+  const ctx = ctxOf(event)
+  if (!ctx) return null
+  // 새로고침(Ctrl+R)으로 화면만 다시 불러와도 같은 폴더로 돌아가도록, 이미 정해진 폴더를 우선한다.
+  const lastWorkspace = ctx.workspacePath ?? ctx.pendingWorkspace
   if (lastWorkspace && fs.existsSync(lastWorkspace)) {
+    if (focusExistingWorkspaceWindow(ctx, lastWorkspace)) return null
     if (isInsideAppDir(lastWorkspace)) {
       dialog
-        .showMessageBox(mainWindow, {
+        .showMessageBox(ctx.win, {
           type: 'warning',
           buttons: ['확인'],
           title: '주의',
@@ -475,9 +561,9 @@ ipcMain.handle('workspace:getLast', () => {
           detail:
             '이 위치는 앱을 업데이트하면 삭제될 수 있습니다. "파일 > 워크스페이스 열기" 메뉴에서 안전한 폴더로 옮겨 다시 선택해 주세요.',
         })
-        .then(() => refocusMainWindow())
+        .then(() => refocusMainWindow(ctx))
     }
-    selectWorkspace(lastWorkspace)
+    selectWorkspace(ctx, lastWorkspace)
     offerStarterCommands(lastWorkspace)
     ensureWorkspaceShortcut(lastWorkspace)
     return lastWorkspace
@@ -501,8 +587,9 @@ ipcMain.handle('clipboard:writeText', (_event, text) => {
 ipcMain.handle('settings:get', () => readSettings())
 
 // 화면이 첫 색인(문서 읽기)을 끝냈다는 알림 — 이제 폴더 감시를 예약한다. 다른 폴더가 선택돼 있으면 무시한다.
-ipcMain.handle('workspace:watch', (_event, workspacePath) => {
-  if (workspacePath && workspacePath === currentWorkspacePath) watchScheduler.request(workspacePath)
+ipcMain.handle('workspace:watch', (event, workspacePath) => {
+  const ctx = ctxOf(event)
+  if (ctx && workspacePath && workspacePath === ctx.workspacePath) ctx.watchScheduler.request(workspacePath)
 })
 
 ipcMain.handle('workspace:scan', (_event, workspacePath) => {
@@ -516,20 +603,21 @@ ipcMain.handle('file:read', (_event, filePath) => {
 })
 
 // 저장할 때 덮어쓰기 직전의 옛 글을 문서 이력으로 남긴다(규칙: shared/docHistory.js). 이력 처리가 실패해도 저장은 된다.
-ipcMain.handle('file:write', (_event, filePath, content) => {
-  writeDocWithHistory(currentWorkspacePath, filePath, content)
+ipcMain.handle('file:write', (event, filePath, content) => {
+  writeDocWithHistory(ctxOf(event)?.workspacePath ?? null, filePath, content)
 })
 
 // --- IPC: 문서 이력(메뉴 "편집" > "문서 기록") ---
-ipcMain.handle('history:list', (_event, filePath) => listSnapshots(currentWorkspacePath, filePath))
-ipcMain.handle('history:read', (_event, filePath, id) => readSnapshot(currentWorkspacePath, filePath, id))
-ipcMain.handle('history:snapshotNow', (_event, filePath) => snapshotNow(currentWorkspacePath, filePath))
+ipcMain.handle('history:list', (event, filePath) => listSnapshots(ctxOf(event)?.workspacePath ?? null, filePath))
+ipcMain.handle('history:read', (event, filePath, id) => readSnapshot(ctxOf(event)?.workspacePath ?? null, filePath, id))
+ipcMain.handle('history:snapshotNow', (event, filePath) => snapshotNow(ctxOf(event)?.workspacePath ?? null, filePath))
 
 ipcMain.handle('file:create', (_event, dirPath, name) => {
   return createDoc(dirPath, name)
 })
 
-ipcMain.handle('file:delete', async (_event, filePath) => {
+ipcMain.handle('file:delete', async (event, filePath) => {
+  const ctx = ctxOf(event)
   // The watcher holds its own directory handles on everything under the
   // workspace; deleting a watched directory while it's still watching can
   // race it on Windows — shell.trashItem's Recycle-Bin move can reject
@@ -537,7 +625,7 @@ ipcMain.handle('file:delete', async (_event, filePath) => {
   // though the directory really is empty by the time it's checked again.
   // Closing the watcher first (and reopening it after, in `finally`)
   // avoids that race entirely.
-  await stopWatching()
+  await stopWatching(ctx)
   try {
     // shell.trashItem is also a known source of silent, hard-to-diagnose
     // failures on some Windows setups on its own — it can reject even for
@@ -553,32 +641,34 @@ ipcMain.handle('file:delete', async (_event, filePath) => {
       return { permanentlyDeleted: true }
     }
   } finally {
-    if (currentWorkspacePath) watchScheduler.request(currentWorkspacePath)
+    if (ctx?.workspacePath) ctx.watchScheduler.request(ctx.workspacePath)
   }
 })
 
-ipcMain.handle('file:rename', async (_event, oldPath, newName) => {
+ipcMain.handle('file:rename', async (event, oldPath, newName) => {
+  const ctx = ctxOf(event)
   // Same watcher-vs-directory-handle race as file:delete above, so the
   // same close-before/reopen-after treatment applies here too.
-  await stopWatching()
+  await stopWatching(ctx)
   try {
     const newPath = renamePath(oldPath, newName)
-    moveHistory(currentWorkspacePath, oldPath, newPath)
+    moveHistory(ctx?.workspacePath ?? null, oldPath, newPath)
     return newPath
   } finally {
-    if (currentWorkspacePath) watchScheduler.request(currentWorkspacePath)
+    if (ctx?.workspacePath) ctx.watchScheduler.request(ctx.workspacePath)
   }
 })
 
-ipcMain.handle('file:move', async (_event, sourcePath, destDirPath) => {
+ipcMain.handle('file:move', async (event, sourcePath, destDirPath) => {
+  const ctx = ctxOf(event)
   // Same watcher-vs-directory-handle race as file:delete/file:rename above.
-  await stopWatching()
+  await stopWatching(ctx)
   try {
     const destPath = movePath(sourcePath, destDirPath)
-    moveHistory(currentWorkspacePath, sourcePath, destPath)
+    moveHistory(ctx?.workspacePath ?? null, sourcePath, destPath)
     return destPath
   } finally {
-    if (currentWorkspacePath) watchScheduler.request(currentWorkspacePath)
+    if (ctx?.workspacePath) ctx.watchScheduler.request(ctx.workspacePath)
   }
 })
 
@@ -678,12 +768,13 @@ ipcMain.handle('images:scan', (_event, workspacePath) => {
 // renderer <input type="file">, so the actual bytes never need to cross the
 // IPC boundary — the dialog hands back a real path, and importImage just
 // copies straight from it to .wikidesk-images on disk.
-ipcMain.handle('images:import', async (_event, workspacePath) => {
-  const result = await dialog.showOpenDialog(mainWindow, {
+ipcMain.handle('images:import', async (event, workspacePath) => {
+  const ctx = ctxOf(event)
+  const result = await dialog.showOpenDialog(ctx?.win ?? undefined, {
     properties: ['openFile'],
     filters: [{ name: '이미지', extensions: IMAGE_EXTENSIONS.map((ext) => ext.slice(1)) }],
   })
-  refocusMainWindow()
+  refocusMainWindow(ctx)
   if (result.canceled || result.filePaths.length === 0) return null
   return importImage(workspacePath, result.filePaths[0])
 })
@@ -704,10 +795,10 @@ ipcMain.handle('images:importData', (_event, workspacePath, fileName, base64Data
 
 // Called by the renderer right before it shows anything that autofocuses an
 // input (new document/folder prompt, rename field) — see refocusMainWindow.
-ipcMain.handle('window:softRefocus', () => {
-  softRefocusMainWindow()
+ipcMain.handle('window:softRefocus', (event) => {
+  softRefocusMainWindow(ctxOf(event))
 })
 
-ipcMain.handle('window:refocus', () => {
-  refocusMainWindow()
+ipcMain.handle('window:refocus', (event) => {
+  refocusMainWindow(ctxOf(event))
 })

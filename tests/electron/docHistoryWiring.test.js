@@ -10,17 +10,17 @@ describe('문서 이력 연결', () => {
   const main = read('electron/main.js')
 
   it('저장은 writeDocWithHistory 를 거친다(그냥 writeDoc 이 아니다)', () => {
-    expect(main).toMatch(/ipcMain\.handle\('file:write'[\s\S]*?writeDocWithHistory\(currentWorkspacePath, filePath, content\)/)
+    expect(main).toMatch(/ipcMain\.handle\('file:write'[\s\S]*?writeDocWithHistory\(ctxOf\(event\)\?\.workspacePath \?\? null, filePath, content\)/)
     expect(main).not.toMatch(/ipcMain\.handle\('file:write'[\s\S]{0,120}\bwriteDoc\(filePath/)
   })
 
   it('이름 바꾸기와 옮기기는 이력 폴더도 같이 옮긴다', () => {
-    expect(main).toContain('moveHistory(currentWorkspacePath, oldPath, newPath)')
-    expect(main).toContain('moveHistory(currentWorkspacePath, sourcePath, destPath)')
+    expect(main).toContain('moveHistory(ctx?.workspacePath ?? null, oldPath, newPath)')
+    expect(main).toContain('moveHistory(ctx?.workspacePath ?? null, sourcePath, destPath)')
   })
 
   it('"편집" 메뉴에 "문서 기록" 이 있고 렌더러에 알린다', () => {
-    expect(main).toMatch(/label: '문서 기록', click: \(\) => mainWindow\?\.webContents\.send\('menu:open-doc-history'\)/)
+    expect(main).toMatch(/label: '문서 기록', click: \(\) => sendToFocused\('menu:open-doc-history'\)/)
     const label = '문서 기록'
     expect(label.replace(/\s/g, '').length).toBeLessThanOrEqual(4)
   })

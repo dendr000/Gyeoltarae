@@ -228,7 +228,7 @@ describe('소스 점검: 메인·preload·화면 연결', () => {
     expect(settings).toBeGreaterThan(-1)
     expect(settings).toBeLessThan(main.indexOf("label: '창'"))
     expect(main).toMatch(/saveConfig\(\{ \.\.\.loadConfig\(\), sortFlip \}\)/)
-    expect(main).toContain("webContents.send('settings:changed'")
+    expect(main).toContain("sendToAll('settings:changed'")
   })
 
   it('메인이 settings:get 으로 저장된 값(readSettings)을 돌려준다', () => {
@@ -238,7 +238,7 @@ describe('소스 점검: 메인·preload·화면 연결', () => {
 
   it('메뉴에서 바꾸면 전체 설정을 저장하고 전체 설정을 알린다 (타자기 구역 포함)', () => {
     expect(main).toMatch(/saveConfig\(\{ \.\.\.loadConfig\(\), typewriterZone \}\)/)
-    expect(main.match(/webContents\.send\('settings:changed', readSettings\(\)\)/g) ?? []).toHaveLength(7)
+    expect(main.match(/sendToAll\('settings:changed', readSettings\(\)\)/g) ?? []).toHaveLength(7)
     expect(main).toContain("from '../shared/typewriterZone.js'")
   })
 

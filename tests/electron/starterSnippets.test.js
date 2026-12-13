@@ -156,8 +156,8 @@ describe('연결 (소스 점검)', () => {
   const verify = read('scripts/verifyPackage.js')
 
   it('워크스페이스를 고를 때와 마지막 워크스페이스를 다시 열 때 모두 호출한다', () => {
-    expect(main).toMatch(/selectWorkspace\(chosen\)\s*offerStarterCommands\(chosen\)/)
-    expect(main).toMatch(/selectWorkspace\(lastWorkspace\)\s*offerStarterCommands\(lastWorkspace\)/)
+    expect(main).toMatch(/selectWorkspace\(ctx, chosen\)\s*offerStarterCommands\(chosen\)/)
+    expect(main).toMatch(/selectWorkspace\(ctx, lastWorkspace\)\s*offerStarterCommands\(lastWorkspace\)/)
   })
 
   it('확인한 폴더 목록을 설정 파일의 starterCommandsOffered 에 저장하고, 바뀐 때만 저장한다', () => {

@@ -89,7 +89,7 @@ describe('메인 프로세스', () => {
   })
 
   it('메뉴에서 고르면 저장하고 화면에 알린다', () => {
-    expect(main).toMatch(/onMagnifierSizeChange:\s*\(magnifierSize\)\s*=>\s*\{\s*saveConfig\(\{\s*\.\.\.loadConfig\(\),\s*magnifierSize\s*\}\)\s*mainWindow\?\.webContents\.send\('settings:changed', readSettings\(\)\)/)
+    expect(main).toMatch(/onMagnifierSizeChange:\s*\(magnifierSize\)\s*=>\s*\{\s*saveConfig\(\{\s*\.\.\.loadConfig\(\),\s*magnifierSize\s*\}\)\s*sendToAll\('settings:changed', readSettings\(\)\)/)
     expect(main).toMatch(/getMagnifierSize:\s*\(\)\s*=>\s*readSettings\(\)\.magnifierSize/)
   })
 })

@@ -1,6 +1,6 @@
 // Copyright (c) dendr000. MIT License.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { OPEN_TABS_STORAGE_KEY } from '../../src/lib/tabRestore.js'
+import { OPEN_TABS_STORAGE_KEY, openTabsKey } from '../../src/lib/tabRestore.js'
 import { ROOT, freshStore } from '../helpers/store.js'
 
 // 시작 시 탭 복원: 저장된 탭 목록을 읽어 문서 탭과 보던 탭을 되살린다(설정으로 끌 수 있다).
@@ -106,9 +106,17 @@ describe('시작 시 탭 복원', () => {
     await state().openFile(a.path, a.name)
     // 0.3초 모아서 저장하므로 실제 시간으로 기다린다(가짜 시계는 모듈을 불러오는 시간이 길 때 어긋나 흔들렸다)
     // 작업 폴더를 불러올 때 먼저 빈 목록이 저장될 수 있어서, 탭이 든 값이 될 때까지 기다린다
-    await vi.waitFor(() => expect(JSON.parse(data[OPEN_TABS_STORAGE_KEY] ?? '{}')).toEqual({ workspace: ROOT, paths: [a.path], active: a.path }), {
+    await vi.waitFor(() => expect(JSON.parse(data[openTabsKey(ROOT)] ?? '{}')).toEqual({ workspace: ROOT, paths: [a.path], active: a.path }), {
       timeout: 3000,
       interval: 50,
     })
+  })
+})
+
+describe('창마다 따로 저장하는 탭 키', () => {
+  it('작업 폴더마다 다른 키이고 대소문자·구분자·끝 슬래시 차이는 같은 키다', () => {
+    expect(openTabsKey('D:\\Wiki\\A')).toBe(openTabsKey('d:/wiki/a/'))
+    expect(openTabsKey('D:\\Wiki\\A')).not.toBe(openTabsKey('D:\\Wiki\\B'))
+    expect(openTabsKey('D:\\Wiki\\A').startsWith(OPEN_TABS_STORAGE_KEY + ':')).toBe(true)
   })
 })

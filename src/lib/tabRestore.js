@@ -6,6 +6,12 @@ export const OPEN_TABS_STORAGE_KEY = 'wikidesk-open-tabs'
 
 const EMPTY = { paths: [], active: null }
 
+// 창이 여러 개일 때 서로 덮어쓰지 않도록 작업 폴더마다 따로 저장한다(키 뒤에 폴더 경로, 대소문자·구분자 차이는 무시).
+// 옛 버전이 저장한 공통 키(OPEN_TABS_STORAGE_KEY)는 읽기만 한다(그 안의 폴더가 같을 때만 쓰인다).
+export function openTabsKey(workspacePath) {
+  return `${OPEN_TABS_STORAGE_KEY}:${String(workspacePath ?? '').toLowerCase().replace(/\\/g, '/').replace(/\/+$/, '')}`
+}
+
 // 지금 탭 목록을 저장할 글로. 워크스페이스가 없으면 저장할 곳이 없어 null.
 export function serializeOpenTabs({ tabs, activeTabId, workspacePath }) {
   if (!workspacePath) return null

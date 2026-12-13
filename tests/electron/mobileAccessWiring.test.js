@@ -18,7 +18,7 @@ describe('모바일 접속 연결', () => {
     expect(item).toBeTruthy()
     item.click()
     expect(opened).toBe(1)
-    expect(main).toContain("onOpenMobileAccess: () => mainWindow?.webContents.send('menu:open-mobile-access')")
+    expect(main).toContain("onOpenMobileAccess: () => sendToFocused('menu:open-mobile-access')")
   })
 
   it('창이 쓰는 채널 5개가 main 과 preload 에 같은 이름으로 있다', () => {
@@ -52,7 +52,7 @@ describe('모바일 접속 연결', () => {
 
   it('폰 서버는 앱 창과 같은 IPC 핸들러를 쓰되 마지막 작업 폴더 조회는 부작용 없는 값으로 대신한다', () => {
     expect(main).toMatch(/ipcMain\.handle = \(channel, listener\) => \{\s*ipcHandlers\.set\(channel, listener\)/)
-    expect(main).toMatch(/channel === 'workspace:getLast' \? \(\) => currentWorkspacePath/)
+    expect(main).toMatch(/channel === 'workspace:getLast' \? \(\) => registry\.focused\(\)\?\.workspacePath/)
     expect(main).toContain('handlers: mobileHandlers')
   })
 

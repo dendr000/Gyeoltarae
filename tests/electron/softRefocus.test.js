@@ -41,7 +41,7 @@ describe('메인 프로세스의 가벼운 포커스', () => {
   const main = read('electron/main.js')
 
   it('softRefocusMainWindow 는 창을 blur 하지 않는다', () => {
-    const start = main.indexOf('function softRefocusMainWindow()')
+    const start = main.indexOf('function softRefocusMainWindow(ctx)')
     expect(start).toBeGreaterThan(-1)
     const body = main.slice(start, main.indexOf('\n}\n', start))
     expect(body).not.toContain('.blur(')
@@ -49,7 +49,7 @@ describe('메인 프로세스의 가벼운 포커스', () => {
   })
 
   it('기존 refocusMainWindow 는 그대로 blur 를 쓴다 (모달 직후 입력이 끊기던 문제용)', () => {
-    const start = main.indexOf('function refocusMainWindow()')
+    const start = main.indexOf('function refocusMainWindow(ctx)')
     const body = main.slice(start, main.indexOf('\n}\n', start))
     expect(body).toContain('.blur(')
   })

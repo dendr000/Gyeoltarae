@@ -64,7 +64,7 @@ describe('상용구 창을 처음 보여 줄 탭', () => {
 
 describe('연결 (소스 점검)', () => {
   it('메인·preload·화면이 같은 이름의 채널로 이어진다', () => {
-    expect(read('electron/main.js')).toMatch(/onOpenSnippetLoad: \(\) => mainWindow\?\.webContents\.send\('menu:open-snippet-load'\)/)
+    expect(read('electron/main.js')).toMatch(/onOpenSnippetLoad: \(\) => sendToFocused\('menu:open-snippet-load'\)/)
     expect(read('electron/preload.cjs')).toMatch(/ipcRenderer\.on\('menu:open-snippet-load', listener\)/)
     expect(read('src/App.jsx')).toMatch(/onMenuOpenSnippetLoad\?\.\(\(\) => useAppStore\.getState\(\)\.openSnippetModal\('', 'folders'\)\)/)
   })
