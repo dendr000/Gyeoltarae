@@ -52,6 +52,16 @@ describe('작품 폴더 스캐폴드 (소설/웹툰/만화 밑에 새 폴더 만
     expect(content).toContain('[[분류:이야기/등장인물]]')
   })
 
+  it('00 주인공 문서에는 주인공 분류(작품명/주인공이름)도 달리고, 목차·clearfix 는 그 아래에 있다', async () => {
+    const { api, work } = await withWork()
+    const content = await api.readFile(`${work}/등장인물/00 주인공.md`)
+
+    expect(content).toContain('[[분류:이야기/주인공]]')
+    expect(content).toMatch(/\[\[분류:이야기\/주인공\]\]\n\n\[목차\]\n\[clearfix\]\n$/)
+    // 01~04 색 이름 문서에는 주인공 분류가 달리지 않는다
+    expect(await api.readFile(`${work}/등장인물/01 파랑.md`)).not.toContain('이야기/주인공')
+  })
+
   it('소설/웹툰/만화가 아닌 곳에서 만든 폴더는 빈 폴더 그대로다', async () => {
     const { store } = await freshStore()
     await store.getState().createFolder(ROOT, '그냥 폴더')
@@ -71,6 +81,31 @@ describe('주인공 폴더 이름 변경 → 등장인물/00 주인공 문서 �
     expect(namesOf(characters, 'file')).toEqual(['00 유성호', '01 파랑', '02 초록', '03 노랑', '04 빨강'])
     // 폴더 자체도 바뀌었고 안의 문서는 그대로
     expect(namesOf(findNode(tree, '유성호'), 'file')).toEqual(['능력', '아이템'])
+  })
+
+  it('주인공 폴더 이름을 바꾸면 00 문서의 주인공 분류도 새 이름으로 바뀐다(그 폴더 안 문서와 같은 분류)', async () => {
+    const { store, api, work } = await withWork()
+
+    await store.getState().renameFile(`${work}/주인공`, '유성호', 'dir')
+
+    const doc = await api.readFile(`${work}/등장인물/00 유성호.md`)
+    expect(doc).toContain('[[분류:이야기/유성호]]')
+    expect(doc).not.toContain('[[분류:이야기/주인공]]')
+    expect(doc).toContain('[[분류:이야기/등장인물]]')
+    expect(await api.readFile(`${work}/유성호/능력.md`)).toContain('[[분류:이야기/유성호]]')
+
+    await store.getState().renameFile(`${work}/유성호`, '민준', 'dir')
+    expect(await api.readFile(`${work}/등장인물/00 민준.md`)).toContain('[[분류:이야기/민준]]')
+  })
+
+  it('00 문서 파일 이름을 직접 바꿔도 그 문서의 주인공 분류가 따라간다', async () => {
+    const { store, api, work } = await withWork()
+
+    await store.getState().renameFile(`${work}/등장인물/00 주인공.md`, '00 한서', 'file')
+
+    const doc = await api.readFile(`${work}/등장인물/00 한서.md`)
+    expect(doc).toContain('[[분류:이야기/한서]]')
+    expect(doc).not.toContain('[[분류:이야기/주인공]]')
   })
 
   it('한 번 더 바꿔도 계속 따라간다 (유성호 → 민준)', async () => {

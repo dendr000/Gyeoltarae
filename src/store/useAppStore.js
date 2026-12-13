@@ -449,9 +449,26 @@ async function writeAutoCategoryTags(api, filePath, dirPath) {
   await api.writeFile(filePath, applyAutoCategoryTags(current, categoryNames))
 }
 
+// 작품의 '등장인물/00 <주인공 이름>' 문서가 가리키는 주인공 분류('작품명/주인공이름'). 그 문서가 아니면 null.
+// 주인공 이름은 폴더 이름과 같이 움직인다(renameFile 참고): 폴더 '주인공' → 문서 '00 주인공' → 분류 '작품명/주인공'.
+function protagonistCategoryName(dirPath, docBaseName) {
+  const ctx = findWorkFolderContext(dirPath)
+  if (!ctx || ctx.relSubPath !== PROTAGONIST_LINK_SUBFOLDER) return null
+  const bare = docBaseName.replace(/\.md$/i, '')
+  if (!bare.startsWith(PROTAGONIST_DOC_PREFIX)) return null
+  const name = bare.slice(PROTAGONIST_DOC_PREFIX.length).trim()
+  return name ? `${ctx.workFolderName}/${name}` : null
+}
+
 // 작품 폴더 스캐폴드가 만든 문서: 분류 태그를 채운 다음 그 아래에 [목차] 와 [clearfix] 를 붙인다(lib/workDocHeader.js).
 async function writeWorkDocStart(api, filePath, dirPath) {
   await writeAutoCategoryTags(api, filePath, dirPath)
+  // '00 <주인공 이름>' 문서는 작품·등장인물 분류 아래에 주인공 분류('작품명/주인공이름')도 단다.
+  const protagonistCategory = protagonistCategoryName(dirPath, basename(filePath))
+  if (protagonistCategory) {
+    const current = await api.readFile(filePath)
+    await api.writeFile(filePath, addCategoryTag(current, protagonistCategory))
+  }
   await api.writeFile(filePath, appendTocAndClearfix(await api.readFile(filePath)))
 }
 
@@ -491,6 +508,19 @@ function categoryNameForPath(folderPath) {
   const ctx = findWorkFolderContext(folderPath)
   if (!ctx) return null
   return ctx.relSubPath ? `${ctx.workFolderName}/${ctx.relSubPath}` : ctx.workFolderName
+}
+
+// 이미 같은 분류 태그가 없을 때만, 마지막 분류 태그 줄 바로 아래에 새 태그 한 줄을 넣는다(분류 태그가 없으면 맨 위).
+function addCategoryTag(content, categoryName) {
+  const tag = `[[분류:${categoryName}]]`
+  if (content.includes(tag)) return content
+  const lines = content.split('\n')
+  let last = -1
+  lines.forEach((line, i) => {
+    if (/^\[\[분류:[^\]]*\]\]\s*$/.test(line)) last = i
+  })
+  lines.splice(last + 1, 0, tag)
+  return lines.join('\n')
 }
 
 const CATEGORY_TAG_RE = /\[\[분류:([^\]|]+)(\|[^\]]*)?\]\]/g
@@ -1903,6 +1933,7 @@ export const useAppStore = create((set, get) => ({
   async renameFile(filePath, newName, type, { updateLinks = false } = {}) {
     const api = getApi()
     const oldCategoryName = type === 'dir' ? categoryNameForPath(filePath) : null
+    const oldProtagonistCategory = type === 'file' ? protagonistCategoryName(dirnameOf(filePath), basename(filePath)) : null
     const linkBefore = updateLinks ? { oldIndex: get().docIndex, tree: get().tree } : null
     const newPath = await api.renameFile(filePath, newName)
     // 이름을 바꾼 파일/폴더를 가리키던 탭이 있으면(지금 보고 있는 탭이든 배경 탭이든, 폴더면
@@ -1932,6 +1963,15 @@ export const useAppStore = create((set, get) => ({
           const updated = rewriteCategoryPrefix(content, oldCategoryName, newCategoryName)
           if (updated !== content) await api.writeFile(file.path, updated)
         }
+      }
+    }
+    // '00 <주인공 이름>' 문서의 이름이 바뀌면(주인공 폴더 이름을 바꿔 따라온 경우 포함) 그 문서의 주인공 분류도 새 이름으로 바꾼다.
+    if (oldProtagonistCategory) {
+      const newProtagonistCategory = protagonistCategoryName(dirnameOf(newPath), basename(newPath))
+      if (newProtagonistCategory && newProtagonistCategory !== oldProtagonistCategory) {
+        const content = await api.readFile(newPath)
+        const updated = rewriteCategoryPrefix(content, oldProtagonistCategory, newProtagonistCategory)
+        if (updated !== content) await api.writeFile(newPath, updated)
       }
     }
     // 작품 폴더 바로 밑 폴더의 이름을 바꾸면, 같은 작품 폴더 밑 '등장인물/00 <이전 이름>'
