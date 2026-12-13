@@ -40,6 +40,11 @@ describe('한 프로세스 여러 창 연결(main.js)', () => {
     expect(main).toContain("label: '새 창', accelerator: 'CmdOrCtrl+Shift+N'")
   })
 
+  it('새 창은 포커스된 창의 작업 폴더(없으면 마지막 폴더)로 바로 열린다', () => {
+    expect(main).toContain('const workspace = base?.workspacePath ??')
+    expect(main).toContain('return createWindow({ workspace, bounds })')
+  })
+
   it('예전 자리 번호 방식(instanceSlot)은 남아 있지 않다', () => {
     expect(main).not.toContain('instanceSlot')
     expect(fs.existsSync(new URL('../../electron/instanceSlot.js', import.meta.url))).toBe(false)

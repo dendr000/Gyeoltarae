@@ -362,11 +362,13 @@ function createWindow(initial = { workspace: null, bounds: null }) {
   return ctx
 }
 
-// 새 창: 포커스된 창에서 조금 비켜서, 작업 폴더를 고르는 빈 창으로 연다.
+// 새 창: 포커스된 창에서 조금 비켜서, 그 창과 같은 작업 폴더로 연다(없으면 마지막으로 연 폴더, 그것도 없으면 폴더를 고르는 빈 창).
 function openNewWindow() {
   const base = registry.focused()
   const bounds = base && !base.win.isDestroyed() ? cascadeBounds(base.win.getBounds()) : null
-  return createWindow({ workspace: null, bounds })
+  const last = loadConfig().lastWorkspace
+  const workspace = base?.workspacePath ?? (typeof last === 'string' && fs.existsSync(last) ? last : null)
+  return createWindow({ workspace, bounds })
 }
 
 function buildMenu() {
