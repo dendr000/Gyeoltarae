@@ -12,6 +12,7 @@ import { createSettingsMenu } from './settingsMenu.js'
 import { ensureStarterCommands } from './starterSnippets.js'
 import { listSnapshots, moveHistory, readSnapshot, snapshotNow, writeDocWithHistory } from './docHistory.js'
 import { createMobileAccess } from './mobileAccess.js'
+import { claimSlot, ownsSharedServices, releaseSlot, sessionDirFor, workspaceKeyFor } from './instanceSlot.js'
 import { normalizeMagnifierSize } from '../shared/magnifier.js'
 import { normalizeTypewriterZone } from '../shared/typewriterZone.js'
 import {
@@ -71,6 +72,17 @@ app.setName('wikidesk')
 // win32metadata와 짝을 맞춰야 하며, 한 번 정하면 바꾸지 않는다 — 바꾸면 이미 고정해 둔
 // 바로가기가 새 창을 "다른 앱"으로 취급해 묶이지 않는다.
 app.setAppUserModelId('com.gyeoltarae.app')
+
+// 여러 개 켜기(가상 데스크톱마다 하나씩 등): 창마다 자리 번호를 받는다. 2번 이후 자리는 화면 기억(브라우저 저장소)과
+// 마지막 작업 폴더를 자리마다 따로 두고, 폰 접속 서버는 1번 자리만 맡는다(electron/instanceSlot.js). 준비되기 전에 정해야 한다.
+const instanceSlot = claimSlot(app.getPath('userData'))
+const slotSessionDir = sessionDirFor(app.getPath('userData'), instanceSlot.slot)
+if (slotSessionDir) {
+  fs.mkdirSync(slotSessionDir, { recursive: true })
+  app.setPath('sessionData', slotSessionDir)
+}
+const lastWorkspaceKey = workspaceKeyFor(instanceSlot.slot)
+app.on('quit', () => releaseSlot(instanceSlot.lock))
 
 let mainWindow = null
 let currentWorkspacePath = null
@@ -408,7 +420,7 @@ function buildMenu() {
 app.whenReady().then(() => {
   buildMenu()
   createWindow()
-  void mobileAccess.startIfEnabled()
+  if (ownsSharedServices(instanceSlot.slot)) void mobileAccess.startIfEnabled()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -441,7 +453,7 @@ ipcMain.handle('workspace:choose', async () => {
     refocusMainWindow()
     return null
   }
-  saveConfig({ ...loadConfig(), lastWorkspace: chosen })
+  saveConfig({ ...loadConfig(), [lastWorkspaceKey]: chosen })
   selectWorkspace(chosen)
   offerStarterCommands(chosen)
   ensureWorkspaceShortcut(chosen)
@@ -449,7 +461,9 @@ ipcMain.handle('workspace:choose', async () => {
 })
 
 ipcMain.handle('workspace:getLast', () => {
-  const { lastWorkspace } = loadConfig()
+  // 2번 이후 자리는 자기 기록이 없으면(처음 켠 두 번째 창) 1번 자리가 마지막으로 연 폴더로 시작한다.
+  const config = loadConfig()
+  const lastWorkspace = config[lastWorkspaceKey] ?? config.lastWorkspace
   if (lastWorkspace && fs.existsSync(lastWorkspace)) {
     if (isInsideAppDir(lastWorkspace)) {
       dialog
