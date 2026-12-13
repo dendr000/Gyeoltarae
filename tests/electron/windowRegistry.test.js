@@ -51,7 +51,7 @@ describe('창 표', () => {
 const exists = (set) => (p) => set.includes(p)
 
 describe('창 복원 규칙', () => {
-  it('저장된 창 목록이 있으면 그것을, 없어진 폴더·같은 폴더 중복·모양이 틀린 항목은 뺀다', () => {
+  it('저장된 창 목록이 있으면 그것을, 없어진 폴더·모양이 틀린 항목은 뺀다(같은 폴더 두 창은 유지)', () => {
     const list = [
       { workspace: 'C:/a', bounds: { x: 10, y: 20, width: 900, height: 600 } },
       { workspace: 'C:/A/', bounds: null },
@@ -61,9 +61,9 @@ describe('창 복원 규칙', () => {
       { workspace: 'C:/b', bounds: { x: 1, y: 1, width: 10, height: 10 } },
     ]
     const out = sanitizeWindowList(list, exists(['C:/a', 'C:/A/', 'C:/b']))
-    expect(out.map((w) => w.workspace)).toEqual(['C:/a', 'C:/b'])
+    expect(out.map((w) => w.workspace)).toEqual(['C:/a', 'C:/A/', 'C:/b'])
     expect(out[0].bounds).toEqual({ x: 10, y: 20, width: 900, height: 600 })
-    expect(out[1].bounds).toBeNull() // 너무 작은 크기는 버린다
+    expect(out[2].bounds).toBeNull() // 너무 작은 크기는 버린다
   })
 
   it('최대 8개까지만 되살린다', () => {
@@ -79,13 +79,16 @@ describe('창 복원 규칙', () => {
     expect(planStartupWindows(undefined, () => false)).toEqual([{ workspace: null, bounds: null }])
   })
 
-  it('저장할 때: 빈 창과 같은 폴더 중복은 적지 않는다', () => {
+  it('저장할 때: 빈 창은 적지 않고 같은 폴더 두 창은 둘 다 적는다', () => {
     const out = serializeWindows([
       { workspacePath: 'C:/a', bounds: { x: 0, y: 0, width: 800, height: 600 } },
       { workspacePath: null, bounds: null },
       { workspacePath: 'c:/A', bounds: null },
     ])
-    expect(out).toEqual([{ workspace: 'C:/a', bounds: { x: 0, y: 0, width: 800, height: 600 } }])
+    expect(out).toEqual([
+      { workspace: 'C:/a', bounds: { x: 0, y: 0, width: 800, height: 600 } },
+      { workspace: 'c:/A', bounds: null },
+    ])
   })
 
   it('새 창은 조금 비켜서 열고, 창 제목에 폴더 이름이 붙는다', () => {

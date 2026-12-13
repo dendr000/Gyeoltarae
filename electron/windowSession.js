@@ -13,16 +13,13 @@ function sanitizeBounds(bounds) {
   return { x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) }
 }
 
-// 저장된 목록을 되살릴 창 목록으로 다듬는다: 모양이 틀린 항목, 없어진 폴더, 같은 폴더 중복을 빼고 최대 8개.
+// 저장된 목록을 되살릴 창 목록으로 다듬는다: 모양이 틀린 항목과 없어진 폴더를 빼고 최대 8개(같은 폴더를 두 창에서 연 것은 그대로 둔다).
 export function sanitizeWindowList(list, exists) {
   if (!Array.isArray(list)) return []
   const out = []
-  const seen = new Set()
   for (const item of list) {
     const workspace = item && typeof item.workspace === 'string' ? item.workspace : ''
-    const key = normalizeWorkspace(workspace)
-    if (!key || seen.has(key) || !exists(workspace)) continue
-    seen.add(key)
+    if (!normalizeWorkspace(workspace) || !exists(workspace)) continue
     out.push({ workspace, bounds: sanitizeBounds(item.bounds) })
     if (out.length >= MAX_RESTORED_WINDOWS) break
   }
@@ -41,11 +38,8 @@ export function planStartupWindows(config, exists) {
 // 지금 열린 창들을 저장할 모양으로. 작업 폴더가 없는 빈 창은 저장하지 않는다.
 export function serializeWindows(contexts) {
   const out = []
-  const seen = new Set()
   for (const context of contexts) {
-    const key = normalizeWorkspace(context.workspacePath)
-    if (!key || seen.has(key)) continue
-    seen.add(key)
+    if (!normalizeWorkspace(context.workspacePath)) continue
     out.push({ workspace: context.workspacePath, bounds: sanitizeBounds(context.bounds) })
   }
   return out

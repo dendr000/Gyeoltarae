@@ -30,10 +30,8 @@ describe('한 프로세스 여러 창 연결(main.js)', () => {
     expect((main.match(/sendToAll\('settings:changed', readSettings\(\)\)/g) ?? []).length).toBeGreaterThanOrEqual(7)
   })
 
-  it('같은 작업 폴더가 이미 열려 있으면 그 창을 앞으로 가져온다(고르기·켤 때 모두)', () => {
-    expect(main).toContain('function focusExistingWorkspaceWindow(ctx, workspacePath)')
-    expect(main).toContain('if (focusExistingWorkspaceWindow(ctx, chosen)) return null')
-    expect(main).toContain('if (focusExistingWorkspaceWindow(ctx, lastWorkspace)) return null')
+  it('같은 작업 폴더(와 그 하위 폴더)를 여러 창에서 열 수 있다(막지 않는다)', () => {
+    expect(main).not.toContain('focusExistingWorkspaceWindow')
   })
 
   it('켤 때 열려 있던 창들을 되살리고, 종료 중에는 목록을 덮어쓰지 않으며, 파일 메뉴에 새 창이 있다', () => {

@@ -505,16 +505,6 @@ app.on('window-all-closed', () => {
 
 // --- IPC: workspace ---
 
-// 이미 다른 창에 열려 있는 폴더면 새로 열지 않고 그 창을 앞으로 가져온다(같은 문서를 두 창에서 고쳐 덮어쓰는 사고를 막는다). 가져왔으면 true.
-function focusExistingWorkspaceWindow(ctx, workspacePath) {
-  const other = registry.findByWorkspace(workspacePath, ctx?.win.webContents.id)
-  if (!other || other.win.isDestroyed()) return false
-  if (other.win.isMinimized()) other.win.restore()
-  other.win.show()
-  other.win.focus()
-  return true
-}
-
 ipcMain.handle('workspace:choose', async (event) => {
   const ctx = ctxOf(event)
   const result = await dialog.showOpenDialog(ctx?.win ?? undefined, {
@@ -535,7 +525,6 @@ ipcMain.handle('workspace:choose', async (event) => {
     refocusMainWindow(ctx)
     return null
   }
-  if (focusExistingWorkspaceWindow(ctx, chosen)) return null
   saveConfig({ ...loadConfig(), lastWorkspace: chosen })
   selectWorkspace(ctx, chosen)
   offerStarterCommands(chosen)
@@ -550,7 +539,6 @@ ipcMain.handle('workspace:getLast', (event) => {
   // 새로고침(Ctrl+R)으로 화면만 다시 불러와도 같은 폴더로 돌아가도록, 이미 정해진 폴더를 우선한다.
   const lastWorkspace = ctx.workspacePath ?? ctx.pendingWorkspace
   if (lastWorkspace && fs.existsSync(lastWorkspace)) {
-    if (focusExistingWorkspaceWindow(ctx, lastWorkspace)) return null
     if (isInsideAppDir(lastWorkspace)) {
       dialog
         .showMessageBox(ctx.win, {
