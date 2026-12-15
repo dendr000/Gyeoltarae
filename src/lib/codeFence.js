@@ -1,5 +1,7 @@
 // Copyright (c) dendr000. MIT License.
 
+import { resolveCalloutType } from './calloutBlock.js'
+
 // ``` 코드블록의 "펜스"(여는 줄·닫는 줄) 규칙. 렌더링(wikiParser.js)과 편집기의 자동 닫기
 // (EditorPane.jsx)가 같은 규칙을 써야 "편집기가 닫아 준 줄 = 뷰어가 닫는 줄로 보는 줄"이
 // 어긋나지 않으므로 한 곳에 둔다.
@@ -64,8 +66,10 @@ export function isInCodeFenceAt(value, pos) {
 export function isInLanguageCodeFenceAt(value, pos) {
   const lines = linesBeforeCursorLine(value, pos)
   const open = openCodeFenceAt(lines, lines.length)
-  return open !== null && open.lang !== ''
+  return open !== null && open.lang !== '' && resolveCalloutType(open.lang) === null
 }
+
+// (안내 상자 ```info 등은 코드가 아니므로 위 함수에서 제외한다: 아래 isInLanguageCodeFenceAt)
 
 // 편집기에서 백틱을 눌렀을 때 ``` 가 완성되면 아래 줄에 닫는 ``` 를 같이 넣어 주기 위한 계산.
 // 눌린 백틱은 아직 value 에 없다(keydown 시점). 조건:

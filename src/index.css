@@ -50,6 +50,11 @@
      이 바탕에서도 읽히도록(대비 4.5 이상) 값을 같이 맞춰 둔다. */
   --code-bg: light-dark(#eff0f4, #26262d);
 
+  /* 안내 상자(```info / ```warning / ```tip, lib/calloutBlock.js)의 띠·바탕 색. 라이트/다크 한 곳. */
+  --callout-info: light-dark(#2563eb, #7aa2f7);
+  --callout-warning: light-dark(#d97706, #fbbf24);
+  --callout-tip: light-dark(#15803d, #6ee7a0);
+
   /* 표 편집기 칸 색. 칸이 모달 바탕과 구분되어 보이도록 테두리·바탕을 일반 --border/--bg 보다 또렷하게 둔다(라이트/다크 한 곳). */
   --grid-line: light-dark(#a3a3b2, #707080);
   --grid-cell: light-dark(#f4f4f9, #2c2c35);

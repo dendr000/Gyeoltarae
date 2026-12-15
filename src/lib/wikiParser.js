@@ -3,6 +3,7 @@
 // Namu Wiki-style markup parser (basic + a practical subset of advanced syntax).
 import { tokenizeIfExpr, parseIfExpr, evalIfStatements, isFalsy, toDisplayString } from './ifExpr.js'
 import { matchCodeFenceOpen, isCodeFenceClose } from './codeFence.js'
+import { CALLOUT_TYPES, resolveCalloutType } from './calloutBlock.js'
 import { resolveCodeLanguage, highlightCode } from './codeHighlight.js'
 import { applySmartQuotes } from './smartQuotes.js'
 import { preserveSpaces } from './preserveSpaces.js'
@@ -1543,6 +1544,17 @@ export function parseWikiText(
     if (fenceOpen) {
       let end = i + 1
       while (end < lines.length && !isCodeFenceClose(lines[end], fenceOpen.ticks)) end += 1
+      const calloutType = resolveCalloutType(fenceOpen.lang)
+      if (calloutType) {
+        // ```info / ```warning / ```tip — 코드가 아니라 안내 상자. 안은 본문과 같은 문법으로 해석한다.
+        flush()
+        const inner = parseWikiText(lines.slice(i + 1, end).join('\n'), { dataIndex, templateIndex, docIndex, imageIndex })
+        htmlParts.push(
+          `<div class="wiki-callout wiki-callout-${calloutType}"><div class="wiki-callout-title">${CALLOUT_TYPES[calloutType].label}</div><div class="wiki-callout-body">${inner.html}</div></div>`,
+        )
+        i = end
+        continue
+      }
       pushCodeBlock(renderCodeBlock(lines.slice(i + 1, end).join('\n'), fenceOpen.lang))
       i = end
       continue

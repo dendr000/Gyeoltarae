@@ -1150,6 +1150,40 @@
   margin: 8px 0;
 }
 
+/* 안내 상자: ```info / ```warning / ```tip (lib/calloutBlock.js). 왼쪽 띠와 연한 바탕은 종류별 색(--callout-*) 하나에서 만든다. */
+.wiki-callout {
+  --callout-color: var(--callout-info);
+  margin: 10px 0;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--callout-color) 35%, transparent);
+  border-left: 4px solid var(--callout-color);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--callout-color) 10%, transparent);
+}
+
+.wiki-callout-warning {
+  --callout-color: var(--callout-warning);
+}
+
+.wiki-callout-tip {
+  --callout-color: var(--callout-tip);
+}
+
+.wiki-callout-title {
+  font-weight: 700;
+  color: var(--callout-color);
+  white-space: nowrap;
+  margin-bottom: 2px;
+}
+
+.wiki-callout-body > :first-child {
+  margin-top: 0;
+}
+
+.wiki-callout-body > :last-child {
+  margin-bottom: 0;
+}
+
 .wiki-link-pending {
   color: var(--accent);
   border-bottom: 1px dashed var(--accent);

@@ -3,6 +3,7 @@
 // 코드블록 안에서 Ctrl+/ — 현재 줄(여러 줄을 선택했으면 걸친 줄 전체)을 주석 처리하고, 이미 주석이면
 // 풀어 준다(VS Code·DBeaver 와 같다). 화면(textarea)과 분리한 순수 함수라서 시험할 수 있다.
 import { isInCodeFenceAt, matchCodeFenceOpen, openCodeFenceAt } from './codeFence.js'
+import { resolveCalloutType } from './calloutBlock.js'
 import { resolveCodeLanguage } from './codeHighlight.js'
 
 // 문법표(grammar)별 주석 기호. close 가 있으면 줄마다 /* ... */ 처럼 감싸는 방식이다.
@@ -64,6 +65,8 @@ export function toggleCommentEdit(value, selStart, selEnd) {
 
   const before = blockStart === 0 ? [] : value.slice(0, blockStart - 1).split('\n')
   const open = openCodeFenceAt(before, before.length)
+  // ```info 같은 안내 상자 안은 코드가 아니라 글이라 주석 기호를 넣지 않는다.
+  if (open && resolveCalloutType(open.lang)) return null
   const syntax = commentSyntaxFor(open?.lang ?? '')
   if (syntax === null) return null
 
