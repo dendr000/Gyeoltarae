@@ -348,12 +348,15 @@ function loadSnippetResetFolderOnClose() {
 // folders) auto-scaffolds a starter structure instead of an empty folder.
 // See createFolder/createWorkFolder below.
 const SCAFFOLD_TRIGGER_NAMES = new Set(['소설', '웹툰', '만화'])
+// 폴더·문서 이름 앞의 번호는 순서용이라 분류 이름에는 넣지 않는다('01 주인공' 폴더의 분류는 '작품명/주인공').
 const WORK_FOLDER_SCAFFOLD = {
-  주인공: ['능력', '아이템'],
-  등장인물: ['00 주인공', '01 파랑', '02 초록', '03 노랑', '04 빨강'],
-  사전: ['설정'],
-  기록: [],
+  '01 주인공': ['01 능력', '02 아이템'],
+  '02 등장인물': ['00 주인공', '01 파랑', '02 초록', '03 노랑', '04 빨강'],
+  '03 사전': ['01 설정'],
+  '04 기록': [],
 }
+// 작품 폴더를 새로 만들고 열어 줄 문서(주인공 문서). 작품 이름과 같은 개요 문서는 만들지 않는다.
+const WORK_FOLDER_OPEN_DOC = ['02 등장인물', '00 주인공']
 
 // 작품 폴더 바로 밑 폴더(처음엔 '주인공')의 이름을 바꾸면(예: 유성호로) 같은 작품 폴더 밑
 // '등장인물'의 '00 <이전 이름>' 문서도 같이 따라가서 이름이 바뀜('00 유성호') — see
@@ -405,7 +408,7 @@ function findWorkFolderContext(dirPath) {
   }
   for (let i = 0; i < segments.length - 1; i += 1) {
     if (SCAFFOLD_TRIGGER_NAMES.has(segments[i])) {
-      return { workFolderName: segments[i + 1], relSubPath: segments.slice(i + 2).join('/') }
+      return { workFolderName: segments[i + 1], relSubPath: segments.slice(i + 2).map(stripLeadingNumber).join('/') }
     }
   }
   return null
@@ -1839,25 +1842,23 @@ export const useAppStore = create((set, get) => ({
   },
 
   // Auto-scaffold triggered by createFolder when the parent is 소설/웹툰/만화:
-  // 주인공(+능력/아이템), 등장인물(+4 색 이름 문서), 사전(+설정), 기록(빈 폴더)
-  // subfolders, plus an overview document with the same name as the new
-  // folder itself — then opens that overview document.
+  // 01 주인공(+능력/아이템), 02 등장인물(+00 주인공·4 색 이름 문서), 03 사전(+설정), 04 기록(빈 폴더)
+  // subfolders — 작품 이름과 같은 개요 문서는 만들지 않는다. 끝나면 00 주인공 문서를 연다.
   async createWorkFolder(dirPath, name) {
     const api = getApi()
     const folderPath = await api.createFolder(dirPath, name)
-    const folderName = basename(folderPath)
+    let openPath = null
     for (const [subName, docNames] of Object.entries(WORK_FOLDER_SCAFFOLD)) {
       const subPath = await api.createFolder(folderPath, subName)
       for (const docName of docNames) {
         const filePath = await api.createFile(subPath, docName)
         await writeWorkDocStart(api, filePath, subPath)
+        if (subName === WORK_FOLDER_OPEN_DOC[0] && docName === WORK_FOLDER_OPEN_DOC[1]) openPath = filePath
       }
     }
-    const overviewPath = await api.createFile(folderPath, folderName)
-    await writeWorkDocStart(api, overviewPath, folderPath)
     await get().refreshTree()
     await get().rebuildIndexes()
-    await get().openFile(overviewPath, folderName)
+    if (openPath) await get().openFile(openPath, basename(openPath).replace(/\.md$/i, ''))
   },
 
   // filePath may be a folder — deleting one takes everything nested under
@@ -1984,10 +1985,10 @@ export const useAppStore = create((set, get) => ({
       const parentPath = dirnameOf(newPath)
       if (findWorkFolderContext(parentPath)?.relSubPath === '') {
         const parentNode = findNodeByPath(get().tree, parentPath)
-        const linkFolder = parentNode?.children?.find((c) => c.type === 'dir' && c.name === PROTAGONIST_LINK_SUBFOLDER)
-        const oldDocName = `${PROTAGONIST_DOC_PREFIX}${basename(filePath)}`
+        const linkFolder = parentNode?.children?.find((c) => c.type === 'dir' && stripLeadingNumber(c.name) === PROTAGONIST_LINK_SUBFOLDER)
+        const oldDocName = `${PROTAGONIST_DOC_PREFIX}${stripLeadingNumber(basename(filePath))}`
         const doc = linkFolder?.children?.find((c) => c.type === 'file' && c.name === oldDocName)
-        if (doc) await get().renameFile(doc.path, `${PROTAGONIST_DOC_PREFIX}${newName}`, 'file')
+        if (doc) await get().renameFile(doc.path, `${PROTAGONIST_DOC_PREFIX}${stripLeadingNumber(newName)}`, 'file')
       }
     }
     await get().rebuildIndexes()
