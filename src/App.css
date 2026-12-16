@@ -1759,6 +1759,44 @@
   margin-bottom: 14px;
 }
 
+/* 앱 안의 확인 창(삭제 등)과 잠깐 뜨는 알림 */
+.confirm-modal-panel {
+  width: min(420px, 92vw);
+}
+
+.confirm-modal-message {
+  margin: 0 0 18px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.confirm-modal-danger {
+  background: var(--danger, #c0392b);
+  border-color: var(--danger, #c0392b);
+  color: #fff;
+}
+
+.confirm-modal-panel button:focus-visible {
+  outline: 2px solid var(--accent, #4a8cff);
+  outline-offset: 2px;
+}
+
+.app-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  max-width: min(560px, 90vw);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--bg-pane);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 120;
+  cursor: pointer;
+}
+
 .prompt-modal-panel {
   width: min(420px, 92vw);
 }

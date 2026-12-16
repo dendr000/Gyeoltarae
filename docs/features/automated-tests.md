@@ -143,6 +143,7 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/lib/httpApi.test.js` | 폰용 api: 채널·토큰·문서 일괄 받기·거절·preload 이름 빠짐 없음 | 가짜 fetch |
 | `tests/lib/copyText.test.js` | 복사: PC 쪽 복사 우선, 브라우저·execCommand 대체, 모두 실패 시 오류 | 가짜 클립보드·문서 |
 | `tests/lib/calloutBlock.test.js` | 안내 상자(```info/warning/tip): 이름 해석, 그리기, 편집기 연동 | 순수 함수 |
+| `tests/store/confirmRequest.test.js` | 삭제 확인 창(확인·취소·겹친 요청)과 알림, 시스템 창을 쓰지 않는지 소스 점검 | 순수 로직 |
 | `tests/electron/windowRegistry.test.js` | 여러 창: 창 표(포커스·같은 폴더 찾기), 복원 목록 다듬기, 창 제목·위치 | 순수 함수 |
 | `tests/electron/multiWindowWiring.test.js` | main 연결: 전역 상태 없음, 단일 인스턴스, 새 창·복원·같은 폴더 포커스 | 소스 점검 |
 | `tests/lib/treeOpenState.test.js` | 폴더 펼침 기억: PC 는 접은 것만, 폰은 펼친 것만, 깨진 저장소 | 가짜 저장소 |

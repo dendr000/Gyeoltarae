@@ -20,6 +20,7 @@ import { EditorHeader } from './components/EditorHeader.jsx'
 import { EditorPane } from './components/EditorPane.jsx'
 import { ViewerPane } from './components/ViewerPane.jsx'
 import { PromptModal } from './components/PromptModal.jsx'
+import { ConfirmModal } from './components/ConfirmModal.jsx'
 import { ShortcutSettingsModal } from './components/ShortcutSettingsModal.jsx'
 import { DocCheckModal } from './components/DocCheckModal.jsx'
 import { DocHistoryModal } from './components/DocHistoryModal.jsx'
@@ -115,8 +116,14 @@ export default function App() {
     importFiles,
     setMode,
     promptRequest,
+    confirmRequest,
+    notice,
     requestPrompt,
     resolvePrompt,
+    requestConfirm,
+    resolveConfirm,
+    showNotice,
+    clearNotice,
     activeTabId,
     closeTab,
     moveTab,
@@ -423,11 +430,12 @@ export default function App() {
   const handleDelete = async (filePath, type) => {
     const message =
       type === 'dir' ? '이 폴더와 안의 모든 문서를 휴지통으로 이동할까요?' : '이 문서를 휴지통으로 이동할까요?'
-    if (window.confirm(message)) {
+    if (await confirmDelete(message)) {
       try {
         const result = await deleteFile(filePath)
+        // 눌러야 하는 창을 하나 더 띄우지 않고, 잠깐 떴다 사라지는 알림으로 알린다.
         if (result?.permanentlyDeleted) {
-          window.alert('휴지통으로 이동하는 기능에 문제가 있어 대신 완전히 삭제했습니다 (복구할 수 없습니다).')
+          showNotice('휴지통으로 이동하지 못해 완전히 삭제했습니다(복구할 수 없습니다).')
         }
       } catch (err) {
         window.alert(`삭제하지 못했습니다.\n\n${err.message}`)
@@ -435,32 +443,34 @@ export default function App() {
     }
   }
 
+  const confirmDelete = (message) => requestConfirm({ title: '삭제', message, confirmLabel: '삭제', danger: true })
+
   const handleDeleteCategoryPage = async (name) => {
-    if (window.confirm(`"${name}" 분류 설명 문서를 휴지통으로 이동할까요? (분류 자체는 문서에 태그가 남아있으면 계속 유지됩니다)`)) {
+    if (await confirmDelete(`"${name}" 분류 설명 문서를 휴지통으로 이동할까요? (분류 자체는 문서에 태그가 남아있으면 계속 유지됩니다)`)) {
       await deleteCategoryPage(name)
     }
   }
 
   const handleDeleteDataEntry = async (type, name) => {
-    if (window.confirm(`"${type}/${name}" 자료를 휴지통으로 이동할까요?`)) {
+    if (await confirmDelete(`"${type}/${name}" 자료를 휴지통으로 이동할까요?`)) {
       await deleteDataEntry(type, name)
     }
   }
 
   const handleDeleteTemplate = async (name) => {
-    if (window.confirm(`"${name}" 틀을 휴지통으로 이동할까요?`)) {
+    if (await confirmDelete(`"${name}" 틀을 휴지통으로 이동할까요?`)) {
       await deleteTemplate(name)
     }
   }
 
   const handleDeleteImage = async (name) => {
-    if (window.confirm(`"${name}" 이미지를 휴지통으로 이동할까요?`)) {
+    if (await confirmDelete(`"${name}" 이미지를 휴지통으로 이동할까요?`)) {
       await deleteImage(name)
     }
   }
 
   const handleDeleteSnippet = async (category, title) => {
-    if (window.confirm(`"${title}" 상용구를 휴지통으로 이동할까요?`)) {
+    if (await confirmDelete(`"${title}" 상용구를 휴지통으로 이동할까요?`)) {
       await deleteSnippet(category, title)
     }
   }
@@ -586,6 +596,18 @@ export default function App() {
       {docHistoryOpen && <DocHistoryModal onClose={() => setDocHistoryOpen(false)} />}
       {linkCheckOpen && <LinkCheckModal onClose={() => setLinkCheckOpen(false)} />}
       {mobileAccessOpen && <MobileAccessModal onClose={() => setMobileAccessOpen(false)} />}
+      {confirmRequest && (
+        <ConfirmModal
+          {...confirmRequest}
+          onConfirm={() => resolveConfirm(true)}
+          onCancel={() => resolveConfirm(false)}
+        />
+      )}
+      {notice && (
+        <div className="app-notice" role="status" onClick={clearNotice}>
+          {notice}
+        </div>
+      )}
       {promptRequest && (
         <PromptModal
           {...promptRequest}

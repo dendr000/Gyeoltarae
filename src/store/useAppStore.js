@@ -42,6 +42,8 @@ let watchRebuildTimer = null
 // through zustand's set()/get() cleanly, so it lives in this module-level
 // slot instead, same as saveTimer above.
 let promptResolve = null
+let confirmResolve = null
+let noticeTimer = null
 // Unsubscribe for the currently-registered onWatchEvent listener (see
 // loadWorkspace) — without tracking this, switching workspaces would just
 // keep stacking a new listener on top of the last one forever, each firing
@@ -649,6 +651,8 @@ export const useAppStore = create((set, get) => ({
   // window.prompt() (alert/confirm work, prompt doesn't), so every
   // "ask for a name" flow in the app goes through this instead.
   promptRequest: null,
+  confirmRequest: null,
+  notice: null,
   // 사전(DictModal) 열림 상태 — DictSidebar의 "사전 관리" 버튼과 EditorPane의
   // Alt+Shift+H 단축키(한자 등록)가 같은 모달을 공유하도록 여기 둠(로컬 state였다면 둘이
   // 각자 따로 열려서 모달이 두 개 뜰 수 있었음). dictModalPrefillWord는 Alt+Shift+H를 누른
@@ -668,6 +672,35 @@ export const useAppStore = create((set, get) => ({
       promptResolve = resolve
       set({ promptRequest: config })
     })
+  },
+
+  // 앱 안의 확인 창(삭제 등). 시스템 확인 창(window.confirm)은 앱 디자인과 따로 놀고 Enter 로 바로 확인하기 어려워 이걸 쓴다.
+  // 결과는 true(확인)/false(취소)로 풀리는 약속. 규칙: components/ConfirmModal.jsx
+  requestConfirm(config) {
+    return new Promise((resolve) => {
+      confirmResolve?.(false)
+      confirmResolve = resolve
+      set({ confirmRequest: config })
+    })
+  },
+
+  resolveConfirm(result) {
+    set({ confirmRequest: null })
+    const resolve = confirmResolve
+    confirmResolve = null
+    resolve?.(result === true)
+  },
+
+  // 멈추지 않고 잠깐 떴다 사라지는 알림(눌러야 하는 확인 창을 대신한다).
+  showNotice(text) {
+    if (noticeTimer) clearTimeout(noticeTimer)
+    set({ notice: text })
+    noticeTimer = setTimeout(() => set({ notice: null }), 8000)
+  },
+
+  clearNotice() {
+    if (noticeTimer) clearTimeout(noticeTimer)
+    set({ notice: null })
   },
 
   resolvePrompt(result) {
