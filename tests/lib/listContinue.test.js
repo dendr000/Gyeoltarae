@@ -127,6 +127,40 @@ describe('listContinueEdit - 번호 목록 (1. 항목)', () => {
   })
 })
 
+describe('listContinueEdit - 단계 번호 (1-1. / 1.1.)', () => {
+  it('`1-1.` 끝에서 Enter 하면 `1-2.` 가 생긴다', () => {
+    expect(enter('1-1. 일다시일번^').next).toBe('1-1. 일다시일번\n1-2. ^')
+  })
+
+  it('`1.1.` 은 점 구분을 그대로 이어 `1.2.` 가 된다', () => {
+    expect(enter('1.1. 가^').next).toBe('1.1. 가\n1.2. ^')
+  })
+
+  it('세 단계 이상도 마지막 숫자만 올리고, 9 다음은 10 이다', () => {
+    expect(enter('2-3-1. 가^').next).toBe('2-3-1. 가\n2-3-2. ^')
+    expect(enter('1-9. 가^').next).toBe('1-9. 가\n1-10. ^')
+  })
+
+  it('들여쓰기와 마지막 숫자의 앞 0 자릿수를 유지한다', () => {
+    expect(enter('    1-1. 가^').next).toBe('    1-1. 가\n    1-2. ^')
+    expect(enter('1-01. 가^').next).toBe('1-01. 가\n1-02. ^')
+  })
+
+  it('내용이 없는 단계 번호 줄에서 Enter 하면 줄을 비운다', () => {
+    expect(enter('1-1. 가\n1-2. ^').next).toBe('1-1. 가\n^')
+  })
+
+  it('단계 번호 표시 안에서는 평소 Enter, 공백 없는 `1-1.가` 는 목록이 아니다', () => {
+    expect(enter('1-^1. 가')).toBeNull()
+    expect(enter('1-1.^ 가')).toBeNull()
+    expect(enter('1-1.가^')).toBeNull()
+  })
+
+  it('일반 번호 `1.` 은 그대로 다음 번호다', () => {
+    expect(enter('1. 일번^').next).toBe('1. 일번\n2. ^')
+  })
+})
+
 describe('listContinueEdit - 인용 (> 내용)', () => {
   it('`> 문장` 끝에서 Enter 하면 아래 줄에 `> ` 가 생긴다', () => {
     expect(enter('> 인용^').next).toBe('> 인용\n> ^')

@@ -3,6 +3,7 @@
 // 목록·인용·들여쓴 줄 끝에서 Enter — 아래 줄에 같은 표시를 자동으로 만들어 준다. 네 종류를 다룬다:
 //   `* 항목`   별표 목록 → 다음 줄도 같은 별표(깊이 유지)
 //   `1. 항목`  번호 목록 → 다음 줄은 다음 번호(`2. `, 앞의 0 자릿수 유지)
+//   `1-1. 항목` `1.1. 항목` 단계 번호 → 마지막 숫자만 올린다(`1-2. `, `1.2. `)
 //   `> 내용`   인용      → 다음 줄도 같은 `>`(깊이 유지)
 //   `    내용` 들여쓴 줄 → 다음 줄도 같은 들여쓰기(공백·탭 그대로). 표시 없이 들여쓰기만 있는 줄이다. 코드블록 안에서는 이것만 한다.
 // 내용이 없는 표시(또는 들여쓰기)만 있는 줄에서 Enter 를 한 번 더 치면 그것을 지워서 이어쓰기를 끝낸다.
@@ -12,6 +13,8 @@ import { isInCodeFenceAt } from './codeFence.js'
 // 파서(wikiParser.js 의 LIST_RE = /^(\*+)\s+(.+)$/, OLIST_RE = /^\d+\.\s+(.+)$/, QUOTE_RE = /^(>+)\s?(.*)$/)와 같은 모양이다. 앞 들여쓰기는 허용한다.
 const LIST_LINE_RE = /^([ \t]*)(\*+)([ \t]+)(.*)$/
 const ORDERED_LINE_RE = /^([ \t]*)(\d+)\.([ \t]+)(.*)$/
+// 단계 번호: 숫자 사이를 `-` 나 `.` 로 이은 뒤 마지막에 `.` 와 공백(1-1. / 1.1. / 2-3-1.). 마지막 숫자만 올리고 구분 기호는 그대로 둔다.
+const NESTED_ORDERED_LINE_RE = /^([ \t]*)(\d+(?:[-.]\d+)+)\.([ \t]+)(.*)$/
 const QUOTE_LINE_RE = /^([ \t]*)(>+)([ \t]?)(.*)$/
 // 위 세 가지가 아닌 들여쓴 줄(표시 없음). 맨 앞의 공백·탭을 다음 줄에 그대로 이어준다.
 const INDENT_LINE_RE = /^([ \t]+)(.*)$/
@@ -22,6 +25,14 @@ function parseLine(text) {
   if (match) {
     const [, indent, stars, gap, content] = match
     return { markerEnd: indent.length + stars.length + gap.length, content, nextMarker: `${indent}${stars} ` }
+  }
+  match = NESTED_ORDERED_LINE_RE.exec(text)
+  if (match) {
+    const [, indent, path, gap, content] = match
+    const last = /\d+$/.exec(path)[0]
+    const head = path.slice(0, path.length - last.length)
+    const next = String(Number(last) + 1).padStart(last.startsWith('0') ? last.length : 0, '0')
+    return { markerEnd: indent.length + path.length + 1 + gap.length, content, nextMarker: `${indent}${head}${next}. ` }
   }
   match = ORDERED_LINE_RE.exec(text)
   if (match) {
