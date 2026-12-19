@@ -2,7 +2,7 @@
 
 // Tab / Shift+Tab — 여러 줄을 선택한 채 Tab 을 누르면 걸친 모든 줄을 들여쓰고, Shift+Tab 은 내어쓴다
 // (VS Code 와 같다). 화면(textarea)과 분리한 순수 함수라서 시험할 수 있다.
-import { INDENT, INDENT_UNIT } from './indentUnit.js'
+import { INDENT_UNIT } from './indentUnit.js'
 
 // 돌려주는 값: { from, to, insert, selStart, selEnd }
 //   from/to      - 바꿀 범위(걸친 줄들의 시작 ~ 마지막 줄의 끝, 줄바꿈은 포함하지 않는다)
@@ -12,7 +12,8 @@ import { INDENT, INDENT_UNIT } from './indentUnit.js'
 //   들여쓰기인데 선택이 한 줄 안이거나 없을 때(그때는 평소처럼 공백 4칸을 넣는다).
 // 내어쓰기(outdent)는 선택이 없어도 현재 줄에 적용한다. 지울 공백이 없어도 결과를 돌려주므로(insert 가
 // 원래와 같다) 호출한 쪽은 Shift+Tab 의 기본 동작(입력칸 밖으로 포커스 이동)만 막으면 된다.
-export function indentLinesEdit(value, selStart, selEnd, outdent) {
+export function indentLinesEdit(value, selStart, selEnd, outdent, unit = INDENT_UNIT) {
+  const indent = ' '.repeat(unit)
   const spansLines = selEnd > selStart && value.slice(selStart, selEnd).includes('\n')
   if (!outdent && !spansLines) return null
 
@@ -35,12 +36,12 @@ export function indentLinesEdit(value, selStart, selEnd, outdent) {
         deltas.push(0)
         return line
       }
-      deltas.push(INDENT_UNIT)
-      return INDENT + line
+      deltas.push(unit)
+      return indent + line
     }
     let remove = 0
     if (line.startsWith('\t')) remove = 1
-    else while (remove < INDENT_UNIT && line[remove] === ' ') remove += 1
+    else while (remove < unit && line[remove] === ' ') remove += 1
     deltas.push(-remove)
     return line.slice(remove)
   })

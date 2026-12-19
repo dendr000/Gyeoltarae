@@ -46,6 +46,7 @@ import { duplicateLinesEdit } from '../lib/lineDuplicate.js'
 import { isLineMoveKey, moveLinesEdit } from '../lib/lineMove.js'
 import { matchesShortcut } from '../lib/shortcuts.js'
 import { atomicDeleteRange, atomicStep } from '../lib/atomicTokens.js'
+import { isInYamlFenceAt, yamlBackspaceEdit, yamlEnterEdit, YAML_INDENT_UNIT } from '../lib/yamlEdit.js'
 import { toggleCommentEdit } from '../lib/codeComment.js'
 import { moveToLineEdge } from '../lib/lineEdge.js'
 import { indentLinesEdit } from '../lib/lineIndent.js'
@@ -1346,6 +1347,15 @@ export function EditorPane({ text, onChange, disabled }) {
       updateSnippetSuggest()
       return
     }
+    // ```yml 코드블록 안: 줄 앞 공백 구간에서 Backspace 는 2칸씩 지운다(lib/yamlEdit.js).
+    if (e.key === 'Backspace' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && !e.nativeEvent.isComposing) {
+      const edit = yamlBackspaceEdit(textarea.value, textarea.selectionStart, textarea.selectionEnd)
+      if (edit) {
+        e.preventDefault()
+        replaceRange(textarea, edit.from, edit.to, '', emitChange)
+        return
+      }
+    }
     // ←/→, Shift+←/→, Backspace, Delete — 굵게 표시 ''' 와 줄 맨 앞 들여쓰기(공백 4칸)를 한 덩어리로 움직이고 지운다.
     // 한글 조합 중에는 건드리지 않는다. 마우스 클릭으로 ''' 사이에 커서를 놓는 것은 막을 수 없다. 규칙은 lib/atomicTokens.js.
     if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.nativeEvent.isComposing) {
@@ -1480,7 +1490,9 @@ export function EditorPane({ text, onChange, disabled }) {
         snippetStopsRef.current = null
       }
       const direction = textarea.selectionDirection
-      const edit = indentLinesEdit(textarea.value, textarea.selectionStart, textarea.selectionEnd, e.shiftKey)
+      // ```yml / ```yaml 코드블록 안에서는 들여쓰기 한 칸이 공백 2칸이다(YAML 은 탭 문자를 쓸 수 없다). 규칙은 lib/yamlEdit.js.
+      const inYaml = isInYamlFenceAt(textarea.value, textarea.selectionStart)
+      const edit = indentLinesEdit(textarea.value, textarea.selectionStart, textarea.selectionEnd, e.shiftKey, inYaml ? YAML_INDENT_UNIT : undefined)
       if (edit) {
         if (edit.insert !== textarea.value.slice(edit.from, edit.to)) {
           replaceRange(textarea, edit.from, edit.to, edit.insert, emitChange)
@@ -1491,7 +1503,7 @@ export function EditorPane({ text, onChange, disabled }) {
         })
         return
       }
-      replaceRange(textarea, textarea.selectionStart, textarea.selectionEnd, INDENT, emitChange)
+      replaceRange(textarea, textarea.selectionStart, textarea.selectionEnd, inYaml ? ' '.repeat(YAML_INDENT_UNIT) : INDENT, emitChange)
       return
     }
     // 숫자패드 Enter: 그 자리에 [br](줄 안 줄바꿈)을 넣는다(lib/numpadEnter.js). 그냥 Enter·Shift+Enter 는 그대로다. 아래 위키 링크·목록 이어쓰기 처리가 숫자패드
@@ -1519,7 +1531,7 @@ export function EditorPane({ text, onChange, disabled }) {
     // 그 표시를 지워 목록·인용을 끝낸다. 표시 없이 들여쓴 줄은 같은 들여쓰기를 이어주고(코드블록 안에서는 이것만 한다), 들여쓰기만 있는
     // 줄에서 Enter 하면 들여쓰기가 지워진다. 한글 조합 중 Enter(글자 확정)는 건드리지 않는다. 규칙은 lib/listContinue.js.
     if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !e.nativeEvent.isComposing) {
-      const edit = listContinueEdit(textarea.value, textarea.selectionStart, textarea.selectionEnd)
+      const edit = yamlEnterEdit(textarea.value, textarea.selectionStart, textarea.selectionEnd) ?? listContinueEdit(textarea.value, textarea.selectionStart, textarea.selectionEnd)
       if (edit) {
         e.preventDefault()
         replaceRange(textarea, edit.from, edit.to, edit.insert, emitChange)
