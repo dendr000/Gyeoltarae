@@ -13,6 +13,7 @@ import { ensureStarterCommands } from './starterSnippets.js'
 import { updateDictFile } from './dictStore.js'
 import { listSnapshots, moveHistory, readSnapshot, snapshotNow, writeDocWithHistory } from './docHistory.js'
 import { createMobileAccess } from './mobileAccess.js'
+import { createCloseGuard } from './closeGuard.js'
 import { createWindowRegistry } from './windowRegistry.js'
 import { cascadeBounds, planStartupWindows, serializeWindows, windowTitle } from './windowSession.js'
 import { normalizeMagnifierSize } from '../shared/magnifier.js'
@@ -307,6 +308,63 @@ function createContext(win) {
   return ctx
 }
 
+// 창을 닫거나 새로고침하기 전에 화면의 남은 글을 저장하게 한다(규칙: electron/closeGuard.js).
+function attachCloseGuard(ctx) {
+  const { win } = ctx
+  let allowed = false
+  ctx.closeGuard = createCloseGuard({
+    send: (id) => win.webContents.send('window:before-close', id),
+    onAsking: () => {
+      if (win.isMinimized()) win.restore()
+      win.focus()
+    },
+    // 닫지 않기로 했으면 프로그램 종료도 멈춘 것이다. 남은 창 목록을 다시 적는다.
+    onCancel: () => {
+      isQuitting = false
+      persistWindows()
+    },
+    // 화면이 멈춰 앱의 창을 띄울 수 없을 때만 쓰는 것이라 시스템 창으로 묻는다.
+    askStuck: async () => {
+      const { response } = await dialog.showMessageBox(win, {
+        type: 'warning',
+        buttons: ['기다리기', '저장하지 않고 진행'],
+        defaultId: 0,
+        cancelId: 0,
+        title: '화면이 응답하지 않습니다',
+        message: '남은 글을 저장했는지 확인하지 못했습니다.',
+        detail: '그대로 진행하면 저장하지 않은 글이 사라질 수 있습니다.',
+      })
+      return response === 1
+    },
+  })
+  win.on('close', (event) => {
+    if (allowed || !ctx.closeGuard.isReady()) return
+    event.preventDefault()
+    ctx.closeGuard.request({
+      proceed: () => {
+        allowed = true
+        win.close()
+      },
+      force: () => win.destroy(),
+    })
+  })
+  win.on('closed', () => ctx.closeGuard.dispose())
+  win.webContents.on('render-process-gone', () => ctx.closeGuard.gone())
+}
+
+// 메뉴 "새로고침": 남은 글을 저장한 뒤 화면을 다시 불러온다.
+function reloadFocused(ignoreCache) {
+  const ctx = registry.focused()
+  if (!ctx || ctx.win.isDestroyed()) return
+  const reload = () => {
+    ctx.closeGuard.setReady(false)
+    if (ignoreCache) ctx.win.webContents.reloadIgnoringCache()
+    else ctx.win.webContents.reload()
+  }
+  if (ctx.closeGuard.isReady()) ctx.closeGuard.request({ proceed: reload, force: reload })
+  else reload()
+}
+
 // initial: { workspace, bounds } — 켤 때 되살리는 창이면 작업 폴더가 정해져 있고, 새 창이면 비어 있다(작업 폴더를 고르는 첫 화면).
 function createWindow(initial = { workspace: null, bounds: null }) {
   const win = new BrowserWindow({
@@ -332,6 +390,7 @@ function createWindow(initial = { workspace: null, bounds: null }) {
   ctx.bounds = initial.bounds
   const key = win.webContents.id
   registry.add(key, ctx)
+  attachCloseGuard(ctx)
 
   // 제목은 작업 폴더 이름을 붙여 가상 데스크톱 전환 화면에서 창을 구분하게 한다(페이지 제목이 덮어쓰지 못하게 막는다).
   win.on('page-title-updated', (event) => event.preventDefault())
@@ -408,8 +467,8 @@ function buildMenu() {
     {
       label: '보기',
       submenu: [
-        { role: 'reload', label: '새로고침' },
-        { role: 'forceReload', label: '강력 새로고침' },
+        { label: '새로고침', accelerator: 'CmdOrCtrl+R', click: () => reloadFocused(false) },
+        { label: '강력 새로고침', accelerator: 'CmdOrCtrl+Shift+R', click: () => reloadFocused(true) },
         { role: 'toggleDevTools', label: '개발자 도구' },
         { type: 'separator' },
         { role: 'resetZoom', label: '원래 크기' },
@@ -504,6 +563,10 @@ app.on('before-quit', () => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
+
+// --- IPC: 창 닫기 전 저장 ---
+ipcMain.on('window:close-ready', (event, ready) => registry.get(event.sender.id)?.closeGuard.setReady(ready))
+ipcMain.on('window:close-answer', (event, id, answer) => registry.get(event.sender.id)?.closeGuard.answer(id, answer))
 
 // --- IPC: workspace ---
 

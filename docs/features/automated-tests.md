@@ -134,6 +134,8 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/lib/dictText.test.js` | 사전 글에 넣기·지우기·고치기만 적용, 다른 줄 보존, 쓸 수 없는 값 거절 | 순수 함수 |
 | `tests/electron/dictStore.test.js` | 사전 저장: 사본(하루 1개, 최근 10개), 읽기·쓰기 실패 때 원본 보존, 통째로 덮는 통로 없음 | 임시 폴더 |
 | `tests/store/dictSafety.test.js` | 사전이 통째로 사라지던 버그 재현(읽는 중 등록, 폴더 전환, 다른 창, 수정 거절) | 임시 폴더 |
+| `tests/store/saveSafety.test.js` | 저장 중 입력, 탭 전환 틈의 입력, 저장 실패(묻기·다시 저장), 닫기·작업 폴더 전환 전 저장 | mockApi(느린·실패하는 쓰기) |
+| `tests/electron/closeGuard.test.js` | 창을 닫기 전에 화면의 답을 기다리는 규칙, 응답 없음·화면 죽음, 연결 | 순수 함수 · 소스 검사 |
 | `tests/store/docHistory.test.js` | 가짜 api 이력, 되돌리기(현재 글도 사본으로) | mockApi |
 | `tests/electron/docHistoryWiring.test.js` | 저장·이름 바꾸기·메뉴·통로 연결 | 소스 점검 |
 | `tests/lib/brokenLinks.test.js` | 없는 문서·애매한 링크·#제목·다른 공간·link=·코드 안 제외, 문서 묶음, 511개 속도 | 순수 함수 |

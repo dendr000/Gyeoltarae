@@ -30,6 +30,12 @@
 
 - 앱을 켠 직후 사전 항목을 등록하면 기존 사전이 통째로 사라짐 (2026-12-25, 검수에서 발견)
 
+## 문서 저장
+
+파일: [`troubleshooting/saving.md`](troubleshooting/saving.md) — 자동 저장과 탭·창 닫기에서 생긴 문제
+
+- 저장하는 사이 친 글이나 닫기 직전에 친 글이 사라짐 (2026-12-25, 검수에서 발견)
+
 ## 상용구·추천
 
 파일: [`troubleshooting/snippets.md`](troubleshooting/snippets.md) — 상용구 등록·저장·추천 팝업에서 생긴 문제

@@ -1765,6 +1765,7 @@
 }
 
 .confirm-modal-message {
+  white-space: pre-line;
   margin: 0 0 18px;
   line-height: 1.6;
   color: var(--text);

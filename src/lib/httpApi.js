@@ -27,6 +27,7 @@ const LOCAL_RESULTS = {
   watchWorkspace: () => undefined,
   refocusWindow: () => undefined,
   softRefocusWindow: () => undefined,
+  answerBeforeClose: () => undefined,
   chooseWorkspace: () => null,
   readFolderScaffold: () => [],
   listDocHistory: () => [],
@@ -35,7 +36,7 @@ const LOCAL_RESULTS = {
 }
 
 // 알림을 받는 함수(구독). 폰에는 보낼 알림이 없으니 해제 함수만 돌려준다.
-const EVENT_NAMES = ['onWatchEvent', 'onSettingsChanged', 'onMenuOpenDocHistory', 'onMenuOpenMobileAccess', 'onMenuOpenLinkCheck', 'onMenuOpenDocCheck', 'onMenuOpenShortcuts', 'onMenuOpenSnippetLoad', 'onMenuChooseWorkspace']
+const EVENT_NAMES = ['onBeforeClose', 'onWatchEvent', 'onSettingsChanged', 'onMenuOpenDocHistory', 'onMenuOpenMobileAccess', 'onMenuOpenLinkCheck', 'onMenuOpenDocCheck', 'onMenuOpenShortcuts', 'onMenuOpenSnippetLoad', 'onMenuChooseWorkspace']
 
 // 거절하는 것: 쓰기·삭제·이름 바꾸기·가져오기·상태 바꾸기 전부(+ 모바일 서버 관리).
 const REJECTED_NAMES = [

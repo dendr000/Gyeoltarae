@@ -30,17 +30,25 @@ import { normalizeMagnifierSize } from '../../shared/magnifier.js'
 import { normalizeTypewriterZone } from '../../shared/typewriterZone.js'
 import { DEFAULT_MODE, modeForDocFields } from '../lib/viewMode.js'
 import { moveTabById } from '../lib/tabOrder.js'
+import { createDocSaving, syncRewrittenDocs } from './docSaving.js'
 import { SHORTCUT_ACTIONS, findConflict, parseShortcutOverrides, resolveShortcuts, validateCombo } from '../lib/shortcuts.js'
 
 const SAVE_DEBOUNCE_MS = 800
 const WATCH_REBUILD_DEBOUNCE_MS = 400
 const THEME_STORAGE_KEY = 'wikidesk-theme'
 
-let saveTimer = null
+// 열어 둔 문서의 저장(docSaving.js). 스토어를 만들 때 채운다.
+let saving = null
+// 저장한 뒤 뒤에서 도는 색인 갱신(reindexSoon). 도는 중에 또 저장되면 끝난 뒤 한 번만 더 돈다.
+let indexing = null
+let indexAgain = false
+// 색인을 만들기 시작한 순서와 마지막으로 내보낸 번호. 먼저 시작한 것이 늦게 끝나 새 색인을 덮지 않게 한다.
+let indexStarted = 0
+let indexPublished = 0
 let watchRebuildTimer = null
 // Not reactive state on purpose — a live Promise resolver can't be stored
 // through zustand's set()/get() cleanly, so it lives in this module-level
-// slot instead, same as saveTimer above.
+// slot instead.
 let promptResolve = null
 let confirmResolve = null
 let noticeTimer = null
@@ -910,7 +918,8 @@ export const useAppStore = create((set, get) => ({
     const api = getApi()
     const { openPath } = get()
     if (!openPath) return false
-    await get().flushActiveTabToDisk()
+    // 지금 글을 저장하지 못하면 되돌리지 않는다(사본으로 남길 수 없어 지금 글이 사라진다).
+    if (!(await get().flushActiveTabToDisk())) return false
     const content = await api.readDocHistory?.(openPath, id)
     if (typeof content !== 'string') return false
     await api.snapshotDocNow?.(openPath)
@@ -937,8 +946,13 @@ export const useAppStore = create((set, get) => ({
     }
   },
 
+  // 저장하지 못한 글이 있으면 작업 폴더를 바꾸지 않는다.
   async chooseWorkspace() {
     const api = getApi()
+    if (!(await saving.saveAll())) {
+      get().showNotice('저장하지 못한 문서가 있어 작업 폴더를 바꾸지 않았습니다. 저장된 뒤(또는 그 탭을 닫은 뒤) 다시 하세요.')
+      return
+    }
     const chosen = await api.chooseWorkspace()
     if (chosen) await get().loadWorkspace(chosen)
   },
@@ -999,6 +1013,7 @@ export const useAppStore = create((set, get) => ({
     const api = getApi()
     const { workspacePath } = get()
     if (!workspacePath) return
+    const order = ++indexStarted
     const files = flattenFiles(get().tree)
 
     // [[문서명]] wikilinks resolve against this: keyed by both a doc's real
@@ -1133,7 +1148,12 @@ export const useAppStore = create((set, get) => ({
     // 폴더 범위 영어 단어 색인 — 추천이 켜져 있을 때만 만든다(문서 전체를 한 번 훑는 계산이라서).
     const scopeWordIndex = get().scopeWordSuggestEnabled ? buildScopeWordIndex(searchIndex, workspacePath) : null
     // 상용구를 뺀 나머지 색인을 먼저 내보낸다 — 상용구가 수천 개여서 오래 걸려도 검색·문서 링크·분류 같은 것은 바로 쓸 수 있다.
-    set({ categoryIndex, dataIndex, templateIndex, searchIndex, docIndex, imageIndex, dictMap, scopeWordIndex })
+    // 만드는 사이 작업 폴더가 바뀌었으면 옛 폴더의 색인이라 버리고, 나중에 시작한 색인이 이미 나왔으면 이것은 내보내지 않는다.
+    if (get().workspacePath !== workspacePath) return
+    if (order > indexPublished) {
+      indexPublished = order
+      set({ categoryIndex, dataIndex, templateIndex, searchIndex, docIndex, imageIndex, dictMap, scopeWordIndex })
+    }
 
     // 상용구 — same shape as 자료 above, keyed by "카테고리/제목" (a title
     // can legitimately repeat across different categories).
@@ -1574,10 +1594,7 @@ export const useAppStore = create((set, get) => ({
     if (rewritten.size === 0) return 0
 
     // 열려 있는 탭의 글을 방금 쓴 글로 바꾼다(안 그러면 그 탭이 나중에 저장되면서 옛 참조로 되돌려 버린다).
-    set((s) => {
-      const tabs = s.tabs.map((tab) => (rewritten.has(tab.openPath) ? { ...tab, rawText: rewritten.get(tab.openPath), isDirty: false } : tab))
-      return rewritten.has(s.openPath) ? { tabs, rawText: rewritten.get(s.openPath), isDirty: false } : { tabs }
-    })
+    set((s) => syncRewrittenDocs(s, rewritten, (text) => renameImageRefs(text, oldName, newName)))
     return rewritten.size
   },
 
@@ -1613,40 +1630,34 @@ export const useAppStore = create((set, get) => ({
     const patch = { rawText: text, isDirty: true, saveStatus: 'idle' }
     if (marks?.length) patch.lineMarks = { ...lineMarks, [openPath]: shiftMarks(marks, rawText, text) }
     set(patch)
-    if (saveTimer) clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => {
-      get().saveOpenFile()
-    }, SAVE_DEBOUNCE_MS)
+    saving.schedule(SAVE_DEBOUNCE_MS)
   },
 
+  // 지금 문서를 바로 저장하고, 색인에 반영될 때까지 기다린다(Ctrl+S, 문서 되돌리기).
   async saveOpenFile() {
-    const api = getApi()
-    const { openPath, rawText, isDirty } = get()
+    const { openPath, isDirty } = get()
     if (!openPath || !isDirty) return
-    set({ saveStatus: 'saving' })
-    try {
-      await api.writeFile(openPath, rawText)
-      set({ isDirty: false, saveStatus: 'saved' })
-      await get().rebuildIndexes()
-    } catch (err) {
-      console.error('Failed to save file', err)
-      set({ saveStatus: 'error' })
-    }
+    if (await saving.saveDoc(openPath)) await indexing
   },
 
-  // 탭을 벗어나기 직전(다른 탭 열기/전환/닫기) 지금 탭에 아직 디스크에 안 써진 변경이 있으면
-  // 그 자리에서 바로 씀 — 그냥 tabs 배열에 메모리 스냅샷만 남기고 넘어가면, 디바운스 타이머가
-  // 아직 안 돌았는데 그 사이 창을 닫거나 다른 탭에서 더 편집하다 앱이 꺼지는 경우 이 탭의
-  // 마지막 몇 글자가 디스크엔 한 번도 안 써진 채로 사라질 수 있음. saveTimer도 같이 지워서,
-  // 이미 여기서 저장했는데 나중에 옛 타이머가 또 발동해 그 시점의(이미 다른 탭으로 바뀐)
-  // rawText/openPath를 엉뚱하게 다시 저장하는 것도 막음.
+  // 탭을 벗어나기 직전(다른 탭 열기/전환)에 지금 탭의 남은 글을 디스크에 쓴다. 파일 쓰기까지만 기다리고 색인은 기다리지 않는다 —
+  // 색인(상용구가 많으면 10초 넘게)을 기다리면 그동안 화면이 안 넘어가고, 그 틈에 친 글이 뒤쪽 탭에 남는다. 쓰지 못했으면 false.
   async flushActiveTabToDisk() {
-    if (saveTimer) {
-      clearTimeout(saveTimer)
-      saveTimer = null
-    }
-    const { isDirty, openPath } = get()
-    if (isDirty && openPath) await get().saveOpenFile()
+    return saving.saveDoc(get().openPath)
+  },
+
+  // 창을 닫거나 새로고침하기 전에 부른다. 모두 저장했으면 true. 저장하지 못한 글이 있으면 물어보고(onAsking 으로 알림) 그 답을 돌려준다.
+  async prepareToClose(onAsking) {
+    if (await saving.saveAll()) return true
+    onAsking?.()
+    const names = saving.dirtyPaths().map((path) => saving.docAt(path).openName)
+    return get().requestConfirm({
+      title: '저장하지 못한 글이 있습니다',
+      message: `저장하지 못한 문서: ${names.join(', ')}\n그래도 진행하면 이 글은 사라집니다.`,
+      confirmLabel: '저장하지 않고 진행',
+      danger: true,
+      focusCancel: true,
+    })
   },
 
   // 지금 화면 필드(openPath/rawText/... 8개)를 새 fields로 갈아끼우면서 탭 목록도 같이
@@ -1661,6 +1672,9 @@ export const useAppStore = create((set, get) => ({
         : state.tabs
       const id = tabIdOf(fields)
       if (id == null) return { ...fields, tabs, activeTabId: null }
+      // 저장하지 못한 글이 남은 탭을 다시 여는 것이면 디스크의 옛 글이 아니라 그 글을 보여 준다.
+      const existing = tabs.find((t) => t.id === id)
+      if (existing?.isDirty) fields = { ...fields, rawText: existing.rawText, isDirty: true, saveStatus: existing.saveStatus }
       const title = tabTitleOf(fields)
       tabs = tabs.some((t) => t.id === id)
         ? tabs.map((t) => (t.id === id ? { id, title, ...fields } : t))
@@ -1685,13 +1699,23 @@ export const useAppStore = create((set, get) => ({
   },
 
   async closeTab(id) {
-    const wasActive = id === get().activeTabId
-    if (wasActive) await get().flushActiveTabToDisk()
+    const path = id === get().activeTabId ? get().openPath : get().tabs.find((t) => t.id === id)?.openPath
+    if (!(await saving.saveDoc(path))) {
+      const discard = await get().requestConfirm({
+        title: '저장하지 못했습니다',
+        message: `"${saving.docAt(path)?.openName ?? ''}" 문서를 저장하지 못했습니다.\n탭을 닫으면 저장하지 못한 글은 사라집니다.`,
+        confirmLabel: '저장하지 않고 닫기',
+        danger: true,
+        focusCancel: true,
+      })
+      if (!discard) return
+      saving.forget(path)
+    }
     clearScroll(id)
     set((state) => {
       const closedIndex = state.tabs.findIndex((t) => t.id === id)
       const tabs = state.tabs.filter((t) => t.id !== id)
-      return withViewerIfNeeded(state, resolveTabsAfterRemoval(tabs, wasActive, closedIndex))
+      return withViewerIfNeeded(state, resolveTabsAfterRemoval(tabs, state.activeTabId === id, closedIndex))
     })
   },
 
@@ -1933,7 +1957,9 @@ export const useAppStore = create((set, get) => ({
     const rewritten = new Map()
     let links = 0
     for (const [path, entry] of Object.entries(get().searchIndex)) {
-      if (typeof entry.content !== 'string' || !entry.content.includes('[[')) continue
+      // 열어 둔 문서는 색인보다 화면의 글이 새롭다(저장 직후에는 색인이 아직 옛 글일 수 있다).
+      const known = saving.docAt(path)?.rawText ?? entry.content
+      if (typeof known !== 'string' || !known.includes('[[')) continue
       let content
       try {
         content = await api.readFile(path)
@@ -1950,10 +1976,7 @@ export const useAppStore = create((set, get) => ({
     if (rewritten.size === 0) return { docs: 0, links: 0 }
     await get().rebuildIndexes() // 색인의 글도 새 글로(이어서 이름을 바꿀 때 링크 개수를 옛 글로 세지 않게)
     // 열려 있는 탭의 글도 방금 쓴 글로 바꾼다(안 그러면 그 탭이 나중에 저장되면서 옛 링크로 되돌려 버린다).
-    set((s) => {
-      const tabs = s.tabs.map((tab) => (rewritten.has(tab.openPath) ? { ...tab, rawText: rewritten.get(tab.openPath), isDirty: false } : tab))
-      return rewritten.has(s.openPath) ? { tabs, rawText: rewritten.get(s.openPath), isDirty: false } : { tabs }
-    })
+    set((s) => syncRewrittenDocs(s, rewritten, (text) => rewriteDocLinks(text, { oldIndex, newIndex, moves }).content))
     return { docs: rewritten.size, links }
   },
 
@@ -2077,6 +2100,24 @@ export const useAppStore = create((set, get) => ({
     set({ characterTableOpen: !!open })
   },
 }))
+
+// 저장 뒤 색인을 뒤에서 새로 만든다. 도는 중이면 끝난 뒤 한 번만 더 돈다(저장할 때마다 겹쳐 돌지 않게).
+function reindexSoon() {
+  indexAgain = true
+  indexing ??= (async () => {
+    while (indexAgain) {
+      indexAgain = false
+      try {
+        await useAppStore.getState().rebuildIndexes()
+      } catch (err) {
+        console.error('색인 갱신 실패', err)
+      }
+    }
+    indexing = null
+  })()
+}
+
+saving = createDocSaving({ get: useAppStore.getState, set: useAppStore.setState, getApi, onSaved: reindexSoon })
 
 // 탭을 열고 닫거나 보는 탭을 바꿀 때마다(0.3초 모아서) 문서 탭 목록을 저장한다 — 다음에 켤 때 되살리려고(restoreOpenTabs).
 let persistTabsTimer = null

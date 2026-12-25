@@ -74,7 +74,7 @@ describe('삭제는 시스템 창이 아니라 앱 안의 확인 창을 쓴다(�
   it('확인 창은 확인 단추에 포커스를 줘서 Enter 한 번으로 확인되고 Esc 는 취소다', () => {
     const modal = read('src/components/ConfirmModal.jsx')
     expect(modal).toContain('autoFocus')
-    expect(modal).toContain('confirmRef.current?.focus()')
+    expect(modal).toContain('focusRef.current?.focus()')
     expect(modal).toContain("e.key === 'Escape'")
     expect(app).toContain('<ConfirmModal')
   })

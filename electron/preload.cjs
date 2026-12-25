@@ -63,6 +63,18 @@ contextBridge.exposeInMainWorld('api', {
   refocusWindow: () => ipcRenderer.invoke('window:refocus'),
   softRefocusWindow: () => ipcRenderer.invoke('window:softRefocus'),
 
+  // 창을 닫거나 새로고침하기 전: 메인이 번호(id)와 함께 물으면 화면이 남은 글을 저장하고 'ok'·'asking'·'cancel' 로 답한다.
+  onBeforeClose: (callback) => {
+    const listener = (_event, id) => callback(id)
+    ipcRenderer.on('window:before-close', listener)
+    ipcRenderer.send('window:close-ready', true)
+    return () => {
+      ipcRenderer.removeListener('window:before-close', listener)
+      ipcRenderer.send('window:close-ready', false)
+    }
+  },
+  answerBeforeClose: (id, answer) => ipcRenderer.send('window:close-answer', id, answer),
+
   onWatchEvent: (callback) => {
     const listener = (_event, payload) => callback(payload)
     ipcRenderer.on('watch:event', listener)

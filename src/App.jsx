@@ -85,6 +85,7 @@ export default function App() {
     imageIndex,
     snippetIndex,
     chooseWorkspace,
+    prepareToClose,
     initWorkspace,
     initTheme,
     initSettings,
@@ -187,6 +188,20 @@ export default function App() {
     initSettings()
     initWorkspace()
   }, [initTheme, initSettings, initWorkspace])
+
+  // 창을 닫거나 새로고침하기 전에 메인이 묻는다: 남은 글을 저장하고 답한다(electron/closeGuard.js).
+  useEffect(() => {
+    const api = getApi()
+    return api.onBeforeClose?.(async (id) => {
+      let ok = false
+      try {
+        ok = await prepareToClose(() => api.answerBeforeClose(id, 'asking'))
+      } catch (err) {
+        console.error('닫기 전 저장 실패', err)
+      }
+      api.answerBeforeClose(id, ok ? 'ok' : 'cancel')
+    })
+  }, [prepareToClose])
 
   useEffect(() => {
     const unsubscribe = getApi().onMenuChooseWorkspace?.(() => chooseWorkspace())

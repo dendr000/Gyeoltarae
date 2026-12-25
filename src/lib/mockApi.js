@@ -608,6 +608,10 @@ export function createMockApi() {
     __openDocHistory() {
       for (const listener of historyOpenListeners) listener()
     },
+    onBeforeClose() {
+      return () => {}
+    },
+    answerBeforeClose() {},
     onMenuOpenSnippetLoad() {
       return () => {}
     },
