@@ -17,7 +17,8 @@ contextBridge.exposeInMainWorld('api', {
   readFile: (filePath) => ipcRenderer.invoke('file:read', filePath),
   writeFile: (filePath, content) => ipcRenderer.invoke('file:write', filePath, content),
   createFile: (dirPath, name) => ipcRenderer.invoke('file:create', dirPath, name),
-  deleteFile: (filePath) => ipcRenderer.invoke('file:delete', filePath),
+  // { trashed } 를 돌려준다. 휴지통으로 못 보냈으면 지우지 않은 것이고, options.permanent 면 완전히 지운다.
+  deleteFile: (filePath, options) => ipcRenderer.invoke('file:delete', filePath, options),
   renameFile: (oldPath, newName) => ipcRenderer.invoke('file:rename', oldPath, newName),
   moveFile: (sourcePath, destDirPath) => ipcRenderer.invoke('file:move', sourcePath, destDirPath),
   createFolder: (parentPath, name) => ipcRenderer.invoke('dir:create', parentPath, name),

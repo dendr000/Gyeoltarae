@@ -66,11 +66,6 @@ describe('삭제는 시스템 창이 아니라 앱 안의 확인 창을 쓴다(�
     expect((block.match(/await confirmDelete\(/g) ?? []).length).toBe(6)
   })
 
-  it('휴지통 실패 후 완전 삭제는 눌러야 하는 창 대신 알림이다', () => {
-    expect(app).not.toContain("window.alert('휴지통으로 이동하는 기능에 문제가")
-    expect(app).toContain('showNotice(')
-  })
-
   it('확인 창은 확인 단추에 포커스를 줘서 Enter 한 번으로 확인되고 Esc 는 취소다', () => {
     const modal = read('src/components/ConfirmModal.jsx')
     expect(modal).toContain('autoFocus')

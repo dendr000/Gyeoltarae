@@ -13,6 +13,7 @@ import { ensureStarterCommands } from './starterSnippets.js'
 import { updateDictFile } from './dictStore.js'
 import { listSnapshots, moveHistory, readSnapshot, snapshotNow, writeDocWithHistory } from './docHistory.js'
 import { createMobileAccess } from './mobileAccess.js'
+import { deletePath } from './deletePath.js'
 import { createCloseGuard } from './closeGuard.js'
 import { createWindowRegistry } from './windowRegistry.js'
 import { cascadeBounds, planStartupWindows, serializeWindows, windowTitle } from './windowSession.js'
@@ -669,7 +670,7 @@ ipcMain.handle('file:create', (_event, dirPath, name) => {
   return createDoc(dirPath, name)
 })
 
-ipcMain.handle('file:delete', async (event, filePath) => {
+ipcMain.handle('file:delete', async (event, filePath, options) => {
   const ctx = ctxOf(event)
   // The watcher holds its own directory handles on everything under the
   // workspace; deleting a watched directory while it's still watching can
@@ -680,19 +681,7 @@ ipcMain.handle('file:delete', async (event, filePath) => {
   // avoids that race entirely.
   await stopWatching(ctx)
   try {
-    // shell.trashItem is also a known source of silent, hard-to-diagnose
-    // failures on some Windows setups on its own — it can reject even for
-    // a completely ordinary, unlocked file outside any protected/special
-    // folder. Falling back to a real delete means "삭제" still actually
-    // works when that happens, instead of silently doing nothing.
-    try {
-      await shell.trashItem(filePath)
-      return { permanentlyDeleted: false }
-    } catch (err) {
-      console.error('[file:delete] shell.trashItem failed, falling back to a permanent delete:', err)
-      fs.rmSync(filePath, { recursive: true, force: true })
-      return { permanentlyDeleted: true }
-    }
+    return await deletePath(filePath, { permanent: options?.permanent === true, trashItem: (target) => shell.trashItem(target) })
   } finally {
     if (ctx?.workspacePath) ctx.watchScheduler.request(ctx.workspacePath)
   }

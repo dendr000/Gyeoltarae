@@ -109,8 +109,8 @@ export function SnippetModal({ onClose, onOpenInEditor, initialContent = '' }) {
 
   const handleDelete = async (entry) => {
     if (!window.confirm(`"${entry.title}" 상용구를 삭제할까요?`)) return
-    await deleteSnippet(entry.category, entry.title)
-    if (editingKey === `${entry.category}/${entry.title}`) handleCancelEdit()
+    const deleted = await deleteSnippet(entry.category, entry.title)
+    if (deleted && editingKey === `${entry.category}/${entry.title}`) handleCancelEdit()
   }
 
   const handleBulkSubmit = async (e) => {

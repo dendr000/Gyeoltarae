@@ -31,6 +31,7 @@ import { normalizeTypewriterZone } from '../../shared/typewriterZone.js'
 import { DEFAULT_MODE, modeForDocFields } from '../lib/viewMode.js'
 import { moveTabById } from '../lib/tabOrder.js'
 import { errorText } from '../lib/errorText.js'
+import { removeFromDisk } from './removeFromDisk.js'
 import { createDocSaving, syncRewrittenDocs } from './docSaving.js'
 import { SHORTCUT_ACTIONS, findConflict, parseShortcutOverrides, resolveShortcuts, validateCombo } from '../lib/shortcuts.js'
 
@@ -1221,15 +1222,15 @@ export const useAppStore = create((set, get) => ({
   // this only removes the empty/orphaned page itself, e.g. after renaming
   // every tag away from a category and leaving its page behind with 0 docs.
   async deleteCategoryPage(name) {
-    const api = getApi()
     const entry = get().categoryIndex[name]
-    if (!entry?.pagePath) return
-    await api.deleteFile(entry.pagePath)
+    if (!entry?.pagePath) return false
+    if (!(await get().removeFile(entry.pagePath, `분류:${name}`))) return false
     get().closeTabsByPath(entry.pagePath)
     if (get().viewingCategory === name) {
       set({ viewingCategory: null })
     }
     await get().rebuildIndexes()
+    return true
   },
 
   // Opens a data entry (유형/이름): loads it for editing if a real file
@@ -1366,12 +1367,12 @@ export const useAppStore = create((set, get) => ({
   // snippet by name, it only ever gets pulled in by the editor's own
   // autocomplete at the moment of insertion).
   async deleteSnippet(category, title) {
-    const api = getApi()
     const entry = get().snippetIndex[`${category}/${title}`]
-    if (!entry?.path) return
-    await api.deleteFile(entry.path)
+    if (!entry?.path) return false
+    if (!(await get().removeFile(entry.path, title))) return false
     get().closeTabsByPath(entry.path)
     await get().rebuildIndexes()
+    return true
   },
 
   // 사전 일괄 등록 — Galpi의 DictBulkForm/parseBulkDict을 포팅. "원문(한자)" 줄을
@@ -1479,31 +1480,31 @@ export const useAppStore = create((set, get) => ({
   // Deletes just the template's own file. Documents that still call
   // {{틀:이름}}/[include(이름)] will show the "틀 없음" placeholder again.
   async deleteTemplate(name) {
-    const api = getApi()
     const entry = get().templateIndex[name]
-    if (!entry?.path) return
-    await api.deleteFile(entry.path)
+    if (!entry?.path) return false
+    if (!(await get().removeFile(entry.path, `틀:${name}`))) return false
     get().closeTabsByPath(entry.path)
     if (get().viewingTemplate === name) {
       set({ viewingTemplate: null })
     }
     await get().rebuildIndexes()
+    return true
   },
 
   // Deletes just the data entry's own file. Documents that still reference
   // it via [[자료:유형/이름]] will show the "자료 없음" placeholder again.
   async deleteDataEntry(type, name) {
-    const api = getApi()
     const key = `${type}/${name}`
     const entry = get().dataIndex[key]
-    if (!entry?.path) return
-    await api.deleteFile(entry.path)
+    if (!entry?.path) return false
+    if (!(await get().removeFile(entry.path, key))) return false
     get().closeTabsByPath(entry.path)
     const viewingData = get().viewingData
     if (viewingData?.type === type && viewingData?.name === name) {
       set({ viewingData: null })
     }
     await get().rebuildIndexes()
+    return true
   },
 
   // Opens a native file picker (main process side — see electron/main.js)
@@ -1524,11 +1525,11 @@ export const useAppStore = create((set, get) => ({
   // Deletes just the image file. Documents that still reference it via
   // [[파일:이름]] will show the "파일 없음" placeholder again.
   async deleteImage(name) {
-    const api = getApi()
     const entry = get().imageIndex[name]
-    if (!entry?.path) return
-    await api.deleteFile(entry.path)
+    if (!entry?.path) return false
+    if (!(await get().removeFile(entry.path, name))) return false
     await get().rebuildIndexes()
+    return true
   },
 
   // Bulk drag & drop from Explorer (see FileTree.jsx's handleDrop) —
@@ -1917,12 +1918,19 @@ export const useAppStore = create((set, get) => ({
   // (not just an exact path match, which only covers deleting that one
   // open file itself).
   async deleteFile(filePath) {
-    const api = getApi()
-    const result = await api.deleteFile(filePath)
-    get().closeTabsUnderPath(filePath)
+    const removed = await get().removeFile(filePath, basename(filePath).replace(/\.md$/i, ''))
+    if (removed) get().closeTabsUnderPath(filePath)
+    // 폴더를 지우다 중간에 실패했으면 일부만 남았을 수 있어, 실패했을 때도 목록은 다시 읽는다.
     await get().refreshTree()
-    await get().rebuildIndexes()
-    return result
+    if (removed) await get().rebuildIndexes()
+    return removed
+  },
+
+  // 디스크에서 지우는 일을 한 곳에서 한다(removeFromDisk.js). 지웠으면 true.
+  removeFile(filePath, name) {
+    const saveOpenDocs = () =>
+      Promise.all(saving.dirtyPaths().filter((path) => path === filePath || isPathUnder(path, filePath)).map((path) => saving.saveDoc(path)))
+    return removeFromDisk({ api: getApi(), state: get(), name, filePath, saveOpenDocs })
   },
 
   // 이름을 바꾸거나 옮기기 전에, 그 문서(폴더면 안의 문서들)를 가리키는 [[링크]] 가 몇 개 문서에 몇 군데 있는지 센다(확인창에 보이려고). 아무것도 바꾸지 않는다.

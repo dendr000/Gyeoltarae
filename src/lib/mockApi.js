@@ -281,7 +281,7 @@ export function createMockApi() {
           if (entry.path === filePath) sampleImages.delete(name)
         }
       }
-      return { permanentlyDeleted: false }
+      return { trashed: true }
     },
     async renameFile(oldPath, newName) {
       const dir = oldPath.slice(0, oldPath.lastIndexOf('/'))

@@ -131,6 +131,8 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/electron/restoreTabsMenu.test.js` | 설정 메뉴 "시작 시 탭 복원" 체크 상태·콜백 | 메뉴 정의 |
 | `tests/lib/docHistory.test.js` | 사본을 남길 조건(5분 간격·큰 삭제·같은 글), 사본 이름, 개수 한도, 상대 경로 | 순수 함수 |
 | `tests/electron/docHistory.test.js` | 저장 때 사본 생성·한도·되돌리기용 읽기·이름 바꾸기 따라가기·경로 탈출 막기 | 임시 폴더 |
+| `tests/electron/deletePath.test.js` | 휴지통 실패 때 지우지 않기, 따로 시킨 때만 완전 삭제 | 임시 폴더 |
+| `tests/store/deleteSafety.test.js` | 완전 삭제 전에 묻기, 삭제 실패 알림(문서·분류·자료·틀·이미지·상용구), 삭제 직전 글 저장 | mockApi(실패하는 휴지통) |
 | `tests/lib/errorText.test.js` | 오류 안내에서 Electron 머리말 떼기 | 순수 함수 |
 | `tests/lib/dictText.test.js` | 사전 글에 넣기·지우기·고치기만 적용, 다른 줄 보존, 쓸 수 없는 값 거절 | 순수 함수 |
 | `tests/electron/dictStore.test.js` | 사전 저장: 사본(하루 1개, 최근 10개), 읽기·쓰기 실패 때 원본 보존, 통째로 덮는 통로 없음 | 임시 폴더 |

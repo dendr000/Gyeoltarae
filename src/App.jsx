@@ -124,7 +124,6 @@ export default function App() {
     resolvePrompt,
     requestConfirm,
     resolveConfirm,
-    showNotice,
     clearNotice,
     activeTabId,
     closeTab,
@@ -446,17 +445,8 @@ export default function App() {
   const handleDelete = async (filePath, type) => {
     const message =
       type === 'dir' ? '이 폴더와 안의 모든 문서를 휴지통으로 이동할까요?' : '이 문서를 휴지통으로 이동할까요?'
-    if (await confirmDelete(message)) {
-      try {
-        const result = await deleteFile(filePath)
-        // 눌러야 하는 창을 하나 더 띄우지 않고, 잠깐 떴다 사라지는 알림으로 알린다.
-        if (result?.permanentlyDeleted) {
-          showNotice('휴지통으로 이동하지 못해 완전히 삭제했습니다(복구할 수 없습니다).')
-        }
-      } catch (err) {
-        window.alert(`삭제하지 못했습니다.\n\n${err.message}`)
-      }
-    }
+    // 휴지통으로 보내지 못했을 때 묻는 것과 실패 안내는 스토어가 한다(store/removeFromDisk.js).
+    if (await confirmDelete(message)) await deleteFile(filePath)
   }
 
   const confirmDelete = (message) => requestConfirm({ title: '삭제', message, confirmLabel: '삭제', danger: true })
