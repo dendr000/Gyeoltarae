@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useAppStore } from '../store/useAppStore.js'
 import { getApi } from '../lib/api.js'
+import { errorText } from '../lib/errorText.js'
 import { SnippetFolderTab } from './SnippetFolderTab.jsx'
 
 // 목록에 한꺼번에 그리는 최대 줄 수. 폴더를 가리지 않은 '전체'에서 상용구가 수천 개면 다 그릴 때 글자 하나 칠 때마다
@@ -22,6 +23,7 @@ export function SnippetModal({ onClose, onOpenInEditor, initialContent = '' }) {
   const createSnippetWithContent = useAppStore((s) => s.createSnippetWithContent)
   const bulkCreateSnippets = useAppStore((s) => s.bulkCreateSnippets)
   const deleteSnippet = useAppStore((s) => s.deleteSnippet)
+  const showNotice = useAppStore((s) => s.showNotice)
   const snippetSuggestEnabled = useAppStore((s) => s.snippetSuggestEnabled)
   const setSnippetSuggestEnabled = useAppStore((s) => s.setSnippetSuggestEnabled)
   const snippetSpaceExpandEnabled = useAppStore((s) => s.snippetSpaceExpandEnabled)
@@ -92,11 +94,14 @@ export function SnippetModal({ onClose, onOpenInEditor, initialContent = '' }) {
     e.preventDefault()
     if (!title.trim() || !content.trim()) return
     getApi().refocusWindow?.()
-    if (editingKey && editingKey !== `${targetCategory}/${title.trim()}`) {
-      const sepIdx = editingKey.indexOf('/')
-      await deleteSnippet(editingKey.slice(0, sepIdx), editingKey.slice(sepIdx + 1))
+    // 그만두었거나 실패하면 친 글을 그대로 둔다.
+    try {
+      const editing = editingKey ? snippetIndex[editingKey] : null
+      if (!(await createSnippetWithContent(targetCategory, title.trim(), content, { editing }))) return
+    } catch (err) {
+      showNotice(`상용구를 저장하지 못했습니다. ${errorText(err)}`)
+      return
     }
-    await createSnippetWithContent(targetCategory, title.trim(), content)
     handleCancelEdit()
   }
 
@@ -117,9 +122,14 @@ export function SnippetModal({ onClose, onOpenInEditor, initialContent = '' }) {
     e.preventDefault()
     if (!bulkText.trim()) return
     getApi().refocusWindow?.()
-    const count = await bulkCreateSnippets(targetCategory, bulkText)
-    setBulkResult(count > 0 ? `${count}개 등록됨` : '등록된 항목 없음')
-    if (count > 0) setBulkText('')
+    try {
+      const { added, skipped } = await bulkCreateSnippets(targetCategory, bulkText)
+      const skippedText = skipped > 0 ? `이미 있어서 ${skipped}개 건너뜀` : ''
+      setBulkResult([added > 0 ? `${added}개 등록됨` : '등록된 항목 없음', skippedText].filter(Boolean).join(', '))
+      if (added > 0 && skipped === 0) setBulkText('')
+    } catch (err) {
+      setBulkResult(`등록하다가 멈췄습니다. ${errorText(err)}`)
+    }
   }
 
   return (

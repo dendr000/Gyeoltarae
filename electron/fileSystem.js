@@ -515,23 +515,35 @@ function decodeSnippetFileName(name) {
   )
 }
 
-// Get-or-create, keyed by (카테고리, 제목) — same "no (1) duplicates"
-// reasoning as ensureDataEntry. 같은 제목의 파일이 이미 있으면(평소 이름이든, 위 설명의 영문자
-// 인코딩 이름이든) 그 파일을 돌려주고, 새로 만들 때만 대소문자 충돌을 피한다.
-export function ensureSnippet(workspacePath, category, title) {
-  const safeCategory = sanitizeFileName(category, '공통')
-  const dir = path.join(snippetsDirPath(workspacePath), safeCategory)
-  fs.mkdirSync(dir, { recursive: true })
-  const plainName = `${encodeSnippetFileName(title) || '새 상용구'}${DOC_EXT}`
-  const encodedName = `${encodeSnippetFileName(title, true) || '새 상용구'}${DOC_EXT}`
+// (카테고리, 제목) 상용구가 있을 수 있는 자리: 폴더, 평소 파일 이름, 위 설명의 영문자 인코딩 파일 이름.
+function snippetLocation(workspacePath, category, title) {
+  return {
+    dir: path.join(snippetsDirPath(workspacePath), sanitizeFileName(category, '공통')),
+    plainName: `${encodeSnippetFileName(title) || '새 상용구'}${DOC_EXT}`,
+    encodedName: `${encodeSnippetFileName(title, true) || '새 상용구'}${DOC_EXT}`,
+  }
+}
+
+// 이미 있는 상용구의 파일 경로. 없으면 null(아무것도 만들지 않는다). 덮어쓰기 전에 있는지 보는 데 쓴다.
+export function findSnippet(workspacePath, category, title) {
+  const { dir, plainName, encodedName } = snippetLocation(workspacePath, category, title)
+  if (!fs.existsSync(dir)) return null
   // readdir 는 저장된 그대로의 대소문자로 돌려주므로 정확한 이름 비교가 된다.
   const existing = fs.readdirSync(dir)
-  let fileName = [plainName, encodedName].find((name) => existing.includes(name))
-  if (!fileName) {
-    const lowerPlain = plainName.toLowerCase()
-    fileName = existing.some((name) => name.toLowerCase() === lowerPlain) ? encodedName : plainName
-    fs.writeFileSync(path.join(dir, fileName), '', 'utf-8')
-  }
+  const fileName = [plainName, encodedName].find((name) => existing.includes(name))
+  return fileName ? path.join(dir, fileName) : null
+}
+
+// Get-or-create, keyed by (카테고리, 제목) — same "no (1) duplicates"
+// reasoning as ensureDataEntry. 같은 제목의 파일이 이미 있으면 그 파일을 돌려주고, 새로 만들 때만 대소문자 충돌을 피한다.
+export function ensureSnippet(workspacePath, category, title) {
+  const found = findSnippet(workspacePath, category, title)
+  if (found) return found
+  const { dir, plainName, encodedName } = snippetLocation(workspacePath, category, title)
+  fs.mkdirSync(dir, { recursive: true })
+  const lowerPlain = plainName.toLowerCase()
+  const fileName = fs.readdirSync(dir).some((name) => name.toLowerCase() === lowerPlain) ? encodedName : plainName
+  fs.writeFileSync(path.join(dir, fileName), '', 'utf-8')
   return path.join(dir, fileName)
 }
 

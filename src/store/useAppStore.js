@@ -247,6 +247,16 @@ function enableSnippetFolderQuietly(folder) {
   useAppStore.setState({ disabledSnippetFolders: persistDisabledSnippetFolders(state.disabledSnippetFolders.filter((name) => name !== folder)) })
 }
 
+// 디스크에 이미 있는, 글이 든 상용구 { path, content }. 없거나 비어 있으면(덮어도 잃을 것이 없다) null. 탭에 열려 있으면 친 글부터 저장하고 본다.
+async function findFilledSnippet(workspacePath, category, title) {
+  const api = getApi()
+  const path = await api.findSnippet(workspacePath, category, title)
+  if (!path) return null
+  if (!(await saving.saveDoc(path))) throw new Error(`열어 둔 "${title}" 상용구를 저장하지 못했습니다.`)
+  const content = await api.readFile(path)
+  return content.trim() ? { path, content } : null
+}
+
 // 가장 최근에 시작한 상용구 불러오기의 번호. 더 새로운 불러오기가 시작되면 옛 불러오기는 다음 chunk 에서 멈춘다(같은 파일을 두 번 읽거나 옛 결과가 새 결과를 덮지 않게).
 let snippetLoadGeneration = 0
 
@@ -1309,30 +1319,47 @@ export const useAppStore = create((set, get) => ({
   // 상용구가 뭘 하는 기능인지 알기 어렵다는 피드백을 받음)은 폐기함. 본문이 길어 툴바 도움이
   // 필요하면 목록 각 줄의 "에디터에서 열기"로 openSnippet을 거쳐 메인 에디터에서 계속 쓸 수
   // 있음.
-  async createSnippetWithContent(category, title, content) {
+  // editing: 고치는 중인 상용구(snippetIndex 의 항목). 제목이나 폴더를 바꾸면 새 자리에 쓴 다음에 옛 것을 지운다.
+  // 다른 상용구가 이미 있으면 덮어쓸지 묻는다. 저장했으면 true, 그만두었으면 false.
+  async createSnippetWithContent(category, title, content, { editing = null } = {}) {
     const api = getApi()
     const { workspacePath } = get()
-    if (!workspacePath) return
+    if (!workspacePath) return false
     const safeCategory = category?.trim() || '공통'
+    const existing = await findFilledSnippet(workspacePath, safeCategory, title)
+    if (existing && existing.path !== editing?.path) {
+      const overwrite = await get().requestConfirm({
+        title: '같은 제목의 상용구가 있습니다',
+        message: `"${safeCategory}" 폴더에 "${title}" 상용구가 이미 있습니다. 덮어쓸까요?\n\n지금 글: ${existing.content.trim().slice(0, 100)}`,
+        confirmLabel: '덮어쓰기',
+        danger: true,
+        focusCancel: true,
+      })
+      if (!overwrite) return false
+    }
     enableSnippetFolderQuietly(safeCategory)
     const filePath = await api.ensureSnippet(workspacePath, safeCategory, title)
     await api.writeFile(filePath, content)
+    // 그 상용구가 탭에 열려 있으면 글을 맞춘다(안 그러면 그 탭이 저장되면서 옛 글로 되돌린다).
+    set((s) => syncRewrittenDocs(s, new Map([[filePath, content]]), (text) => text))
+    if (editing && editing.path !== filePath && (await get().removeFile(editing.path, editing.title))) get().closeTabsByPath(editing.path)
     await get().rebuildIndexes()
+    return true
   },
 
   // 상용구 일괄 등록 — Galpi의 useBoilerplateData.handleBpBulk를 그대로 포팅. 한 줄에
   // 하나씩, "제목::::본문"(4개의 콜론) 형식 또는 "키(값)" 형식(둘 중 한글이 아닌 쪽을
   // 자동으로 제목으로 인식 — 한글/한자 어느 순서로 붙여넣어도 됨) 둘 다 지원. 이미 같은
-  // 카테고리/제목이 있으면 건너뜀(덮어쓰지 않음 — Galpi도 동일). 실제로 등록된 개수를
-  // 돌려줌(호출부에서 "N개 등록" 안내에 사용).
+  // 카테고리/제목이 있으면 건너뜀(덮어쓰지 않음 — Galpi도 동일). 있는지는 화면의 목록이 아니라
+  // 디스크로 본다(꺼 둔 폴더는 목록에 없다). { added, skipped } 개수를 돌려줌.
   async bulkCreateSnippets(category, rawText) {
     const api = getApi()
-    const { workspacePath, snippetIndex } = get()
-    if (!workspacePath) return 0
+    const { workspacePath } = get()
+    if (!workspacePath) return { added: 0, skipped: 0 }
     const safeCategory = category?.trim() || '공통'
-    enableSnippetFolderQuietly(safeCategory)
     const lines = rawText.split('\n')
-    let count = 0
+    let added = 0
+    let skipped = 0
     for (const rawLine of lines) {
       const line = rawLine.trim()
       if (!line) continue
@@ -1353,13 +1380,19 @@ export const useAppStore = create((set, get) => ({
         }
       }
       if (!title || !content) continue
-      if (snippetIndex[`${safeCategory}/${title}`]) continue
+      if (await findFilledSnippet(workspacePath, safeCategory, title)) {
+        skipped += 1
+        continue
+      }
       const filePath = await api.ensureSnippet(workspacePath, safeCategory, title)
       await api.writeFile(filePath, content)
-      count += 1
+      added += 1
     }
-    if (count > 0) await get().rebuildIndexes()
-    return count
+    if (added > 0) {
+      enableSnippetFolderQuietly(safeCategory)
+      await get().rebuildIndexes()
+    }
+    return { added, skipped }
   },
 
   // Deletes just the snippet's own file (no backlinks to worry about,

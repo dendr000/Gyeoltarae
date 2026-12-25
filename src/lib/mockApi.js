@@ -450,6 +450,10 @@ export function createMockApi() {
         })
         .sort((a, b) => a.category.localeCompare(b.category, 'ko') || a.title.localeCompare(b.title, 'ko'))
     },
+    async findSnippet(workspacePath, category, title) {
+      const filePath = `${workspacePath}/${SNIPPETS_DIR_NAME}/${category}/${title}${DOC_EXT}`
+      return filePath in sampleDocs ? filePath : null
+    },
     async ensureSnippet(workspacePath, category, title) {
       const filePath = `${workspacePath}/${SNIPPETS_DIR_NAME}/${category}/${title}${DOC_EXT}`
       if (!(filePath in sampleDocs)) sampleDocs[filePath] = ''

@@ -44,6 +44,7 @@ import {
   readFolderScaffold,
   writeFolderScaffold,
   ensureSnippet,
+  findSnippet,
   DICT_DIR_NAME,
   readDictFile,
   TEMPLATES_DIR_NAME,
@@ -775,6 +776,8 @@ ipcMain.handle('folderscaffold:read', (_event, folderPath) => {
 ipcMain.handle('folderscaffold:write', (_event, folderPath, files) => {
   writeFolderScaffold(folderPath, files)
 })
+
+ipcMain.handle('snippets:find', (_event, workspacePath, category, title) => findSnippet(workspacePath, category, title))
 
 ipcMain.handle('snippets:ensure', (_event, workspacePath, category, title) => {
   return ensureSnippet(workspacePath, category, title)

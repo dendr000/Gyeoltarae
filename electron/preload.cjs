@@ -47,6 +47,8 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.invoke('defaulttemplate:write', folderPath, templateName),
   readFolderScaffold: (folderPath) => ipcRenderer.invoke('folderscaffold:read', folderPath),
   writeFolderScaffold: (folderPath, files) => ipcRenderer.invoke('folderscaffold:write', folderPath, files),
+  // 이미 있으면 그 경로, 없으면 null. 덮어쓰기 전에 확인한다.
+  findSnippet: (workspacePath, category, title) => ipcRenderer.invoke('snippets:find', workspacePath, category, title),
   ensureSnippet: (workspacePath, category, title) => ipcRenderer.invoke('snippets:ensure', workspacePath, category, title),
 
   readDict: (workspacePath) => ipcRenderer.invoke('dict:read', workspacePath),

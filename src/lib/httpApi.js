@@ -30,6 +30,7 @@ const LOCAL_RESULTS = {
   answerBeforeClose: () => undefined,
   chooseWorkspace: () => null,
   readFolderScaffold: () => [],
+  findSnippet: () => null,
   listDocHistory: () => [],
   readDocHistory: () => null,
   snapshotDocNow: () => null,

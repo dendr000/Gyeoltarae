@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { ensureSnippet, scanSnippets, snippetsDirPath } from '../../electron/fileSystem.js'
+import { ensureSnippet, findSnippet, scanSnippets, snippetsDirPath } from '../../electron/fileSystem.js'
 
 // 상용구 단축어의 대소문자 구분. Windows 는 "MYSQL.md" 와 "mysql.md" 를 같은 파일로 취급해서,
 // "mysql" 을 등록하면 이미 있던 "MYSQL" 의 파일을 열어 내용을 덮어쓰고 "mysql" 은 목록에
@@ -131,5 +131,20 @@ describe('대소문자만 다른 상용구 단축어', () => {
 
     const byKey = Object.fromEntries(scanSnippets(root).map((e) => [`${e.category}/${e.title}`, fs.readFileSync(e.path, 'utf-8')]))
     expect(byKey).toEqual({ '공통/MYSQL': '공통쪽', '무협/mysql': '무협쪽' })
+  })
+})
+
+describe('findSnippet — 덮어쓰기 전에 있는지 보기', () => {
+  it('없으면 null 이고 폴더도 파일도 만들지 않는다', () => {
+    expect(findSnippet(root, '새폴더', '가')).toBeNull()
+    expect(fs.existsSync(path.join(snippetsDirPath(root), '새폴더'))).toBe(false)
+  })
+
+  it('있으면 그 파일 경로를 주고, 대소문자만 다른 것은 다른 상용구로 본다', () => {
+    const upper = ensureSnippet(root, '공통', 'MYSQL')
+    expect(findSnippet(root, '공통', 'MYSQL')).toBe(upper)
+    expect(findSnippet(root, '공통', 'mysql')).toBeNull()
+    const lower = ensureSnippet(root, '공통', 'mysql')
+    expect(findSnippet(root, '공통', 'mysql')).toBe(lower)
   })
 })
