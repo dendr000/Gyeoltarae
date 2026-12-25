@@ -20,13 +20,16 @@ export function nameOfPath(filePath) {
   return base.replace(DOC_EXT_RE, '')
 }
 
-// 옛 색인(docIndex)에서 moves 를 적용한 새 색인을 만든다. 색인 규칙은 store 의 rebuildIndexes 와 같다(이름과 번호를 뗀 이름 둘 다 키).
+// 옛 색인(docIndex)에서 moves 를 적용한 새 색인을 만든다. 색인 규칙은 store 의 rebuildIndexes 와 같다(이름, 번호를 뗀 이름, 별칭이 키).
+// 별칭은 문서 안에 적혀 있어 이름을 바꿔도 그대로다. 옛 색인에서 이름도 번호를 뗀 이름도 아닌 키가 별칭이다.
 export function simulateDocIndex(oldIndex, moves) {
   const docs = new Map()
-  for (const list of Object.values(oldIndex ?? {})) {
+  const aliases = [] // [별칭, 새 경로]
+  for (const [key, list] of Object.entries(oldIndex ?? {})) {
     for (const d of list) {
       const newPath = moves.get(d.path) ?? d.path
       docs.set(newPath, { path: newPath, name: moves.has(d.path) ? nameOfPath(newPath) : d.name })
+      if (key !== d.name && key !== stripLeadingNumber(d.name)) aliases.push([key, newPath])
     }
   }
   const index = {}
@@ -40,6 +43,7 @@ export function simulateDocIndex(oldIndex, moves) {
     const stripped = stripLeadingNumber(doc.name)
     if (stripped !== doc.name) add(stripped, doc)
   }
+  for (const [alias, path] of aliases) add(alias, docs.get(path))
   return index
 }
 

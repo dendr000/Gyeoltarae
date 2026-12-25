@@ -9,11 +9,13 @@ import {
   pickSnapshotsToPrune,
   relativeDocPath,
   shouldSnapshot,
+  snapshotId,
   snapshotTimeMs,
   uniqueSnapshotId,
 } from '../shared/docHistory.js'
 import { isSaveConflict } from '../shared/saveConflict.js'
 import { writeFileWhole } from './atomicWrite.js'
+import { isSameEntry } from './fileSystem.js'
 
 // 문서 하나의 이력 폴더. 작업 폴더 밖의 문서이거나 작업 폴더가 없으면 null.
 export function historyDirOf(workspacePath, filePath) {
@@ -107,13 +109,18 @@ export function readSnapshot(workspacePath, filePath, id) {
   }
 }
 
-// 문서(또는 폴더)의 이름을 바꾸거나 옮겼을 때 이력 폴더도 같이 옮긴다. 옮길 곳에 이미 이력이 있으면 그대로 둔다(덮지 않음).
-export function moveHistory(workspacePath, oldPath, newPath) {
+// 문서(또는 폴더)의 이름을 바꾸거나 옮긴 뒤에 불러, 이력 폴더도 같이 옮긴다. 옮겼으면 true.
+// 이름 바꾸기는 있던 문서를 덮지 않으므로, 옮길 곳에 이미 있는 이력은 예전에 지운 문서의 것이다. 새 문서의 기록으로 보이지 않게
+// "<이름>.지운문서-<시각>" 으로 따로 둔다(지우지는 않는다).
+export function moveHistory(workspacePath, oldPath, newPath, now = new Date()) {
   const from = historyDirOf(workspacePath, oldPath)
   const to = historyDirOf(workspacePath, newPath)
   if (!from || !to || from === to) return false
   try {
-    if (!fs.existsSync(from) || fs.existsSync(to)) return false
+    const hasOwn = fs.existsSync(from)
+    // 대소문자만 바꾼 이름이면 from 과 to 가 같은 폴더라 따로 둘 것이 없다.
+    if (fs.existsSync(to) && !(hasOwn && isSameEntry(from, to))) fs.renameSync(to, `${to}.지운문서-${snapshotId(now).replace(/\.md$/, '')}`)
+    if (!hasOwn) return false
     fs.mkdirSync(path.dirname(to), { recursive: true })
     fs.renameSync(from, to)
     return true

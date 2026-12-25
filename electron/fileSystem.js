@@ -146,7 +146,7 @@ export function createFolder(dirPath, name) {
 }
 
 // 두 경로가 디스크의 같은 것인가. Windows 에서 대소문자만 다른 이름은 같은 것을 가리킨다.
-function isSameEntry(a, b) {
+export function isSameEntry(a, b) {
   const [x, y] = [a, b].map((p) => fs.statSync(p, { bigint: true }))
   return x.dev === y.dev && x.ino === y.ino
 }

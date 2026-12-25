@@ -167,7 +167,11 @@ const IMAGE_MIME_TYPES = {
 const sampleHistory = new Map()
 
 function moveMockHistory(oldPath, newPath) {
-  if (!sampleHistory.has(oldPath) || sampleHistory.has(newPath)) return
+  if (oldPath === newPath) return
+  // 옮길 곳에 이미 있는 기록은 지운 문서의 것이라 따로 둔다(electron/docHistory.js 의 moveHistory 와 같다).
+  if (sampleHistory.has(newPath)) sampleHistory.set(`${newPath}.지운문서-${Date.now()}`, sampleHistory.get(newPath))
+  sampleHistory.delete(newPath)
+  if (!sampleHistory.has(oldPath)) return
   sampleHistory.set(newPath, sampleHistory.get(oldPath))
   sampleHistory.delete(oldPath)
 }

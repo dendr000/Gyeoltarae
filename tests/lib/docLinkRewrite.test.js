@@ -187,6 +187,32 @@ describe('그림의 link= 대상', () => {
   })
 })
 
+describe('별칭으로 건 링크', () => {
+  // 01 파랑 문서 안에 [[별칭:푸름]] 이 있는 색인
+  function runWithAlias(content, moveList, paths = [A, B, C]) {
+    const oldIndex = indexOf(paths)
+    oldIndex['푸름'] = [...(oldIndex['푸름'] ?? []), { path: A, name: '01 파랑' }]
+    const moves = new Map(moveList)
+    return rewriteDocLinks(content, { oldIndex, newIndex: simulateDocIndex(oldIndex, moves), moves })
+  }
+
+  it('문서 이름을 바꿔도 그대로 통하므로 고치지 않는다', () => {
+    expect(runWithAlias('[[푸름]] [[푸름#능력|표시]] [[파랑]]', rename(A, '/w/인물/01 빨강.md'))).toEqual({
+      content: '[[푸름]] [[푸름#능력|표시]] [[빨강]]',
+      count: 1,
+    })
+  })
+
+  it('다른 폴더로 옮기면 "별칭(폴더)" 는 폴더 이름만 바뀐다', () => {
+    expect(runWithAlias('[[푸름(인물)]]', rename(A, '/w/보관/01 파랑.md')).content).toBe('[[푸름(보관)]]')
+  })
+
+  it('다른 문서의 새 이름이 그 별칭과 같아지면 어느 문서인지 알 수 있게 고친다', () => {
+    const moved = rename(A, '/w/인물/01 빨강.md').concat(rename(C, '/w/설정/푸름.md'))
+    expect(runWithAlias('[[푸름]]', moved).content).toBe('[[빨강]]')
+  })
+})
+
 describe('simulateDocIndex', () => {
   it('이동한 문서의 경로·이름이 바뀌고 옛 이름 키는 사라진다', () => {
     const old = indexOf([A, B])

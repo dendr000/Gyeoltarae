@@ -27,6 +27,17 @@ describe('이름 바꾸기와 링크 갱신', () => {
     expect(await api.readFile(linker)).toBe('본문 [[빨강]] 과 [[01 빨강|표시]] 그리고 `[[파랑]]` 예시\n')
   })
 
+  it('별칭으로 건 링크는 이름을 바꿔도 그대로 두고, 개수에도 넣지 않는다', async () => {
+    const { api, store, blue, linker } = await setup()
+    await api.writeFile(blue, '[[별칭:푸름]]\n파랑 문서')
+    await api.writeFile(linker, '[[푸름]] 과 [[파랑]]')
+    await store.getState().rebuildIndexes()
+    const change = { kind: 'rename', filePath: blue, type: 'file', newName: '01 빨강' }
+    expect(store.getState().planDocLinkUpdate(change)).toEqual({ docs: 1, links: 1 })
+    await store.getState().renameFile(blue, '01 빨강', 'file', { updateLinks: true })
+    expect(await api.readFile(linker)).toBe('[[푸름]] 과 [[빨강]]')
+  })
+
   it('옵션이 없으면 이름만 바뀌고 링크는 그대로다', async () => {
     const { api, store, blue, linker } = await setup()
     await store.getState().renameFile(blue, '01 빨강', 'file')

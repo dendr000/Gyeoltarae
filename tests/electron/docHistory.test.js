@@ -145,16 +145,66 @@ describe('moveHistory', () => {
     expect(listSnapshots(ws, path.join(dest, '문서.md'))).toHaveLength(1)
   })
 
-  it('이력이 없거나 옮길 곳에 이미 이력이 있으면 아무것도 하지 않는다', () => {
+  it('이력이 없으면 아무것도 하지 않는다', () => {
     expect(moveHistory(ws, doc, path.join(ws, 'x.md'))).toBe(false)
+  })
+
+  // 지운 문서 "다른" 의 기록만 남아 있는 상태에서 다른 문서의 이름을 "다른" 으로 바꾼다.
+  function leaveOrphan(other) {
+    writeDocWithHistory(ws, other, 'o1', at(0))
+    writeDocWithHistory(ws, other, 'o2', at(1000))
+    fs.rmSync(other)
+  }
+  const savedTexts = () =>
+    fs
+      .readdirSync(path.join(ws, '.wikidesk-history'), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf-8'))
+      .sort()
+
+  it('지운 문서와 같은 이름으로 바꾸면 내 기록이 따라오고, 지운 문서의 기록은 보이지 않게 따로 보관한다', () => {
     writeDocWithHistory(ws, doc, 'v1', at(0))
     writeDocWithHistory(ws, doc, 'v2', at(1000))
     const other = path.join(ws, '강의', '다른.md')
-    writeDocWithHistory(ws, other, 'o1', at(0))
-    writeDocWithHistory(ws, other, 'o2', at(1000))
-    expect(moveHistory(ws, doc, other)).toBe(false)
-    expect(listSnapshots(ws, doc)).toHaveLength(1)
-    expect(readSnapshot(ws, other, listSnapshots(ws, other)[0].id)).toBe('o1')
+    leaveOrphan(other)
+    fs.renameSync(doc, other)
+    expect(moveHistory(ws, doc, other)).toBe(true)
+    expect(listSnapshots(ws, other).map(({ id }) => readSnapshot(ws, other, id))).toEqual(['v1'])
+    expect(savedTexts()).toEqual(['o1', 'v1'])
+  })
+
+  it('바꾸는 문서에 기록이 없어도 지운 문서의 기록이 보이지 않는다', () => {
+    const other = path.join(ws, '강의', '다른.md')
+    leaveOrphan(other)
+    fs.writeFileSync(other, '이름을 바꾼 문서')
+    moveHistory(ws, doc, other)
+    expect(listSnapshots(ws, other)).toEqual([])
+    expect(savedTexts()).toEqual(['o1'])
+  })
+
+  it('지운 폴더와 같은 이름으로 폴더를 바꿔도 같다', () => {
+    writeDocWithHistory(ws, doc, 'v1', at(0))
+    writeDocWithHistory(ws, doc, 'v2', at(1000))
+    const dest = path.join(ws, '보관')
+    fs.mkdirSync(dest)
+    leaveOrphan(path.join(dest, '문서.md'))
+    fs.rmdirSync(dest)
+    fs.renameSync(path.join(ws, '강의'), dest)
+    expect(moveHistory(ws, path.join(ws, '강의'), dest)).toBe(true)
+    const moved = path.join(dest, '문서.md')
+    expect(listSnapshots(ws, moved).map(({ id }) => readSnapshot(ws, moved, id))).toEqual(['v1'])
+    expect(savedTexts()).toEqual(['o1', 'v1'])
+  })
+
+  it('대소문자만 바꾸면 기록이 그대로 이어진다', () => {
+    const lower = path.join(ws, '강의', 'abc.md')
+    const upper = path.join(ws, '강의', 'ABC.md')
+    writeDocWithHistory(ws, lower, 'v1', at(0))
+    writeDocWithHistory(ws, lower, 'v2', at(1000))
+    fs.renameSync(lower, upper)
+    expect(moveHistory(ws, lower, upper)).toBe(true)
+    expect(listSnapshots(ws, upper)).toHaveLength(1)
+    expect(fs.readdirSync(path.join(ws, '.wikidesk-history', '강의'))).toEqual(['ABC.md'])
   })
 })
 

@@ -130,7 +130,7 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/store/tabRestore.test.js` | 시작 시 탭 복원(설정 끔, 없어진 문서, 이미 열린 탭, 저장 기록) | mockApi · 가짜 localStorage |
 | `tests/electron/restoreTabsMenu.test.js` | 설정 메뉴 "시작 시 탭 복원" 체크 상태·콜백 | 메뉴 정의 |
 | `tests/lib/docHistory.test.js` | 사본을 남길 조건(5분 간격·큰 삭제·같은 글), 사본 이름, 개수 한도, 상대 경로 | 순수 함수 |
-| `tests/electron/docHistory.test.js` | 저장 때 사본 생성·한도·되돌리기용 읽기·이름 바꾸기 따라가기·경로 탈출 막기 | 임시 폴더 |
+| `tests/electron/docHistory.test.js` | 저장 때 사본 생성·한도·되돌리기용 읽기·이름 바꾸기 따라가기·지운 문서의 기록 따로 두기·경로 탈출 막기 | 임시 폴더 |
 | `tests/electron/deletePath.test.js` | 휴지통 실패 때 지우지 않기, 따로 시킨 때만 완전 삭제 | 임시 폴더 |
 | `tests/store/deleteSafety.test.js` | 완전 삭제 전에 묻기, 삭제 실패 알림(문서·분류·자료·틀·이미지·상용구), 삭제 직전 글 저장 | mockApi(실패하는 휴지통) |
 | `tests/store/snippetKeep.test.js` | 상용구와 상관없는 일에 상용구를 읽지 않기, 하나만 바뀌면 하나만 반영, 읽는 도중 고친 글 지키기 | mockApi |
@@ -164,7 +164,7 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/electron/multiWindowWiring.test.js` | main 연결: 전역 상태 없음, 단일 인스턴스, 새 창·복원·같은 폴더 포커스 | 소스 점검 |
 | `tests/lib/treeOpenState.test.js` | 폴더 펼침 기억: PC 는 접은 것만, 폰은 펼친 것만, 깨진 저장소 | 가짜 저장소 |
 | `tests/lib/mobileMode.test.js` | 폰 모드 판별, 토큰 저장 | 가짜 window |
-| `tests/lib/docLinkRewrite.test.js` | 링크 모양별 새 이름, 코드 안·애매한 링크 제외, 폴더·이동, 그림 link= | 순수 함수 |
+| `tests/lib/docLinkRewrite.test.js` | 링크 모양별 새 이름, 코드 안·애매한 링크 제외, 폴더·이동, 그림 link=, 별칭 링크 | 순수 함수 |
 | `tests/store/docLinkUpdate.test.js` | 이름 바꾸기·이동·폴더 이름 바꾸기 때 링크 갱신, 사본, 열린 탭 | mockApi |
 | `tests/electron/docLinkUpdateWiring.test.js` | 확인 흐름 연결(App) | 소스 점검 |
 | `tests/store/fileOperations.test.js` | 작품 폴더 스캐폴드, 주인공 폴더 ↔ `00` 문서 연동, 분류 태그 갱신, 폴더 이동, 삭제 | mockApi |
