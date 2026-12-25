@@ -24,6 +24,7 @@ export function SnippetModal({ onClose, onOpenInEditor, initialContent = '' }) {
   const bulkCreateSnippets = useAppStore((s) => s.bulkCreateSnippets)
   const deleteSnippet = useAppStore((s) => s.deleteSnippet)
   const showNotice = useAppStore((s) => s.showNotice)
+  const requestConfirm = useAppStore((s) => s.requestConfirm)
   const snippetSuggestEnabled = useAppStore((s) => s.snippetSuggestEnabled)
   const setSnippetSuggestEnabled = useAppStore((s) => s.setSnippetSuggestEnabled)
   const snippetSpaceExpandEnabled = useAppStore((s) => s.snippetSpaceExpandEnabled)
@@ -113,7 +114,8 @@ export function SnippetModal({ onClose, onOpenInEditor, initialContent = '' }) {
   }
 
   const handleDelete = async (entry) => {
-    if (!window.confirm(`"${entry.title}" 상용구를 삭제할까요?`)) return
+    const message = `"${entry.title}" 상용구를 휴지통으로 이동할까요?`
+    if (!(await requestConfirm({ title: '삭제', message, confirmLabel: '삭제', danger: true }))) return
     const deleted = await deleteSnippet(entry.category, entry.title)
     if (deleted && editingKey === `${entry.category}/${entry.title}`) handleCancelEdit()
   }

@@ -779,10 +779,11 @@ export const useAppStore = create((set, get) => ({
     resolve?.(result === 'alt' ? 'alt' : result === true)
   },
 
-  // 멈추지 않고 잠깐 떴다 사라지는 알림(눌러야 하는 확인 창을 대신한다).
+  // 멈추지 않고 잠깐 떴다 사라지는 알림(눌러야 하는 확인 창을 대신한다). 앞의 알림이 떠 있으면 지우지 않고 아래 줄에 잇는다(최근 3개).
   showNotice(text) {
     if (noticeTimer) clearTimeout(noticeTimer)
-    set({ notice: text })
+    const shown = (get().notice ?? '').split('\n').filter((line) => line && line !== text)
+    set({ notice: [...shown, text].slice(-3).join('\n') })
     noticeTimer = setTimeout(() => set({ notice: null }), 8000)
   },
 

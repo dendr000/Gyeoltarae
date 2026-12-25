@@ -5,21 +5,12 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMobileAccess, isVirtualInterface, normalizePort } from '../../electron/mobileAccess.js'
+import { freePort } from '../helpers/freePort.js'
 
 // 켜기/끄기·포트·토큰 관리(설정 창이 부르는 쪽). 임시 폴더와 임의 포트만 쓴다.
 let tmp
 let config
 let access
-
-function freePort() {
-  return new Promise((resolve) => {
-    const s = net.createServer()
-    s.listen(0, '127.0.0.1', () => {
-      const { port } = s.address()
-      s.close(() => resolve(port))
-    })
-  })
-}
 
 function make(extra = {}) {
   access = createMobileAccess({

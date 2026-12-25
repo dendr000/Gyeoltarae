@@ -54,6 +54,18 @@ describe('잠깐 뜨는 알림(showNotice)', () => {
   })
 })
 
+it('알림이 떠 있을 때 새 알림이 오면 앞의 것을 지우지 않고 잇는다(같은 글은 한 번만, 최근 3개)', async () => {
+  const { state } = await freshStore()
+  state().showNotice('문서 하나는 바꾸지 못했습니다')
+  state().showNotice('링크 3곳을 바꿨습니다')
+  state().showNotice('링크 3곳을 바꿨습니다')
+  expect(state().notice).toBe('문서 하나는 바꾸지 못했습니다\n링크 3곳을 바꿨습니다')
+  state().showNotice('셋')
+  state().showNotice('넷')
+  expect(state().notice).toBe('링크 3곳을 바꿨습니다\n셋\n넷')
+  state().clearNotice()
+})
+
 describe('삭제는 시스템 창이 아니라 앱 안의 확인 창을 쓴다(소스 점검)', () => {
   const app = read('src/App.jsx')
 

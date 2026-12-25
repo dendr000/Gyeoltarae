@@ -1002,7 +1002,7 @@ export function EditorPane({ text, onChange, disabled }) {
       (a, b) => a.category.localeCompare(b.category, 'ko') || a.title.localeCompare(b.title, 'ko'),
     )
     if (items.length === 0) {
-      window.alert('등록된 상용구가 없습니다. 사이드바의 "상용구"에서 먼저 추가하세요.')
+      useAppStore.getState().showNotice('등록된 상용구가 없습니다. 사이드바의 "상용구"에서 먼저 추가하세요.')
       return
     }
     textarea.focus()

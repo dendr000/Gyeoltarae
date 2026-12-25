@@ -578,15 +578,11 @@ ipcMain.handle('workspace:choose', async (event) => {
   if (result.canceled || result.filePaths.length === 0) return null
   const chosen = result.filePaths[0]
   if (isInsideAppDir(chosen)) {
-    await dialog.showMessageBox(ctx?.win ?? undefined, {
-      type: 'warning',
-      buttons: ['확인'],
-      title: '앱 설치 폴더는 워크스페이스로 사용할 수 없습니다',
-      message: '선택하신 폴더가 결타래 앱이 설치된 폴더 안에 있습니다.',
-      detail:
-        '이 위치는 앱을 업데이트하거나 다시 설치할 때 폴더째 삭제될 수 있어 위험합니다.\n문서, 바탕화면 등 앱과 무관한 안전한 폴더를 다시 선택해 주세요.',
+    event.sender.send('app:warning', {
+      title: '이 폴더는 쓸 수 없습니다',
+      message:
+        '고른 폴더가 결타래 앱이 설치된 폴더 안에 있습니다. 앱을 새로 만들거나 다시 설치할 때 폴더째 삭제될 수 있습니다.\n\n문서, 바탕화면처럼 앱과 상관없는 폴더를 골라 주세요.',
     })
-    refocusMainWindow(ctx)
     return null
   }
   saveConfig({ ...loadConfig(), lastWorkspace: chosen })
@@ -604,16 +600,11 @@ ipcMain.handle('workspace:getLast', (event) => {
   const lastWorkspace = ctx.workspacePath ?? ctx.pendingWorkspace
   if (lastWorkspace && fs.existsSync(lastWorkspace)) {
     if (isInsideAppDir(lastWorkspace)) {
-      dialog
-        .showMessageBox(ctx.win, {
-          type: 'warning',
-          buttons: ['확인'],
-          title: '주의',
-          message: '현재 워크스페이스가 앱 설치 폴더 안에 있습니다.',
-          detail:
-            '이 위치는 앱을 업데이트하면 삭제될 수 있습니다. "파일 > 워크스페이스 열기" 메뉴에서 안전한 폴더로 옮겨 다시 선택해 주세요.',
-        })
-        .then(() => refocusMainWindow(ctx))
+      event.sender.send('app:warning', {
+        title: '작업 폴더가 위험한 곳에 있습니다',
+        message:
+          '지금 작업 폴더가 결타래 앱이 설치된 폴더 안에 있습니다. 앱을 새로 만들거나 다시 설치할 때 삭제될 수 있습니다.\n\n폴더를 안전한 곳으로 옮긴 뒤 "파일 > 워크스페이스 열기" 메뉴에서 다시 골라 주세요.',
+      })
     }
     selectWorkspace(ctx, lastWorkspace)
     offerStarterCommands(lastWorkspace)

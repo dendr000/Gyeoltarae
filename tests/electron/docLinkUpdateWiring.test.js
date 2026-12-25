@@ -20,7 +20,7 @@ describe('링크 갱신 연결(App)', () => {
     expect(app.match(/if \(choice === 'abort'\) return/g) ?? []).toHaveLength(2)
   })
 
-  it('가리키는 링크가 없으면 묻지 않는다', () => {
-    expect(app).toMatch(/if \(plan\.docs === 0\) return 'skip'/)
+  it('묻는 일은 앱 안의 창을 쓰는 askLinkUpdate 가 한다(규칙은 tests/lib/askLinkUpdate.test.js)', () => {
+    expect(app.match(/await askLinkUpdate\(requestConfirm, plan, '(rename|move)'\)/g) ?? []).toHaveLength(2)
   })
 })

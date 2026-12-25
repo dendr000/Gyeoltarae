@@ -7,9 +7,10 @@
 ## 쓰는 법
 
 1. 파일 트리에서 이름 바꾸기(F2·더블클릭) 또는 우클릭 > 다른 위치로 이동.
-2. 그 문서를 가리키는 링크가 있으면 확인 창이 뜬다: "N개 문서의 M곳에 링크가 있습니다."
-   - **확인**: 이름(이동)과 링크를 함께 바꾼다. 끝나면 몇 개 문서의 몇 곳을 바꿨는지 알려 준다.
-   - **취소**: 한 번 더 묻는다. "링크는 그대로 두고 이름만 바꿀까요?" 에서 확인이면 이름만 바꾸고(링크가 끊길 수 있음), 취소면 아무것도 바꾸지 않는다.
+2. 그 문서를 가리키는 링크가 있으면 확인 창이 뜬다: "링크가 문서 N개의 M곳에 있습니다."
+   - **링크도 바꾸기**(Enter): 이름(이동)과 링크를 함께 바꾼다. 끝나면 몇 개 문서의 몇 곳을 바꿨는지 알려 준다.
+   - **이름만 바꾸기**(옮길 때는 **옮기기만**): 링크는 그대로 둔다. 링크가 끊길 수 있다.
+   - **취소**(Esc): 아무것도 바꾸지 않는다.
 3. 가리키는 링크가 없으면 묻지 않고 바로 바꾼다.
 
 ## 어떤 링크를 고치나
@@ -54,5 +55,6 @@
 |---|---|
 | `src/lib/docLinkRewrite.js` | 링크를 새 이름으로 고치는 규칙(순수 함수) |
 | `src/store/useAppStore.js` | `planDocLinkUpdate`(개수 세기), `applyDocLinkUpdate`(고쳐 저장), `renameFile`·`moveFile` 의 `updateLinks` 옵션 |
-| `src/App.jsx` | 확인 창 흐름 |
-| `tests/lib/docLinkRewrite.test.js`, `tests/store/docLinkUpdate.test.js`, `tests/electron/docLinkUpdateWiring.test.js` | 시험 |
+| `src/lib/askLinkUpdate.js` | 확인 창으로 묻고 답을 정하는 규칙 |
+| `src/App.jsx` | 이름 변경·이동 때 위 규칙을 부른다 |
+| `tests/lib/docLinkRewrite.test.js`, `tests/lib/askLinkUpdate.test.js`, `tests/store/docLinkUpdate.test.js`, `tests/electron/docLinkUpdateWiring.test.js` | 시험 |

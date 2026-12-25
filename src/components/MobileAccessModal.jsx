@@ -1,12 +1,14 @@
 // Copyright (c) dendr000. MIT License.
 import { useCallback, useEffect, useState } from 'react'
 import { getApi } from '../lib/api.js'
+import { useAppStore } from '../store/useAppStore.js'
 import { CopyButton } from './CopyButton.jsx'
 import { firewallCheckCommand, firewallCommand } from '../lib/mobileHelp.js'
 
 // 메뉴 "설정" > "모바일 접속…" 으로 여는 창: 폰 브라우저로 문서를 읽는 내장 서버(기본 꺼짐)를 켜고 끈다. 읽기 전용이고, 주소·토큰·방화벽 안내를 보여 준다.
 // 토큰은 평소엔 가려 두고 "보기"를 눌렀을 때만 화면에 나온다. 안전 규칙은 electron/mobileGuard.js.
 export function MobileAccessModal({ onClose }) {
+  const requestConfirm = useAppStore((s) => s.requestConfirm)
   const [status, setStatus] = useState(null)
   const [portText, setPortText] = useState('')
   const [token, setToken] = useState(null) // null 이면 가림
@@ -51,7 +53,8 @@ export function MobileAccessModal({ onClose }) {
   })
   const showToken = () => run(async () => setToken(await getApi().getMobileToken()))
   const newToken = () => run(async () => {
-    if (!window.confirm('새 토큰을 만들면 지금 연결해 둔 폰은 다시 토큰을 입력해야 합니다. 만들까요?')) return
+    const message = '새 토큰을 만들면 지금 연결해 둔 폰은 다시 토큰을 입력해야 합니다. 만들까요?'
+    if (!(await requestConfirm({ title: '새 토큰', message, confirmLabel: '만들기' }))) return
     setToken(await getApi().newMobileToken())
   })
 

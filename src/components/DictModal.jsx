@@ -29,6 +29,7 @@ export function DictModal({ onClose, initialWord = '' }) {
   const bulkAddDictEntries = useAppStore((s) => s.bulkAddDictEntries)
   const deleteDictEntry = useAppStore((s) => s.deleteDictEntry)
   const replaceDictEntry = useAppStore((s) => s.replaceDictEntry)
+  const requestConfirm = useAppStore((s) => s.requestConfirm)
 
   // initialWord — Alt+Shift+H(한자 등록)로 열렸고 그 순간 에디터에 선택 영역이 있었을 때,
   // "원문" 칸을 미리 채워서 옴. 모달은 매번 새로 마운트되므로(App.jsx가 dictModalOpen일
@@ -93,7 +94,8 @@ export function DictModal({ onClose, initialWord = '' }) {
   }
 
   const handleDelete = async (entry) => {
-    if (!window.confirm(`"${entry.word}(${entry.translation})" 항목을 삭제할까요?`)) return
+    const message = `"${entry.word}(${entry.translation})" 항목을 사전에서 삭제할까요?`
+    if (!(await requestConfirm({ title: '삭제', message, confirmLabel: '삭제', danger: true }))) return
     try {
       await deleteDictEntry(entry.word, entry.translation)
     } catch (err) {

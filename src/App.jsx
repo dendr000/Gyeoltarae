@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { errorText } from './lib/errorText.js'
+import { askLinkUpdate } from './lib/askLinkUpdate.js'
 import { useAppStore } from './store/useAppStore.js'
 import { isSidebarToggleKey } from './lib/sidebarShortcut.js'
 import { decodeFileNameChars } from '../shared/fileNameChars.js'
@@ -123,6 +124,7 @@ export default function App() {
     requestPrompt,
     resolvePrompt,
     requestConfirm,
+    showNotice,
     resolveConfirm,
     clearNotice,
     activeTabId,
@@ -174,7 +176,7 @@ export default function App() {
       getApi().refocusWindow?.()
       await createDoc(dirPath, docName, result.skeleton || undefined)
     } catch (err) {
-      window.alert(`문서를 만들지 못했습니다.\n\n${err.message}`)
+      showNotice(`문서를 만들지 못했습니다. ${errorText(err)}`)
     }
   }
 
@@ -282,6 +284,28 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown)
   }, [activeTabId, closeTab, moveTab, promptRequest, mode, setMode, openPath, workspacePath, shortcuts])
 
+  // 메인이 알리는 경고(앱 설치 폴더를 작업 폴더로 고른 경우 등).
+  useEffect(() => getApi().onAppWarning?.(({ title, message }) => requestConfirm({ title, message, cancelLabel: null })), [requestConfirm])
+
+  // 확인 창과 알림. 작업 폴더를 고르는 첫 화면에서도 떠야 한다.
+  const dialogs = (
+    <>
+      {confirmRequest && (
+        <ConfirmModal
+          {...confirmRequest}
+          onConfirm={() => resolveConfirm(true)}
+          onAlt={() => resolveConfirm('alt')}
+          onCancel={() => resolveConfirm(false)}
+        />
+      )}
+      {notice && (
+        <div className="app-notice" role="status" onClick={clearNotice}>
+          {notice}
+        </div>
+      )}
+    </>
+  )
+
   if (!workspacePath) {
     return (
       <div className="welcome-screen">
@@ -291,6 +315,7 @@ export default function App() {
           워크스페이스 폴더 선택
         </button>
         {shortcutModalOpen && <ShortcutSettingsModal onClose={() => setShortcutModalOpen(false)} />}
+        {dialogs}
       </div>
     )
   }
@@ -304,7 +329,7 @@ export default function App() {
       .filter((n) => templateIndex[n].path)
       .sort((a, b) => a.localeCompare(b, 'ko'))
     if (names.length === 0) {
-      window.alert('아직 글양식(틀)이 없습니다.\n\n왼쪽 사이드바의 "틀"에서 먼저 틀을 만들어 주세요.')
+      showNotice('아직 글양식(틀)이 없습니다. 왼쪽 사이드바의 "틀"에서 먼저 틀을 만들어 주세요.')
       return
     }
     const own = await api.readDefaultTemplate?.(workspacePath, folderPath, true)
@@ -332,7 +357,7 @@ export default function App() {
     try {
       await saveDefaultTemplate(folderPath, result.template)
     } catch (err) {
-      window.alert(`기본 틀을 저장하지 못했습니다.\n\n${err.message}`)
+      showNotice(`기본 틀을 저장하지 못했습니다. ${errorText(err)}`)
     }
   }
 
@@ -345,28 +370,19 @@ export default function App() {
     try {
       await createFolder(dirPath, result.name)
     } catch (err) {
-      window.alert(`폴더를 만들지 못했습니다.\n\n${err.message}`)
+      showNotice(`폴더를 만들지 못했습니다. ${errorText(err)}`)
     }
-  }
-
-  // 이름을 바꾸거나 옮기면 깨질 [[링크]] 가 있을 때 묻는다: 'update'(이름과 링크를 함께), 'skip'(이름만), 'abort'(그만둠).
-  // 가리키는 링크가 없으면 묻지 않고 'skip' 이다. 규칙은 lib/docLinkRewrite.js.
-  const askLinkUpdate = (plan, doing, verb) => {
-    if (plan.docs === 0) return 'skip'
-    const first = `이 문서(폴더면 안의 문서)를 가리키는 링크가 ${plan.docs}개 문서의 ${plan.links}곳에 있습니다.\n\n[확인] ${doing} 링크도 새 이름으로 바꿉니다. 바꾸기 전의 글은 문서 기록에 남습니다.\n[취소] 다음 질문으로 넘어갑니다.`
-    if (window.confirm(first)) return 'update'
-    return window.confirm(`링크는 그대로 두고 ${verb}만 할까요?\n(그러면 그 링크들은 없는 문서를 가리키게 됩니다. [취소]를 누르면 아무것도 바꾸지 않습니다.)`) ? 'skip' : 'abort'
   }
 
   const handleRename = async (filePath, newName, type) => {
     try {
       const plan = useAppStore.getState().planDocLinkUpdate({ kind: 'rename', filePath, type, newName })
-      const choice = askLinkUpdate(plan, '이름을 바꾸면서', '이름 바꾸기')
+      const choice = await askLinkUpdate(requestConfirm, plan, 'rename')
       if (choice === 'abort') return
       const result = await renameFile(filePath, newName, type, { updateLinks: choice === 'update' })
-      if (result?.docs > 0) window.alert(`문서 ${result.docs}개의 링크 ${result.links}곳을 함께 바꿨습니다.`)
+      if (result?.docs > 0) showNotice(`문서 ${result.docs}개의 링크 ${result.links}곳을 함께 바꿨습니다.`)
     } catch (err) {
-      window.alert(`이름을 바꾸지 못했습니다.\n\n${errorText(err)}`)
+      showNotice(`이름을 바꾸지 못했습니다. ${errorText(err)}`)
     }
   }
 
@@ -393,7 +409,7 @@ export default function App() {
     try {
       await saveFolderScaffold(folderPath, parseScaffoldInput(result.files))
     } catch (err) {
-      window.alert(`새 폴더 구성을 저장하지 못했습니다.\n\n${err.message}`)
+      showNotice(`새 폴더 구성을 저장하지 못했습니다. ${errorText(err)}`)
     }
   }
 
@@ -426,19 +442,19 @@ export default function App() {
     try {
       await saveAutoCategory(folderPath, parseKeywordInput(result.keywords))
     } catch (err) {
-      window.alert(`자동 분류 설정을 저장하지 못했습니다.\n\n${err.message}`)
+      showNotice(`자동 분류 설정을 저장하지 못했습니다. ${errorText(err)}`)
     }
   }
 
   const handleMove = async (filePath, destDirPath, type) => {
     try {
       const plan = useAppStore.getState().planDocLinkUpdate({ kind: 'move', filePath, type, destDirPath })
-      const choice = askLinkUpdate(plan, '옮기면서', '이동')
+      const choice = await askLinkUpdate(requestConfirm, plan, 'move')
       if (choice === 'abort') return
       const result = await moveFile(filePath, destDirPath, type, { updateLinks: choice === 'update' })
-      if (result?.docs > 0) window.alert(`문서 ${result.docs}개의 링크 ${result.links}곳을 함께 바꿨습니다.`)
+      if (result?.docs > 0) showNotice(`문서 ${result.docs}개의 링크 ${result.links}곳을 함께 바꿨습니다.`)
     } catch (err) {
-      window.alert(`이동하지 못했습니다.\n\n${err.message}`)
+      showNotice(`옮기지 못했습니다. ${errorText(err)}`)
     }
   }
 
@@ -602,19 +618,7 @@ export default function App() {
       {docHistoryOpen && <DocHistoryModal onClose={() => setDocHistoryOpen(false)} />}
       {linkCheckOpen && <LinkCheckModal onClose={() => setLinkCheckOpen(false)} />}
       {mobileAccessOpen && <MobileAccessModal onClose={() => setMobileAccessOpen(false)} />}
-      {confirmRequest && (
-        <ConfirmModal
-          {...confirmRequest}
-          onConfirm={() => resolveConfirm(true)}
-          onAlt={() => resolveConfirm('alt')}
-          onCancel={() => resolveConfirm(false)}
-        />
-      )}
-      {notice && (
-        <div className="app-notice" role="status" onClick={clearNotice}>
-          {notice}
-        </div>
-      )}
+      {dialogs}
       {promptRequest && (
         <PromptModal
           {...promptRequest}

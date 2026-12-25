@@ -1766,12 +1766,13 @@
 
 .confirm-modal-message {
   white-space: pre-line;
+  word-break: keep-all;
   margin: 0 0 18px;
   line-height: 1.6;
   color: var(--text);
 }
 
-.confirm-modal-danger {
+.modal-actions .confirm-modal-danger {
   background: var(--danger, #c0392b);
   border-color: var(--danger, #c0392b);
   color: #fff;
@@ -1795,6 +1796,7 @@
   border: 1px solid var(--border);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
   z-index: 120;
+  white-space: pre-line;
   cursor: pointer;
 }
 

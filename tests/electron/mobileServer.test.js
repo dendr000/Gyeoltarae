@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMobileServer } from '../../electron/mobileServer.js'
+import { freePort } from '../helpers/freePort.js'
 
 // 임시 작업 폴더·임의 포트로 서버를 띄워 시험한다(실제 작업 폴더·실제 토큰은 쓰지 않는다).
 // 주의: 이 시험은 PC 안(127.0.0.1)에서 하므로 방화벽·같은 와이파이는 확인하지 못한다.
@@ -34,7 +35,7 @@ function handlersFor() {
 
 async function start(options = {}) {
   server = createMobileServer({ getWorkspace: () => ws, handlers: handlersFor(), token: TOKEN, distDir: dist, ...options })
-  const port = await server.listen(0, '127.0.0.1')
+  const port = await server.listen(await freePort(), '127.0.0.1')
   base = `http://127.0.0.1:${port}`
 }
 

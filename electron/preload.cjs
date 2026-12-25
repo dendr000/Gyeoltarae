@@ -138,6 +138,12 @@ contextBridge.exposeInMainWorld('api', {
     return () => ipcRenderer.removeListener('menu:open-snippet-load', listener)
   },
 
+  // 메인이 알리는 경고({ title, message }). 화면이 앱 안의 창으로 띄운다.
+  onAppWarning: (callback) => {
+    const listener = (_event, warning) => callback(warning)
+    ipcRenderer.on('app:warning', listener)
+    return () => ipcRenderer.removeListener('app:warning', listener)
+  },
   onMenuChooseWorkspace: (callback) => {
     const listener = () => callback()
     ipcRenderer.on('menu:choose-workspace', listener)

@@ -160,6 +160,8 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/lib/yamlEdit.test.js` | yml 코드블록: 블록 판정, Tab 2칸, Enter 들여쓰기·목록 이어쓰기, Backspace | 순수 함수 |
 | `tests/lib/calloutBlock.test.js` | 안내 상자(```info/warning/tip): 이름 해석, 그리기, 편집기 연동 | 순수 함수 |
 | `tests/store/confirmRequest.test.js` | 삭제 확인 창(확인·취소·겹친 요청)과 알림, 시스템 창을 쓰지 않는지 소스 점검 | 순수 로직 |
+| `tests/lib/noSystemDialogs.test.js` | Windows 기본 확인·알림 창을 다시 쓰지 않는지 | 소스 점검 |
+| `tests/lib/askLinkUpdate.test.js` | 링크도 바꿀지 한 번만 묻고 세 가지 답을 가르는지 | 순수 로직 |
 | `tests/electron/windowRegistry.test.js` | 여러 창: 창 표(포커스·같은 폴더 찾기), 복원 목록 다듬기, 창 제목·위치 | 순수 함수 |
 | `tests/electron/multiWindowWiring.test.js` | main 연결: 전역 상태 없음, 단일 인스턴스, 새 창·복원·같은 폴더 포커스 | 소스 점검 |
 | `tests/lib/treeOpenState.test.js` | 폴더 펼침 기억: PC 는 접은 것만, 폰은 펼친 것만, 깨진 저장소 | 가짜 저장소 |
@@ -184,6 +186,7 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 - **동작이 의도적으로 바뀔 때**: 해당 테스트의 기대값도 같이 바꾼다.
 - 테스트 파일은 반드시 최상위 `tests/` 아래에 둔다. `src/`·`electron/` 옆에 두면 exe(asar)에 같이 들어간다(`scripts/package-win.js`가 `/tests`를 제외하긴 한다).
 - 스토어 테스트는 매번 모듈을 새로 불러와서(`tests/helpers/store.js`의 `freshStore`) 앞 테스트의 폴더·탭이 섞이지 않게 한다.
+- 폰 접속 시험은 `tests/helpers/freePort.js` 의 포트만 쓴다. `fetch` 가 막는 포트(6665 등)가 걸리면 "bad port" 로 실패하기 때문이다.
 
 ## 이 테스트가 실제로 버그를 잡는지 확인한 방법
 

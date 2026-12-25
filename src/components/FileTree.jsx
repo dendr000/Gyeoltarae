@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ContextMenu } from './ContextMenu.jsx'
 import { MoveItemModal } from './MoveItemModal.jsx'
+import { useAppStore } from '../store/useAppStore.js'
 import { getApi } from '../lib/api.js'
 import { TreeLabel } from './TreeLabel.jsx'
 import { docLinkFor } from '../lib/docLink.js'
@@ -219,6 +220,7 @@ export function FileTree({
   onImportImages,
   docIndex,
 }) {
+  const showNotice = useAppStore((s) => s.showNotice)
   const [dragOver, setDragOver] = useState(false)
   // 링크를 복사한 뒤 잠깐 보여 주는 안내({ text, ok }).
   const [copyNotice, setCopyNotice] = useState(null)
@@ -275,7 +277,7 @@ export function FileTree({
     const skipped = allFiles.length - docFiles.length - imageFiles.length
 
     if (docFiles.length === 0 && imageFiles.length === 0) {
-      window.alert('.md / .txt 텍스트 파일이나 이미지 파일만 불러올 수 있습니다. (.hwp, .docx 등은 지원하지 않습니다)')
+      showNotice('.md / .txt 텍스트 파일이나 이미지 파일만 불러올 수 있습니다. (.hwp, .docx 등은 지원하지 않습니다)')
       return
     }
     if (imageFiles.length > 0) {
@@ -294,7 +296,7 @@ export function FileTree({
       onImportFiles(workspacePath, imported)
     }
     if (skipped > 0) {
-      window.alert(`지원하지 않는 형식이라 ${skipped}개는 건너뛰었습니다.`)
+      showNotice(`지원하지 않는 형식이라 ${skipped}개는 건너뛰었습니다.`)
     }
   }
 

@@ -17,6 +17,7 @@ import { readFileAsBase64, IMPORTABLE_IMAGE_EXT } from '../lib/fileEncoding.js'
 import { SidebarSection } from './SidebarSection.jsx'
 import { ContextMenu } from './ContextMenu.jsx'
 import { useAppStore } from '../store/useAppStore.js'
+import { errorText } from '../lib/errorText.js'
 
 export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteImage, onRenameImage }) {
   const names = Object.keys(imageIndex).sort((a, b) => a.localeCompare(b, 'ko'))
@@ -29,6 +30,7 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
   // 편집창이 보이는 모드(듀얼·편집)에서 문서가 열려 있을 때만 "문서에 넣기"가 가능하다.
   const editorAvailable = useAppStore((s) => Boolean(s.openPath) && s.mode !== 'preview')
   const requestEditorInsert = useAppStore((s) => s.requestEditorInsert)
+  const showNotice = useAppStore((s) => s.showNotice)
 
   async function handleDrop(e) {
     e.preventDefault()
@@ -36,7 +38,7 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
     const allFiles = [...e.dataTransfer.files]
     const imageFiles = allFiles.filter((f) => IMPORTABLE_IMAGE_EXT.test(f.name))
     if (imageFiles.length === 0) {
-      window.alert('이미지 파일만 여기에 등록할 수 있습니다. (.png/.jpg/.gif/.webp/.svg/.bmp)')
+      showNotice('이미지 파일만 여기에 등록할 수 있습니다. (.png/.jpg/.gif/.webp/.svg/.bmp)')
       return
     }
     const encoded = await Promise.all(
@@ -45,7 +47,7 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
     await onImportImages(encoded)
     const skipped = allFiles.length - imageFiles.length
     if (skipped > 0) {
-      window.alert(`이미지가 아니라서 ${skipped}개는 건너뛰었습니다.`)
+      showNotice(`이미지가 아니라서 ${skipped}개는 건너뛰었습니다.`)
     }
   }
 
@@ -80,7 +82,7 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
         setTimeout(() => setRenameNotice(''), 3500)
       }
     } catch (err) {
-      window.alert(`이름을 바꾸지 못했습니다.\n\n${err.message}`)
+      showNotice(`이름을 바꾸지 못했습니다. ${errorText(err)}`)
     }
   }
 
