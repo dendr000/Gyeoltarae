@@ -2463,8 +2463,13 @@
 
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.modal-actions button {
+  white-space: nowrap;
 }
 
 .modal-cancel-btn,

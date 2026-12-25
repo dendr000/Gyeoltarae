@@ -174,6 +174,7 @@ MediaWiki 계열 위키에서 템플릿 문서를 `{{subst:틀}}`로 한 번만 
 - **모바일 접속**: 설정 > 모바일 접속…에서 같은 와이파이의 폰 브라우저로 문서 읽기·검색(읽기 전용, 토큰). [`docs/features/mobile-read.md`](docs/features/mobile-read.md)
 - **링크 점검**: 편집 > 링크 점검으로 작업 폴더 전체의 깨진 `[[링크]]`를 모아 보고 그 자리로 이동. [`docs/features/link-check.md`](docs/features/link-check.md)
 - **링크 갱신**: 문서·폴더 이름을 바꾸거나 옮길 때 그 문서를 가리키는 `[[링크]]`를 확인 후 함께 고침. [`docs/features/link-update.md`](docs/features/link-update.md)
+- **밖에서 바뀐 문서**: 다른 창이나 편집기에서 바뀐 문서를 다시 읽고, 고치던 중이면 덮기 전에 물음. [`docs/features/outside-change.md`](docs/features/outside-change.md)
 - **문서 기록**: 저장할 때마다 덮어쓰기 직전의 옛 글을 남기고(문서마다 최근 50개) 메뉴 "편집 > 문서 기록"에서 보고 되돌림. [`docs/features/doc-history.md`](docs/features/doc-history.md)
 - **시작 시 탭 복원**: 앱을 켜면 지난번에 열어 둔 문서 탭과 보던 탭을 되살림(메뉴 "설정"에서 끌 수 있음, 기본 켜짐). [`docs/features/restore-tabs.md`](docs/features/restore-tabs.md)
 - **설정 메뉴**: 창 맨 위 메뉴의 "설정"에서 "정렬 뒤집기"를 켜고 끔(기본 꺼짐 = 항상 오름차순)과 "타자기 스크롤"을 고름. [`docs/features/settings-menu.md`](docs/features/settings-menu.md)

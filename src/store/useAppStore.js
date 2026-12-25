@@ -102,7 +102,8 @@ function rewriteTabPath(openPath, oldPath, newPath) {
 
 // 탭 하나 = "지금 화면에 보이는 문서" 필드들의 스냅샷. 파일이든(자료/틀/상용구도 결국 실제
 // 파일이라 여기 포함) 아직 페이지가 없는 분류/자료/틀 미리보기든 이 8개 필드로 전부 표현됨.
-const DOC_FIELD_KEYS = ['openPath', 'openName', 'rawText', 'isDirty', 'saveStatus', 'viewingCategory', 'viewingData', 'viewingTemplate']
+// baseText 는 저장하지 않은 글이 있을 때만 뜻이 있다(docSaving.js).
+const DOC_FIELD_KEYS = ['openPath', 'openName', 'rawText', 'baseText', 'isDirty', 'saveStatus', 'viewingCategory', 'viewingData', 'viewingTemplate']
 
 function docFieldsOf(state) {
   const fields = {}
@@ -731,7 +732,7 @@ export const useAppStore = create((set, get) => ({
     set({ confirmRequest: null })
     const resolve = confirmResolve
     confirmResolve = null
-    resolve?.(result === true)
+    resolve?.(result === 'alt' ? 'alt' : result === true)
   },
 
   // 멈추지 않고 잠깐 떴다 사라지는 알림(눌러야 하는 확인 창을 대신한다).
@@ -1018,6 +1019,7 @@ export const useAppStore = create((set, get) => ({
       if (isSnippetPath(event?.path)) watchSnippetsDirty = true
       if (watchRebuildTimer) clearTimeout(watchRebuildTimer)
       watchRebuildTimer = setTimeout(async () => {
+        void saving.refreshClean()
         const reloadSnippets = watchSnippetsDirty
         watchSnippetsDirty = false
         const freshTree = await api.scanWorkspace(get().workspacePath)
@@ -1684,9 +1686,9 @@ export const useAppStore = create((set, get) => ({
 
   updateText(text) {
     // 줄이 늘거나 줄면 이 문서의 강조 표시를 같은 글에 붙어 있도록 옮긴다(lib/lineMarks.js).
-    const { openPath, rawText, lineMarks } = get()
+    const { openPath, rawText, isDirty, baseText, lineMarks } = get()
     const marks = openPath ? lineMarks[openPath] : undefined
-    const patch = { rawText: text, isDirty: true, saveStatus: 'idle' }
+    const patch = { rawText: text, isDirty: true, saveStatus: 'idle', baseText: isDirty ? baseText : rawText }
     if (marks?.length) patch.lineMarks = { ...lineMarks, [openPath]: shiftMarks(marks, rawText, text) }
     set(patch)
     saving.schedule(SAVE_DEBOUNCE_MS)
@@ -1696,7 +1698,8 @@ export const useAppStore = create((set, get) => ({
   async saveOpenFile() {
     const { openPath, isDirty } = get()
     if (!openPath || !isDirty) return
-    if (await saving.saveDoc(openPath)) await indexing
+    const saved = (await saving.saveDoc(openPath)) || (saving.inConflict(openPath) && (await saving.askConflict(openPath)))
+    if (saved) await indexing
   },
 
   // 탭을 벗어나기 직전(다른 탭 열기/전환)에 지금 탭의 남은 글을 디스크에 쓴다. 파일 쓰기까지만 기다리고 색인은 기다리지 않는다 —
@@ -1709,6 +1712,9 @@ export const useAppStore = create((set, get) => ({
   async prepareToClose(onAsking) {
     if (await saving.saveAll()) return true
     onAsking?.()
+    // 밖에서 바뀐 문서는 어느 글을 남길지 먼저 고르게 한다. 미루면 창을 닫지 않는다.
+    for (const path of saving.dirtyPaths()) if (saving.inConflict(path) && !(await saving.askConflict(path))) return false
+    if (saving.dirtyPaths().length === 0) return true
     const names = saving.dirtyPaths().map((path) => saving.docAt(path).openName)
     return get().requestConfirm({
       title: '저장하지 못한 글이 있습니다',
@@ -1733,7 +1739,7 @@ export const useAppStore = create((set, get) => ({
       if (id == null) return { ...fields, tabs, activeTabId: null }
       // 저장하지 못한 글이 남은 탭을 다시 여는 것이면 디스크의 옛 글이 아니라 그 글을 보여 준다.
       const existing = tabs.find((t) => t.id === id)
-      if (existing?.isDirty) fields = { ...fields, rawText: existing.rawText, isDirty: true, saveStatus: existing.saveStatus }
+      if (existing?.isDirty) fields = { ...fields, rawText: existing.rawText, baseText: existing.baseText, isDirty: true, saveStatus: existing.saveStatus }
       const title = tabTitleOf(fields)
       tabs = tabs.some((t) => t.id === id)
         ? tabs.map((t) => (t.id === id ? { id, title, ...fields } : t))
@@ -1759,7 +1765,10 @@ export const useAppStore = create((set, get) => ({
 
   async closeTab(id) {
     const path = id === get().activeTabId ? get().openPath : get().tabs.find((t) => t.id === id)?.openPath
-    if (!(await saving.saveDoc(path))) {
+    const saved = await saving.saveDoc(path)
+    if (!saved && saving.inConflict(path)) {
+      if (!(await saving.askConflict(path))) return
+    } else if (!saved) {
       const discard = await get().requestConfirm({
         title: '저장하지 못했습니다',
         message: `"${saving.docAt(path)?.openName ?? ''}" 문서를 저장하지 못했습니다.\n탭을 닫으면 저장하지 못한 글은 사라집니다.`,
@@ -2171,7 +2180,13 @@ function reindexSoon() {
   })()
 }
 
-saving = createDocSaving({ get: useAppStore.getState, set: useAppStore.setState, getApi, onSaved: reindexSoon })
+// 문서의 글이 밖에서 바뀐 글로 바뀌면 줄 강조도 같은 글에 붙어 있도록 옮긴다.
+function shiftMarksOf(path, before, after) {
+  const { lineMarks } = useAppStore.getState()
+  if (lineMarks[path]?.length) useAppStore.setState({ lineMarks: { ...lineMarks, [path]: shiftMarks(lineMarks[path], before, after) } })
+}
+
+saving = createDocSaving({ get: useAppStore.getState, set: useAppStore.setState, getApi, onSaved: reindexSoon, onReloaded: shiftMarksOf })
 
 // 탭을 열고 닫거나 보는 탭을 바꿀 때마다(0.3초 모아서) 문서 탭 목록을 저장한다 — 다음에 켤 때 되살리려고(restoreOpenTabs).
 let persistTabsTimer = null

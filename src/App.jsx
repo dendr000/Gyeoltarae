@@ -606,6 +606,7 @@ export default function App() {
         <ConfirmModal
           {...confirmRequest}
           onConfirm={() => resolveConfirm(true)}
+          onAlt={() => resolveConfirm('alt')}
           onCancel={() => resolveConfirm(false)}
         />
       )}

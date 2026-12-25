@@ -658,14 +658,14 @@ ipcMain.handle('file:read', (_event, filePath) => {
 })
 
 // 저장할 때 덮어쓰기 직전의 옛 글을 문서 이력으로 남긴다(규칙: shared/docHistory.js). 이력 처리가 실패해도 저장은 된다.
-ipcMain.handle('file:write', (event, filePath, content) => {
-  writeDocWithHistory(ctxOf(event)?.workspacePath ?? null, filePath, content)
+ipcMain.handle('file:write', (event, filePath, content, options) => {
+  return writeDocWithHistory(ctxOf(event)?.workspacePath ?? null, filePath, content, new Date(), { expected: options?.expected })
 })
 
 // --- IPC: 문서 이력(메뉴 "편집" > "문서 기록") ---
 ipcMain.handle('history:list', (event, filePath) => listSnapshots(ctxOf(event)?.workspacePath ?? null, filePath))
 ipcMain.handle('history:read', (event, filePath, id) => readSnapshot(ctxOf(event)?.workspacePath ?? null, filePath, id))
-ipcMain.handle('history:snapshotNow', (event, filePath) => snapshotNow(ctxOf(event)?.workspacePath ?? null, filePath))
+ipcMain.handle('history:snapshotNow', (event, filePath, content) => snapshotNow(ctxOf(event)?.workspacePath ?? null, filePath, new Date(), { content }))
 
 ipcMain.handle('file:create', (_event, dirPath, name) => {
   return createDoc(dirPath, name)

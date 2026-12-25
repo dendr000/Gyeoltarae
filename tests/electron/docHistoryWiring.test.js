@@ -10,7 +10,7 @@ describe('문서 이력 연결', () => {
   const main = read('electron/main.js')
 
   it('저장은 writeDocWithHistory 를 거친다(그냥 writeDoc 이 아니다)', () => {
-    expect(main).toMatch(/ipcMain\.handle\('file:write'[\s\S]*?writeDocWithHistory\(ctxOf\(event\)\?\.workspacePath \?\? null, filePath, content\)/)
+    expect(main).toMatch(/ipcMain\.handle\('file:write'[\s\S]*?writeDocWithHistory\(ctxOf\(event\)\?\.workspacePath \?\? null, filePath, content, new Date\(\), \{ expected: options\?\.expected \}\)/)
     expect(main).not.toMatch(/ipcMain\.handle\('file:write'[\s\S]{0,120}\bwriteDoc\(filePath/)
   })
 

@@ -12,6 +12,7 @@ import {
   snapshotTimeMs,
   uniqueSnapshotId,
 } from '../shared/docHistory.js'
+import { isSaveConflict } from '../shared/saveConflict.js'
 
 // 문서 하나의 이력 폴더. 작업 폴더 밖의 문서이거나 작업 폴더가 없으면 null.
 export function historyDirOf(workspacePath, filePath) {
@@ -37,12 +38,12 @@ function writeSnapshotFile(dir, content, now) {
   return id
 }
 
-// 지금 디스크에 있는 글을 간격과 상관없이 사본으로 남긴다(되돌리기·링크 갱신 직전). 남겼으면 사본 이름, 아니면 null.
-export function snapshotNow(workspacePath, filePath, now = new Date()) {
+// 지금 디스크에 있는 글을 간격과 상관없이 사본으로 남긴다(되돌리기·링크 갱신 직전). content 를 주면 디스크의 글 대신 그 글을 남긴다. 남겼으면 사본 이름, 아니면 null.
+export function snapshotNow(workspacePath, filePath, now = new Date(), { content } = {}) {
   const dir = historyDirOf(workspacePath, filePath)
   if (!dir) return null
   try {
-    const current = fs.readFileSync(filePath, 'utf-8')
+    const current = content ?? fs.readFileSync(filePath, 'utf-8')
     if (current === '') return null
     const ids = sortedIds(dir)
     const newest = ids.at(-1)
@@ -54,16 +55,18 @@ export function snapshotNow(workspacePath, filePath, now = new Date()) {
 }
 
 // 문서를 저장한다. 저장 직전에 규칙(shouldSnapshot)에 맞으면 옛 글을 사본으로 남긴다. 이력 처리는 오류가 나도 무시한다.
-export function writeDocWithHistory(workspacePath, filePath, content, now = new Date()) {
+// expected(이 창이 마지막으로 읽거나 쓴 글)를 주면, 그사이 파일이 바뀌었을 때 쓰지 않고 { conflict: true, disk: 지금 글 } 을 돌려준다.
+export function writeDocWithHistory(workspacePath, filePath, content, now = new Date(), { expected } = {}) {
   const dir = historyDirOf(workspacePath, filePath)
+  let previous = null
+  try {
+    previous = fs.readFileSync(filePath, 'utf-8')
+  } catch {
+    previous = null
+  }
+  if (isSaveConflict({ disk: previous, expected, next: content })) return { conflict: true, disk: previous }
   if (dir) {
     try {
-      let previous = null
-      try {
-        previous = fs.readFileSync(filePath, 'utf-8')
-      } catch {
-        previous = null
-      }
       const newest = sortedIds(dir).at(-1)
       const lastSnapshotMs = newest ? snapshotTimeMs(newest) : null
       if (shouldSnapshot({ previous, next: content, lastSnapshotMs, nowMs: now.getTime() })) writeSnapshotFile(dir, previous, now)
@@ -72,6 +75,7 @@ export function writeDocWithHistory(workspacePath, filePath, content, now = new 
     }
   }
   fs.writeFileSync(filePath, content, 'utf-8')
+  return { conflict: false }
 }
 
 // 사본 목록(최신이 맨 앞): [{ id, size }]

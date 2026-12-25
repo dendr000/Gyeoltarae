@@ -15,7 +15,8 @@ contextBridge.exposeInMainWorld('api', {
   watchWorkspace: (workspacePath) => ipcRenderer.invoke('workspace:watch', workspacePath),
 
   readFile: (filePath) => ipcRenderer.invoke('file:read', filePath),
-  writeFile: (filePath, content) => ipcRenderer.invoke('file:write', filePath, content),
+  // options.expected 를 주면 그사이 파일이 바뀌었을 때 쓰지 않고 { conflict: true, disk } 를 돌려준다.
+  writeFile: (filePath, content, options) => ipcRenderer.invoke('file:write', filePath, content, options),
   createFile: (dirPath, name) => ipcRenderer.invoke('file:create', dirPath, name),
   // { trashed } 를 돌려준다. 휴지통으로 못 보냈으면 지우지 않은 것이고, options.permanent 면 완전히 지운다.
   deleteFile: (filePath, options) => ipcRenderer.invoke('file:delete', filePath, options),
@@ -26,7 +27,7 @@ contextBridge.exposeInMainWorld('api', {
   // 문서 이력: 사본 목록(최신 먼저), 사본 글 읽기, 지금 디스크의 글을 사본으로 남기기
   listDocHistory: (filePath) => ipcRenderer.invoke('history:list', filePath),
   readDocHistory: (filePath, id) => ipcRenderer.invoke('history:read', filePath, id),
-  snapshotDocNow: (filePath) => ipcRenderer.invoke('history:snapshotNow', filePath),
+  snapshotDocNow: (filePath, content) => ipcRenderer.invoke('history:snapshotNow', filePath, content),
 
   scanCategories: (workspacePath) => ipcRenderer.invoke('categories:scan', workspacePath),
   ensureCategoryPage: (workspacePath, categoryName) =>

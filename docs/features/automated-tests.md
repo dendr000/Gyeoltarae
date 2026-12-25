@@ -135,6 +135,8 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/store/deleteSafety.test.js` | 완전 삭제 전에 묻기, 삭제 실패 알림(문서·분류·자료·틀·이미지·상용구), 삭제 직전 글 저장 | mockApi(실패하는 휴지통) |
 | `tests/store/snippetSafety.test.js` | 같은 제목의 상용구 묻기·건너뛰기, 꺼 둔 폴더, 제목 바꾸기 실패 때 옛 것 보존 | mockApi |
 | `tests/store/categoryFollow.test.js` | 폴더 이름 바꾸기·옮기기 뒤 열린 탭의 분류, 저장 안 된 글 보존, 일부 실패 알림 | mockApi |
+| `tests/electron/saveConflict.test.js` | 밖에서 바뀐 글 판단, 바뀌었으면 쓰지 않기, 넘겨준 글을 사본으로 남기기 | 임시 폴더 |
+| `tests/store/outsideChange.test.js` | 고치지 않은 탭 다시 읽기, 저장 전에 묻기와 세 가지 선택, 탭·창 닫기 | mockApi |
 | `tests/lib/errorText.test.js` | 오류 안내에서 Electron 머리말 떼기 | 순수 함수 |
 | `tests/lib/dictText.test.js` | 사전 글에 넣기·지우기·고치기만 적용, 다른 줄 보존, 쓸 수 없는 값 거절 | 순수 함수 |
 | `tests/electron/dictStore.test.js` | 사전 저장: 사본(하루 1개, 최근 10개), 읽기·쓰기 실패 때 원본 보존, 통째로 덮는 통로 없음 | 임시 폴더 |

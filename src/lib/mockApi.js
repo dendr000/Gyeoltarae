@@ -3,6 +3,7 @@
 // preload bridge. Backed by an in-memory tree so the UI is fully previewable
 // without a real filesystem/Electron shell.
 
+import { isSaveConflict } from '../../shared/saveConflict.js'
 import { applyDictChange } from '../../shared/dictText.js'
 import { isSnapshotId, pickSnapshotsToPrune, shouldSnapshot, snapshotTimeMs, uniqueSnapshotId } from '../../shared/docHistory.js'
 import { createHttpApi } from './httpApi.js'
@@ -238,13 +239,16 @@ export function createMockApi() {
     async readFile(filePath) {
       return sampleDocs[filePath] ?? ''
     },
-    async writeFile(filePath, content) {
+    async writeFile(filePath, content, { expected } = {}) {
+      const disk = sampleDocs[filePath]
+      if (isSaveConflict({ disk, expected, next: content })) return { conflict: true, disk }
       const now = new Date()
       const newest = sampleHistory.get(filePath)?.at(-1)
       if (shouldSnapshot({ previous: sampleDocs[filePath], next: content, lastSnapshotMs: newest ? snapshotTimeMs(newest.id) : null, nowMs: now.getTime() })) {
         pushMockSnapshot(filePath, sampleDocs[filePath], now)
       }
       sampleDocs[filePath] = content
+      return { conflict: false }
     },
     async listDocHistory(filePath) {
       return [...(sampleHistory.get(filePath) ?? [])].reverse().map((s) => ({ id: s.id, size: new TextEncoder().encode(s.content).length }))
@@ -253,8 +257,8 @@ export function createMockApi() {
       if (!isSnapshotId(id)) return null
       return sampleHistory.get(filePath)?.find((s) => s.id === id)?.content ?? null
     },
-    async snapshotDocNow(filePath) {
-      const current = sampleDocs[filePath]
+    async snapshotDocNow(filePath, content) {
+      const current = content ?? sampleDocs[filePath]
       if (!current) return null
       const newest = sampleHistory.get(filePath)?.at(-1)
       if (newest?.content === current) return newest.id
