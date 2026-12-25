@@ -3,12 +3,12 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import { READ_CHANNELS, checkBearer, createFailureLimiter, isPrivateAddress, resolveReadArgs } from './mobileGuard.js'
+import { MOBILE_FLAG } from './contentSecurity.js'
 
 // 폰 읽기 전용 접속용 작은 웹 서버. 화면 파일(dist)은 토큰 없이, 데이터(/api/<채널>)는 토큰을 요구한다.
 // 안전 규칙(사설 주소·토큰·허용 채널·경로 검사)은 mobileGuard.js. 앱 창과 같은 핸들러(main.js 의 ipcMain 핸들러)를 불러 쓰므로 읽기 기능이 한 벌이다.
 // 오류 응답에는 경로·비밀·오류 내용을 싣지 않는다.
 const MAX_BODY_BYTES = 1_000_000
-const MOBILE_FLAG = '<script>window.__GYEOL_MOBILE__=true</script>'
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

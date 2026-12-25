@@ -16,6 +16,7 @@ import { createMobileAccess } from './mobileAccess.js'
 import { deletePath } from './deletePath.js'
 import { createConfigFile } from './configFile.js'
 import { createCloseGuard } from './closeGuard.js'
+import { attachNavigationGuard } from './navigationGuard.js'
 import { createWindowRegistry } from './windowRegistry.js'
 import { cascadeBounds, planStartupWindows, serializeWindows, windowTitle } from './windowSession.js'
 import { normalizeMagnifierSize } from '../shared/magnifier.js'
@@ -409,6 +410,8 @@ function createWindow(initial = { workspace: null, bounds: null }) {
   // 키보드가 빠지는 경우를 대비한 보조다.
   win.webContents.on('input-event', () => ctx.watchScheduler.touch())
   win.webContents.on('before-input-event', () => ctx.watchScheduler.touch())
+
+  attachNavigationGuard(win.webContents)
 
   if (isDev) {
     const devUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:3171'
