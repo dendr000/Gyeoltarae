@@ -139,6 +139,8 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/store/outsideChange.test.js` | 고치지 않은 탭 다시 읽기, 저장 전에 묻기와 세 가지 선택, 탭·창 닫기 | mockApi |
 | `tests/lib/errorText.test.js` | 오류 안내에서 Electron 머리말 떼기 | 순수 함수 |
 | `tests/lib/dictText.test.js` | 사전 글에 넣기·지우기·고치기만 적용, 다른 줄 보존, 쓸 수 없는 값 거절 | 순수 함수 |
+| `tests/electron/atomicWrite.test.js` | 저장하다 멈춰도 원본 보존, 잠긴 파일 다시 시도, 임시 파일을 감시에서 빼기 | 임시 폴더 |
+| `tests/electron/configFile.test.js` | 앱 설정이 깨지거나 잠겼을 때 되살리기 | 임시 폴더 |
 | `tests/electron/dictStore.test.js` | 사전 저장: 사본(하루 1개, 최근 10개), 읽기·쓰기 실패 때 원본 보존, 통째로 덮는 통로 없음 | 임시 폴더 |
 | `tests/store/dictSafety.test.js` | 사전이 통째로 사라지던 버그 재현(읽는 중 등록, 폴더 전환, 다른 창, 수정 거절) | 임시 폴더 |
 | `tests/store/saveSafety.test.js` | 저장 중 입력, 탭 전환 틈의 입력, 저장 실패(묻기·다시 저장), 닫기·작업 폴더 전환 전 저장 | mockApi(느린·실패하는 쓰기) |

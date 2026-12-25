@@ -14,6 +14,7 @@ import { updateDictFile } from './dictStore.js'
 import { listSnapshots, moveHistory, readSnapshot, snapshotNow, writeDocWithHistory } from './docHistory.js'
 import { createMobileAccess } from './mobileAccess.js'
 import { deletePath } from './deletePath.js'
+import { createConfigFile } from './configFile.js'
 import { createCloseGuard } from './closeGuard.js'
 import { createWindowRegistry } from './windowRegistry.js'
 import { cascadeBounds, planStartupWindows, serializeWindows, windowTitle } from './windowSession.js'
@@ -22,7 +23,6 @@ import { normalizeTypewriterZone } from '../shared/typewriterZone.js'
 import {
   scanTree,
   readDoc,
-  writeDoc,
   createDoc,
   createFolder,
   renamePath,
@@ -125,12 +125,10 @@ function getConfigPath() {
   return path.join(app.getPath('userData'), 'config.json')
 }
 
+const configFile = createConfigFile(getConfigPath)
+
 function loadConfig() {
-  try {
-    return JSON.parse(fs.readFileSync(getConfigPath(), 'utf-8'))
-  } catch {
-    return {}
-  }
+  return configFile.load()
 }
 
 // 메뉴 "설정"의 값들. config.json 에서 읽어 모양을 바로잡는다 — 정렬 뒤집기는 true/false, 타자기 스크롤 구역은 0~5(그 밖은 끔).
@@ -149,8 +147,7 @@ function readSettings() {
 }
 
 function saveConfig(config) {
-  fs.mkdirSync(path.dirname(getConfigPath()), { recursive: true })
-  fs.writeFileSync(getConfigPath(), JSON.stringify(config, null, 2), 'utf-8')
+  configFile.save(config)
 }
 
 // A workspace nested inside the packaged app's own install folder gets

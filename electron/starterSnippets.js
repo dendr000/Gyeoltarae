@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { COMMANDS_PACK } from '../shared/commandsPack.js'
+import { writeFileWhole } from './atomicWrite.js'
 import { SNIPPET_ORDER_FILE_NAME, SNIPPETS_DIR_NAME, ensureSnippet, snippetsDirPath } from './fileSystem.js'
 
 // 새 워크스페이스를 처음 열 때 슬래시 명령(`/접기`, `/목차`, `/표` ...)을 자동으로 넣어 준다. 슬래시 명령은 앱 안이 아니라 워크스페이스 폴더 안의
@@ -29,13 +30,13 @@ export function installStarterCommands(workspacePath) {
   let created = 0
   for (const { title, content } of entries) {
     const filePath = ensureSnippet(workspacePath, folder, title)
-    fs.writeFileSync(filePath, content, 'utf-8')
+    writeFileWhole(filePath, content)
     created += 1
   }
   const dir = path.join(snippetsDirPath(workspacePath), folder)
   const orderPath = path.join(dir, SNIPPET_ORDER_FILE_NAME)
   if (order?.length && !fs.existsSync(orderPath)) {
-    fs.writeFileSync(orderPath, `# 추천 팝업에서 위에 보일 순서 (자주 쓰는 것부터 한 줄에 하나). 메모장으로 고쳐도 됩니다.\n${order.join('\n')}\n`, 'utf-8')
+    writeFileWhole(orderPath, `# 추천 팝업에서 위에 보일 순서 (자주 쓰는 것부터 한 줄에 하나). 메모장으로 고쳐도 됩니다.\n${order.join('\n')}\n`)
   }
   return created
 }

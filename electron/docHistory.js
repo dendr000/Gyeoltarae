@@ -13,6 +13,7 @@ import {
   uniqueSnapshotId,
 } from '../shared/docHistory.js'
 import { isSaveConflict } from '../shared/saveConflict.js'
+import { writeFileWhole } from './atomicWrite.js'
 
 // 문서 하나의 이력 폴더. 작업 폴더 밖의 문서이거나 작업 폴더가 없으면 null.
 export function historyDirOf(workspacePath, filePath) {
@@ -33,7 +34,7 @@ function writeSnapshotFile(dir, content, now) {
   fs.mkdirSync(dir, { recursive: true })
   const ids = sortedIds(dir)
   const id = uniqueSnapshotId(now, ids)
-  fs.writeFileSync(path.join(dir, id), content, 'utf-8')
+  writeFileWhole(path.join(dir, id), content)
   for (const old of pickSnapshotsToPrune([...ids, id])) fs.rmSync(path.join(dir, old), { force: true })
   return id
 }
@@ -74,7 +75,7 @@ export function writeDocWithHistory(workspacePath, filePath, content, now = new 
       /* 이력 실패는 저장을 막지 않는다 */
     }
   }
-  fs.writeFileSync(filePath, content, 'utf-8')
+  writeFileWhole(filePath, content)
   return { conflict: false }
 }
 

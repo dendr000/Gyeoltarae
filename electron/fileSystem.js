@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { decodeFileNameChars, encodeFileNameChars } from '../shared/fileNameChars.js'
+import { writeFileWhole } from './atomicWrite.js'
 
 const IGNORED_DIRS = new Set(['.git', 'node_modules', '.wikidesk-trash'])
 const DOC_EXT = '.md'
@@ -113,10 +114,6 @@ export function scanTree(dirPath) {
 
 export function readDoc(filePath) {
   return fs.readFileSync(filePath, 'utf-8')
-}
-
-export function writeDoc(filePath, content) {
-  fs.writeFileSync(filePath, content, 'utf-8')
 }
 
 // Every new document starts with just an empty 분류 tag ready to be filled
@@ -379,7 +376,7 @@ export function writeAutoCategory(folderPath, keywords) {
     fs.rmSync(file, { force: true })
     return
   }
-  fs.writeFileSync(file, `${JSON.stringify({ keywords: cleaned }, null, 2)}\n`, 'utf-8')
+  writeFileWhole(file, `${JSON.stringify({ keywords: cleaned }, null, 2)}\n`)
 }
 
 // 폴더별 "기본 틀" 설정 — 새 문서를 만들 때 자동으로 고를 글양식(틀) 이름. 그 폴더 안의 숨김 파일 하나에
@@ -427,8 +424,7 @@ export function writeDefaultTemplate(folderPath, templateName) {
     fs.rmSync(file, { force: true })
     return
   }
-  fs.writeFileSync(file, `${JSON.stringify({ template: name }, null, 2)}
-`, 'utf-8')
+  writeFileWhole(file, `${JSON.stringify({ template: name }, null, 2)}\n`)
 }
 
 // 폴더별 "새 폴더 구성" 설정 — 그 폴더 안에 하위 폴더를 만들 때 새 폴더 안에 자동으로 만들 문서 이름 목록. 그 폴더
@@ -455,7 +451,7 @@ export function writeFolderScaffold(folderPath, files) {
     fs.rmSync(file, { force: true })
     return
   }
-  fs.writeFileSync(file, `${JSON.stringify({ files: cleaned }, null, 2)}\n`, 'utf-8')
+  writeFileWhole(file, `${JSON.stringify({ files: cleaned }, null, 2)}\n`)
 }
 
 // 각 상용구 폴더의 순서 목록 파일(추천 팝업의 후보 순서를 정함)의 내용 — { 폴더 이름: 글 }. 파일이 없는

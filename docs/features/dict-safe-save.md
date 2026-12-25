@@ -34,7 +34,7 @@
 | 파일 | 역할 |
 |---|---|
 | `shared/dictText.js` | 사전 글에 바뀐 항목만 적용하는 규칙(순수 함수) |
-| `electron/dictStore.js` | 디스크 읽기, 사본 남기기, 바꿔치기 저장 |
+| `electron/dictStore.js` | 디스크 읽기, 사본 남기기(바꿔치기 저장은 `electron/atomicWrite.js`) |
 | `electron/main.js`, `electron/preload.cjs` | `dict:update` 통로 |
 | `src/store/useAppStore.js` | `bulkAddDictEntries`, `replaceDictEntry`, `deleteDictEntry`, `reloadDict` |
 | `src/components/DictModal.jsx` | 사전 창과 안내 |

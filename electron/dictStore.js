@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { applyDictChange } from '../shared/dictText.js'
 import { HISTORY_DIR_NAME, isSnapshotId, pickSnapshotsToPrune, snapshotTimeMs, uniqueSnapshotId } from '../shared/docHistory.js'
+import { writeFileWhole } from './atomicWrite.js'
 import { DICT_DIR_NAME, dictFilePath, readDictFile } from './fileSystem.js'
 
 // 사전은 몇 MB 라서 문서처럼 자주 남기지 않는다: 하루에 한 번, 최근 10개.
@@ -23,20 +24,8 @@ function backupIfDue(workspacePath, text, now) {
   const newest = ids.at(-1)
   if (newest && now.getTime() - snapshotTimeMs(newest) < DICT_BACKUP_INTERVAL_MS) return
   const id = uniqueSnapshotId(now, ids)
-  writeWhole(path.join(dir, id), text)
+  writeFileWhole(path.join(dir, id), text)
   for (const old of pickSnapshotsToPrune([...ids, id], MAX_DICT_BACKUPS)) fs.rmSync(path.join(dir, old), { force: true })
-}
-
-// 옆에 임시 파일로 다 쓴 뒤 이름을 바꿔치기한다. 쓰는 도중 꺼져도 원래 파일은 온전하다.
-function writeWhole(filePath, text) {
-  const tmpPath = `${filePath}.tmp`
-  try {
-    fs.writeFileSync(tmpPath, text, 'utf-8')
-    fs.renameSync(tmpPath, filePath)
-  } catch (err) {
-    fs.rmSync(tmpPath, { force: true })
-    throw err
-  }
 }
 
 // change: { add: [{ word, translation }], remove: { word, translation } }. 돌려주는 값: { added, removed }.
@@ -52,6 +41,6 @@ export function updateDictFile(workspacePath, change, now = new Date()) {
   }
   const filePath = dictFilePath(workspacePath)
   fs.mkdirSync(path.dirname(filePath), { recursive: true })
-  writeWhole(filePath, text)
+  writeFileWhole(filePath, text)
   return { added, removed }
 }
