@@ -170,7 +170,7 @@ describe('스토어와 연결', () => {
       if (p.startsWith('/p/')) singles.push(p)
       return baseRead(p)
     }
-    await state().rebuildIndexes()
+    await state().rebuildIndexes({ snippets: 'reload' })
     expect(batches).toEqual([100, 100, 50])
     expect(singles).toEqual([])
     expect(Object.keys(state().snippetIndex)).toHaveLength(250)
@@ -178,7 +178,7 @@ describe('스토어와 연결', () => {
 
   it('읽지 않기로 한 폴더는 읽을 목록에서 빠진다', async () => {
     const { state, batches } = await setup(['SQL'])
-    await state().rebuildIndexes()
+    await state().rebuildIndexes({ snippets: 'reload' })
     expect(batches).toEqual([100, 50])
     expect(Object.keys(state().snippetIndex).some((key) => key.startsWith('SQL/'))).toBe(false)
     expect(state().snippetFolders.map((f) => f.name).sort()).toEqual(['Py', 'SQL'])
@@ -186,7 +186,7 @@ describe('스토어와 연결', () => {
 
   it("옵션 snippets: 'keep' 이면 상용구를 다시 읽지 않고 그대로 둔다(저장할 때마다 수천 개를 다시 읽지 않음)", async () => {
     const { state, batches } = await setup()
-    await state().rebuildIndexes()
+    await state().rebuildIndexes({ snippets: 'reload' })
     const before = state().snippetIndex
     batches.length = 0
     await state().rebuildIndexes({ snippets: 'keep' })
@@ -206,7 +206,7 @@ describe('스토어와 연결', () => {
       }
       return paths.map(() => '본문')
     }
-    await state().rebuildIndexes()
+    await state().rebuildIndexes({ snippets: 'reload' })
     expect(docsReadyWhileSnippetsPending).toBe(true)
   })
 
@@ -230,9 +230,9 @@ describe('스토어와 연결', () => {
       }
       return paths.map(() => '새 본문')
     }
-    const older = state().rebuildIndexes()
+    const older = state().rebuildIndexes({ snippets: 'reload' })
     await entered // 옛 불러오기가 첫 chunk 를 읽는 중에
-    const newer = state().rebuildIndexes() // 새 불러오기가 시작되고 끝까지 간다
+    const newer = state().rebuildIndexes({ snippets: 'reload' }) // 새 불러오기가 시작되고 끝까지 간다
     await newer
     expect(Object.keys(state().snippetIndex)).toHaveLength(250)
     release() // 이제 옛 불러오기가 풀려난다
@@ -244,7 +244,7 @@ describe('스토어와 연결', () => {
 
   it('폴더를 다시 켜는 불러오기도 더 새로운 불러오기가 시작되면 결과를 버린다', async () => {
     const { state, api } = await setup(['SQL'])
-    await state().rebuildIndexes()
+    await state().rebuildIndexes({ snippets: 'reload' })
     let release
     const gate = new Promise((resolve) => {
       release = resolve
@@ -265,7 +265,7 @@ describe('스토어와 연결', () => {
     }
     const enabling = state().setSnippetFolderEnabled('SQL', true)
     await entered
-    await state().rebuildIndexes() // SQL 이 이미 켜진 상태에서 새로 처음부터 읽는다
+    await state().rebuildIndexes({ snippets: 'reload' }) // SQL 이 이미 켜진 상태에서 새로 처음부터 읽는다
     release()
     await enabling
     const contents = new Set(Object.values(state().snippetIndex).map((entry) => entry.content))
@@ -274,7 +274,7 @@ describe('스토어와 연결', () => {
 
   it('끈 폴더를 다시 켤 때는 그 폴더 파일만 일괄로 읽는다', async () => {
     const { state, batches } = await setup(['SQL'])
-    await state().rebuildIndexes()
+    await state().rebuildIndexes({ snippets: 'reload' })
     batches.length = 0
     await state().setSnippetFolderEnabled('SQL', true)
     expect(batches).toEqual([100])
@@ -293,7 +293,7 @@ describe('스토어와 연결', () => {
       }
       return baseRead(p)
     }
-    await state().rebuildIndexes()
+    await state().rebuildIndexes({ snippets: 'reload' })
     expect(singles).toHaveLength(250)
     expect(Object.keys(state().snippetIndex)).toHaveLength(250)
   })
@@ -304,7 +304,7 @@ describe('감시기 알림에서 상용구를 다시 읽을지', () => {
 
   it('상용구 폴더(.wikidesk-snippets) 안의 경로만 상용구를 다시 읽게 표시한다(윈도·맥 경로 모두)', () => {
     expect(store).toMatch(/\/\[\\\\\/\]\\\.wikidesk-snippets\(\[\\\\\/\]\|\$\)\//)
-    expect(store).toMatch(/if \(isSnippetPath\(event\?\.path\)\) watchSnippetsDirty = true/)
+    expect(store).toMatch(/if \(isSnippetPath\(event\?\.path\)\) noteSnippetChange\(event\.eventType, event\.path\)/)
   })
 
   it('그 밖의 변화(문서 저장 등)에서는 상용구를 다시 읽지 않는다', () => {

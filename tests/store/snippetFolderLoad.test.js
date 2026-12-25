@@ -64,7 +64,7 @@ describe('스토어: 읽지 않는 폴더', () => {
       }
       return baseRead(path)
     }
-    await state().rebuildIndexes()
+    await state().rebuildIndexes({ snippets: 'reload' })
     return { state, api, reads, scan }
   }
 
@@ -161,7 +161,7 @@ describe('스토어: 읽지 않는 폴더', () => {
     const scan = Array.from({ length: 120 }, (_, i) => item('큰', `t${i}`))
     api.scanSnippets = async () => scan
     api.readFile = async () => '본문'
-    await state().rebuildIndexes()
+    await state().rebuildIndexes({ snippets: 'reload' })
     expect(state().snippetLoad).toBeNull()
     const seen = []
     const unsubscribe = (await import('../../src/store/useAppStore.js')).useAppStore.subscribe((s, prev) => {

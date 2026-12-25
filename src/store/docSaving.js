@@ -8,7 +8,7 @@
 //  - 같은 문서의 저장이 겹치지 않게 한다(나중 글이 먼저 쓰여 옛 글로 덮이는 일을 막는다).
 export const SAVE_RETRY_MS = 5000
 
-// onSaved: 디스크에 쓴 뒤 부른다(색인 갱신). 저장은 이것이 끝나기를 기다리지 않는다.
+// onSaved(경로, 쓴 글): 디스크에 쓴 뒤 부른다(색인 갱신). 저장은 이것이 끝나기를 기다리지 않는다.
 // onReloaded(경로, 옛 글, 새 글): 열린 문서를 디스크의 글로 바꾼 뒤 부른다(줄 강조 옮기기).
 export function createDocSaving({ get, set, getApi, onSaved, onReloaded = () => {}, retryMs = SAVE_RETRY_MS }) {
   const running = new Map() // 경로 -> 진행 중인 저장의 약속
@@ -78,7 +78,7 @@ export function createDocSaving({ get, set, getApi, onSaved, onReloaded = () => 
       if (docAt(path)?.rawText === text) patchDoc(path, { isDirty: false, saveStatus: 'saved' })
       // 저장하는 사이 이름이 바뀐 문서는 새 경로에 "저장 안 됨"으로 남아 있으므로 다시 저장하게 한다.
       else if (!docAt(path) && dirtyPaths().length > 0 && !timer) schedule(retryMs)
-      onSaved()
+      onSaved(path, text)
     }
   }
 

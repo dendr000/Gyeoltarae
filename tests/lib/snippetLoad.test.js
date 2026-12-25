@@ -76,7 +76,7 @@ describe('스토어의 snippetLoad', () => {
     const unsubscribe = store.subscribe((s, prev) => {
       if (s.snippetLoad !== prev.snippetLoad) seen.push(s.snippetLoad)
     })
-    await state().rebuildIndexes()
+    await state().rebuildIndexes({ snippets: 'reload' })
     unsubscribe()
     return { seen, state }
   }

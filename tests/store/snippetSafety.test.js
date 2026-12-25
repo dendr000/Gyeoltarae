@@ -12,7 +12,7 @@ async function setup({ off = false } = {}) {
   await ctx.state().createSnippetWithContent('SQL', '나', '나의 글')
   if (off) {
     ctx.store.setState({ disabledSnippetFolders: ['SQL'] })
-    await ctx.state().rebuildIndexes()
+    await ctx.state().rebuildIndexes({ snippets: 'reload' })
     expect(ctx.state().snippetIndex['SQL/가']).toBeUndefined()
   }
   const read = (title) => ctx.api.readFile(pathOf(title))

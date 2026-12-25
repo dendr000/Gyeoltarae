@@ -202,7 +202,7 @@ describe('소스 점검: 시작 경로에서 감시기를 바로 켜지 않는�
   it('스토어가 첫 색인이 끝난 뒤에 watchWorkspace 를 부른다', () => {
     const store = read('src/store/useAppStore.js')
     const load = store.slice(store.indexOf('async loadWorkspace('), store.indexOf('async refreshTree('))
-    const rebuild = load.indexOf('await get().rebuildIndexes()')
+    const rebuild = load.indexOf('await get().rebuildIndexes(')
     const watch = load.indexOf('api.watchWorkspace')
     expect(rebuild).toBeGreaterThan(-1)
     expect(watch).toBeGreaterThan(rebuild)

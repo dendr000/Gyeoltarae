@@ -23,7 +23,7 @@ describe('상용구 후보에 붙는 순서(rank) — 폴더의 _순서.txt', ()
 
   it('순서 목록 파일을 두면 목록의 위치가 rank 가 되고, 추천에서 SELECT 가 SET 보다 위로 온다', async () => {
     await ctx.api.writeFile(ORDER_PATH, '# 설명\nSELECT\nSET\n')
-    await ctx.state().rebuildIndexes()
+    await ctx.state().rebuildIndexes({ snippets: 'reload' })
 
     const byTitle = Object.fromEntries(entries().map((e) => [e.title, e.rank]))
     expect(byTitle).toEqual({ SELECT: 0, SET: 1, SUM: undefined })
@@ -33,7 +33,7 @@ describe('상용구 후보에 붙는 순서(rank) — 폴더의 _순서.txt', ()
 
   it('순서 목록 파일이 상용구 목록에 상용구로 섞여 들어오지 않는다', async () => {
     await ctx.api.writeFile(ORDER_PATH, 'SELECT\n')
-    await ctx.state().rebuildIndexes()
+    await ctx.state().rebuildIndexes({ snippets: 'reload' })
 
     expect(Object.keys(ctx.state().snippetIndex).sort()).toEqual(['SQL/SELECT', 'SQL/SET', 'SQL/SUM'])
   })
@@ -41,7 +41,7 @@ describe('상용구 후보에 붙는 순서(rank) — 폴더의 _순서.txt', ()
   it('순서 목록은 그 폴더에만 적용된다 (다른 폴더의 같은 제목은 영향 없음)', async () => {
     await ctx.state().createSnippetWithContent('영어', 'SELECT', '셀렉트')
     await ctx.api.writeFile(ORDER_PATH, 'SELECT\n')
-    await ctx.state().rebuildIndexes()
+    await ctx.state().rebuildIndexes({ snippets: 'reload' })
 
     expect(ctx.state().snippetIndex['SQL/SELECT'].rank).toBe(0)
     expect(ctx.state().snippetIndex['영어/SELECT'].rank).toBeUndefined()
@@ -49,11 +49,11 @@ describe('상용구 후보에 붙는 순서(rank) — 폴더의 _순서.txt', ()
 
   it('목록을 고치고 다시 읽으면 바뀐 순서가 반영된다', async () => {
     await ctx.api.writeFile(ORDER_PATH, 'SELECT\nSET\n')
-    await ctx.state().rebuildIndexes()
+    await ctx.state().rebuildIndexes({ snippets: 'reload' })
     expect(ctx.state().snippetIndex['SQL/SET'].rank).toBe(1)
 
     await ctx.api.writeFile(ORDER_PATH, 'SET\nSELECT\n')
-    await ctx.state().rebuildIndexes()
+    await ctx.state().rebuildIndexes({ snippets: 'reload' })
     expect(ctx.state().snippetIndex['SQL/SET'].rank).toBe(0)
     expect(ctx.state().snippetIndex['SQL/SELECT'].rank).toBe(1)
   })

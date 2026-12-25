@@ -133,6 +133,7 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/electron/docHistory.test.js` | 저장 때 사본 생성·한도·되돌리기용 읽기·이름 바꾸기 따라가기·경로 탈출 막기 | 임시 폴더 |
 | `tests/electron/deletePath.test.js` | 휴지통 실패 때 지우지 않기, 따로 시킨 때만 완전 삭제 | 임시 폴더 |
 | `tests/store/deleteSafety.test.js` | 완전 삭제 전에 묻기, 삭제 실패 알림(문서·분류·자료·틀·이미지·상용구), 삭제 직전 글 저장 | mockApi(실패하는 휴지통) |
+| `tests/store/snippetKeep.test.js` | 상용구와 상관없는 일에 상용구를 읽지 않기, 하나만 바뀌면 하나만 반영, 읽는 도중 고친 글 지키기 | mockApi |
 | `tests/store/snippetSafety.test.js` | 같은 제목의 상용구 묻기·건너뛰기, 꺼 둔 폴더, 제목 바꾸기 실패 때 옛 것 보존 | mockApi |
 | `tests/store/categoryFollow.test.js` | 폴더 이름 바꾸기·옮기기 뒤 열린 탭의 분류, 저장 안 된 글 보존, 일부 실패 알림 | mockApi |
 | `tests/electron/saveConflict.test.js` | 밖에서 바뀐 글 판단, 바뀌었으면 쓰지 않기, 넘겨준 글을 사본으로 남기기 | 임시 폴더 |

@@ -261,8 +261,50 @@ async function findFilledSnippet(workspacePath, category, title) {
 // 가장 최근에 시작한 상용구 불러오기의 번호. 더 새로운 불러오기가 시작되면 옛 불러오기는 다음 chunk 에서 멈춘다(같은 파일을 두 번 읽거나 옛 결과가 새 결과를 덮지 않게).
 let snippetLoadGeneration = 0
 
-// 감시기가 알려 준 경로가 상용구 폴더 안인지(윈도·맥 경로 모두).
+// 감시기가 알려 준 상용구 폴더의 변화: 글이 바뀐 파일들과, 만들거나 지운 것이 있었는지.
+let watchSnippetPaths = new Set()
 let watchSnippetsDirty = false
+function noteSnippetChange(eventType, path) {
+  if (eventType === 'change') watchSnippetPaths.add(path)
+  else watchSnippetsDirty = true
+}
+
+// 모아 둔 변화를 처리한다. 이미 아는 상용구의 글만 바뀌었으면 그 파일들만 다시 읽고 false. 전체를 다시 읽어야 하면(만들기·지우기·순서 파일) true.
+async function takeSnippetChanges(api) {
+  const paths = [...watchSnippetPaths]
+  const dirty = watchSnippetsDirty
+  watchSnippetPaths = new Set()
+  watchSnippetsDirty = false
+  if (dirty) return true
+  if (paths.length === 0) return false
+  const known = new Set(Object.values(useAppStore.getState().snippetIndex).map((entry) => entry.path))
+  return !paths.every((path) => known.has(path)) || !(await rereadSnippets(api, paths))
+}
+
+// 전체를 읽는 동안 바뀐 상용구의 새 글(경로 -> 글). 읽기가 끝나면 그 위에 덮어, 먼저 읽어 둔 옛 글로 돌아가지 않게 한다.
+const snippetTextsWhileLoading = new Map()
+
+function withSnippetTexts(index, texts) {
+  const changed = Object.entries(index).filter(([, entry]) => texts.has(entry.path) && texts.get(entry.path) !== entry.content)
+  if (changed.length === 0) return index
+  return { ...index, ...Object.fromEntries(changed.map(([key, entry]) => [key, { ...entry, content: texts.get(entry.path) }])) }
+}
+
+// 색인에 있는 상용구들의 글을 새 글로 바꾼다. texts 는 Map(경로 -> 글)이고, 상용구가 아닌 경로는 무시한다.
+function applySnippetTexts(texts) {
+  for (const [path, text] of texts) if (isSnippetPath(path)) snippetTextsWhileLoading.set(path, text)
+  const { snippetIndex } = useAppStore.getState()
+  const next = withSnippetTexts(snippetIndex, texts)
+  if (next !== snippetIndex) useAppStore.setState({ snippetIndex: next })
+}
+
+// 상용구 파일 몇 개만 다시 읽는다. 하나라도 읽지 못하면(그사이 지워진 경우 등) false.
+async function rereadSnippets(api, paths) {
+  const contents = await readManyOf(api)(paths)
+  applySnippetTexts(new Map(paths.map((path, i) => [path, contents[i]]).filter(([, text]) => typeof text === 'string')))
+  return contents.every((text) => typeof text === 'string')
+}
+
 function isSnippetPath(changedPath) {
   return typeof changedPath === 'string' && /[\\/]\.wikidesk-snippets([\\/]|$)/.test(changedPath)
 }
@@ -279,9 +321,10 @@ async function readSnippetsWithProgress(api, items, orderTexts) {
   const generation = ++snippetLoadGeneration
   const total = items.length
   const show = shouldShowSnippetLoad(total)
+  snippetTextsWhileLoading.clear()
   if (show) useAppStore.setState({ snippetLoad: { done: 0, total } })
   try {
-    return await loadSnippetEntries({
+    const index = await loadSnippetEntries({
       readFiles: readManyOf(api),
       items,
       orderTexts,
@@ -291,6 +334,7 @@ async function readSnippetsWithProgress(api, items, orderTexts) {
       shouldCancel: () => generation !== snippetLoadGeneration,
       yieldFn: () => new Promise((resolve) => setTimeout(resolve, 0)),
     })
+    return index && withSnippetTexts(index, snippetTextsWhileLoading)
   } finally {
     if (show && generation === snippetLoadGeneration) useAppStore.setState({ snippetLoad: null })
   }
@@ -999,7 +1043,7 @@ export const useAppStore = create((set, get) => ({
     const tree = await api.scanWorkspace(workspacePath)
     set({ workspacePath, tree })
     try {
-      await get().rebuildIndexes()
+      await get().rebuildIndexes({ snippets: 'reload' })
     } finally {
       // 첫 색인이 끝났다고(실패해도) 메인에 알린다. 폴더 감시기는 이때 비로소(사용자가 잠깐 쉬는 틈에) 켜진다 — 켜자마자
       // 폴더 전체를 훑는 감시기가 위의 파일 읽기와 겹치면 시작이 10초 넘게 느려진다.
@@ -1016,12 +1060,11 @@ export const useAppStore = create((set, get) => ({
       // a burst (chokidar) — debouncing coalesces a burst into one
       // rebuild instead of one per event.
       // 상용구 폴더(.wikidesk-snippets)가 바뀐 때만 상용구를 다시 읽는다 — 문서를 저장할 때마다 수천 개를 다시 읽으면 저장할 때마다 앱이 멎는다.
-      if (isSnippetPath(event?.path)) watchSnippetsDirty = true
+      if (isSnippetPath(event?.path)) noteSnippetChange(event.eventType, event.path)
       if (watchRebuildTimer) clearTimeout(watchRebuildTimer)
       watchRebuildTimer = setTimeout(async () => {
         void saving.refreshClean()
-        const reloadSnippets = watchSnippetsDirty
-        watchSnippetsDirty = false
+        const reloadSnippets = await takeSnippetChanges(api)
         const freshTree = await api.scanWorkspace(get().workspacePath)
         set({ tree: freshTree })
         await get().rebuildIndexes({ snippets: reloadSnippets ? 'reload' : 'keep' })
@@ -1047,7 +1090,8 @@ export const useAppStore = create((set, get) => ({
   //  - templateIndex: {{틀:이름...}}/[include(이름...)] refs (→ usedBy) +
   //    every file in .wikidesk-templates (→ that template's raw body, used
   //    both for the sidebar view and to actually expand calls at render time)
-  async rebuildIndexes(options = {}) {
+  // 상용구는 1만 개가 넘을 수 있어 기본으로는 다시 읽지 않는다. 상용구를 만들거나 지운 곳만 { snippets: 'reload' } 로 부른다.
+  async rebuildIndexes({ snippets = 'keep' } = {}) {
     const api = getApi()
     const { workspacePath } = get()
     if (!workspacePath) return
@@ -1195,8 +1239,7 @@ export const useAppStore = create((set, get) => ({
 
     // 상용구 — same shape as 자료 above, keyed by "카테고리/제목" (a title
     // can legitimately repeat across different categories).
-    // options.snippets === 'keep' 이면 상용구는 다시 읽지 않는다(문서를 저장할 때마다 상용구 수천 개를 다시 읽을 필요는 없다 — 상용구 폴더가 바뀐 때만 다시 읽는다).
-    if (options.snippets === 'keep') return
+    if (snippets === 'keep') return
     const snippetItems = await api.scanSnippets(workspacePath)
     // 폴더별 순서 목록(_순서.txt, lib/snippetOrder.js)을 한 번에 받아 폴더마다 해석해 둔다. 후보에
     // rank(목록에서의 위치, 작을수록 위)를 붙여 추천 팝업이 SELECT 를 SET 보다 위에 올리게 하는 데 쓴다.
@@ -1369,7 +1412,7 @@ export const useAppStore = create((set, get) => ({
     // 그 상용구가 탭에 열려 있으면 글을 맞춘다(안 그러면 그 탭이 저장되면서 옛 글로 되돌린다).
     set((s) => syncRewrittenDocs(s, new Map([[filePath, content]]), (text) => text))
     if (editing && editing.path !== filePath && (await get().removeFile(editing.path, editing.title))) get().closeTabsByPath(editing.path)
-    await get().rebuildIndexes()
+    await get().rebuildIndexes({ snippets: 'reload' })
     return true
   },
 
@@ -1416,7 +1459,7 @@ export const useAppStore = create((set, get) => ({
     }
     if (added > 0) {
       enableSnippetFolderQuietly(safeCategory)
-      await get().rebuildIndexes()
+      await get().rebuildIndexes({ snippets: 'reload' })
     }
     return { added, skipped }
   },
@@ -1430,7 +1473,7 @@ export const useAppStore = create((set, get) => ({
     if (!entry?.path) return false
     if (!(await get().removeFile(entry.path, title))) return false
     get().closeTabsByPath(entry.path)
-    await get().rebuildIndexes()
+    await get().rebuildIndexes({ snippets: 'reload' })
     return true
   },
 
@@ -1653,6 +1696,7 @@ export const useAppStore = create((set, get) => ({
       rewritten.set(path, updated)
     }
     if (rewritten.size === 0) return 0
+    applySnippetTexts(rewritten)
 
     // 열려 있는 탭의 글을 방금 쓴 글로 바꾼다(안 그러면 그 탭이 나중에 저장되면서 옛 참조로 되돌려 버린다).
     set((s) => syncRewrittenDocs(s, rewritten, (text) => renameImageRefs(text, oldName, newName)))
@@ -2164,6 +2208,12 @@ export const useAppStore = create((set, get) => ({
   },
 }))
 
+// 저장한 문서가 상용구면 그 상용구의 글만 바꾸고, 나머지 색인은 뒤에서 새로 만든다.
+function onDocSaved(path, text) {
+  applySnippetTexts(new Map([[path, text]]))
+  reindexSoon()
+}
+
 // 저장 뒤 색인을 뒤에서 새로 만든다. 도는 중이면 끝난 뒤 한 번만 더 돈다(저장할 때마다 겹쳐 돌지 않게).
 function reindexSoon() {
   indexAgain = true
@@ -2186,7 +2236,7 @@ function shiftMarksOf(path, before, after) {
   if (lineMarks[path]?.length) useAppStore.setState({ lineMarks: { ...lineMarks, [path]: shiftMarks(lineMarks[path], before, after) } })
 }
 
-saving = createDocSaving({ get: useAppStore.getState, set: useAppStore.setState, getApi, onSaved: reindexSoon, onReloaded: shiftMarksOf })
+saving = createDocSaving({ get: useAppStore.getState, set: useAppStore.setState, getApi, onSaved: onDocSaved, onReloaded: shiftMarksOf })
 
 // 탭을 열고 닫거나 보는 탭을 바꿀 때마다(0.3초 모아서) 문서 탭 목록을 저장한다 — 다음에 켤 때 되살리려고(restoreOpenTabs).
 let persistTabsTimer = null
