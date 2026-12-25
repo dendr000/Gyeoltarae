@@ -155,6 +155,48 @@ describe('renamePath — 이름 변경', () => {
     expect(path.basename(renamed)).toBe('질문？ 부제： 이야기.md')
     expect(fs.existsSync(renamed)).toBe(true)
   })
+
+  it('같은 폴더에 있는 다른 문서의 이름으로는 바꾸지 않고, 두 글이 모두 남는다', () => {
+    const src = put('A/가.md', '가의 글')
+    const other = put('A/나.md', '나의 글')
+
+    expect(() => renamePath(src, '나')).toThrow('"나" 문서가 이미 있습니다')
+
+    expect(fs.readFileSync(src, 'utf-8')).toBe('가의 글')
+    expect(fs.readFileSync(other, 'utf-8')).toBe('나의 글')
+  })
+
+  it.runIf(process.platform === 'win32')('대소문자만 다른 문서도 같은 이름으로 보고 덮지 않는다', () => {
+    const src = put('A/가.md', '가의 글')
+    const other = put('A/note.md', '원래 글')
+
+    expect(() => renamePath(src, 'NOTE')).toThrow('이미 있습니다')
+    expect(fs.readFileSync(other, 'utf-8')).toBe('원래 글')
+  })
+
+  it('못 쓰는 글자를 바꾼 뒤의 이름이 겹쳐도 덮지 않는다', () => {
+    const src = put('A/가.md', '가의 글')
+    const other = renamePath(put('A/나.md', '나의 글'), '질문?')
+
+    expect(() => renamePath(src, '질문?')).toThrow('이미 있습니다')
+    expect(fs.readFileSync(other, 'utf-8')).toBe('나의 글')
+  })
+
+  it('이미 있는 폴더 이름으로 바꾸면 알아볼 수 있는 안내로 멈춘다', () => {
+    const src = dir('가')
+    put('나/글.md', '나의 글')
+
+    expect(() => renamePath(src, '나')).toThrow('"나" 폴더가 이미 있습니다')
+    expect(fs.existsSync(src)).toBe(true)
+  })
+
+  it('자기 이름의 대소문자만 바꾸는 것은 된다(문서와 폴더)', () => {
+    renamePath(put('A/note.md', '글'), 'Note')
+    renamePath(dir('A/sub'), 'Sub')
+
+    expect(fs.readdirSync(path.join(root, 'A')).sort()).toEqual(['Note.md', 'Sub'])
+    expect(fs.readFileSync(path.join(root, 'A/Note.md'), 'utf-8')).toBe('글')
+  })
 })
 
 describe('createDoc / createFolder', () => {

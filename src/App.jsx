@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
+import { errorText } from './lib/errorText.js'
 import { useAppStore } from './store/useAppStore.js'
 import { isSidebarToggleKey } from './lib/sidebarShortcut.js'
 import { decodeFileNameChars } from '../shared/fileNameChars.js'
@@ -366,7 +367,7 @@ export default function App() {
       const result = await renameFile(filePath, newName, type, { updateLinks: choice === 'update' })
       if (result?.docs > 0) window.alert(`문서 ${result.docs}개의 링크 ${result.links}곳을 함께 바꿨습니다.`)
     } catch (err) {
-      window.alert(`이름을 바꾸지 못했습니다.\n\n${err.message}`)
+      window.alert(`이름을 바꾸지 못했습니다.\n\n${errorText(err)}`)
     }
   }
 

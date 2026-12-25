@@ -287,6 +287,9 @@ export function createMockApi() {
       const dir = oldPath.slice(0, oldPath.lastIndexOf('/'))
       const isFolder = sampleFolders.has(oldPath)
       const newPath = isFolder ? `${dir}/${newName}` : `${dir}/${newName}.md`
+      if (newPath !== oldPath && (newPath in sampleDocs || sampleFolders.has(newPath))) {
+        throw new Error(`같은 폴더에 "${newName}" ${isFolder ? '폴더가' : '문서가'} 이미 있습니다. 다른 이름을 써 주세요.`)
+      }
       return movePathPrefix(oldPath, newPath)
     },
     // Mirrors electron/fileSystem.js's movePath — keeps the same name, just

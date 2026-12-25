@@ -30,6 +30,7 @@ import { normalizeMagnifierSize } from '../../shared/magnifier.js'
 import { normalizeTypewriterZone } from '../../shared/typewriterZone.js'
 import { DEFAULT_MODE, modeForDocFields } from '../lib/viewMode.js'
 import { moveTabById } from '../lib/tabOrder.js'
+import { errorText } from '../lib/errorText.js'
 import { createDocSaving, syncRewrittenDocs } from './docSaving.js'
 import { SHORTCUT_ACTIONS, findConflict, parseShortcutOverrides, resolveShortcuts, validateCombo } from '../lib/shortcuts.js'
 
@@ -2037,7 +2038,14 @@ export const useAppStore = create((set, get) => ({
         const linkFolder = parentNode?.children?.find((c) => c.type === 'dir' && stripLeadingNumber(c.name) === PROTAGONIST_LINK_SUBFOLDER)
         const oldDocName = `${PROTAGONIST_DOC_PREFIX}${stripLeadingNumber(basename(filePath))}`
         const doc = linkFolder?.children?.find((c) => c.type === 'file' && c.name === oldDocName)
-        if (doc) await get().renameFile(doc.path, `${PROTAGONIST_DOC_PREFIX}${stripLeadingNumber(newName)}`, 'file')
+        if (doc) {
+          // 폴더 이름은 이미 바뀌었으므로, 문서가 못 따라가도(같은 이름의 문서가 있는 경우 등) 멈추지 않고 알린 뒤 나머지를 마친다.
+          try {
+            await get().renameFile(doc.path, `${PROTAGONIST_DOC_PREFIX}${stripLeadingNumber(newName)}`, 'file')
+          } catch (err) {
+            get().showNotice(`폴더 이름은 바꿨지만 "${doc.name}" 문서의 이름은 바꾸지 못했습니다. ${errorText(err)}`)
+          }
+        }
       }
     }
     await get().rebuildIndexes()

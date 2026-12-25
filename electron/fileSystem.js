@@ -148,12 +148,22 @@ export function createFolder(dirPath, name) {
   return folderPath
 }
 
+// 두 경로가 디스크의 같은 것인가. Windows 에서 대소문자만 다른 이름은 같은 것을 가리킨다.
+function isSameEntry(a, b) {
+  const [x, y] = [a, b].map((p) => fs.statSync(p, { bigint: true }))
+  return x.dev === y.dev && x.ino === y.ino
+}
+
+// 같은 폴더에 그 이름이 이미 있으면 바꾸지 않고 오류를 낸다(renameSync 는 있던 문서를 말없이 덮는다). 자기 이름의 대소문자만 바꾸는 것은 된다.
 export function renamePath(oldPath, newName) {
   const dir = path.dirname(oldPath)
   const isDoc = fs.statSync(oldPath).isFile()
   const currentName = isDoc ? path.basename(oldPath, DOC_EXT) : path.basename(oldPath)
   const safeName = sanitizeFileName(newName, currentName)
   const newPath = path.join(dir, isDoc ? `${safeName}${DOC_EXT}` : safeName)
+  if (fs.existsSync(newPath) && !isSameEntry(oldPath, newPath)) {
+    throw new Error(`같은 폴더에 "${decodeFileNameChars(safeName)}" ${isDoc ? '문서가' : '폴더가'} 이미 있습니다. 다른 이름을 써 주세요.`)
+  }
   fs.renameSync(oldPath, newPath)
   return newPath
 }

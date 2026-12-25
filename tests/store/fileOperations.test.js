@@ -137,6 +137,21 @@ describe('주인공 폴더 이름 변경 → 등장인물/00 주인공 문서 �
     expect(namesOf(findNode(store.getState().tree, '02 등장인물'), 'file')).not.toContain('00 유성호')
   })
 
+  it('따라 바꿀 이름의 문서가 이미 있으면 그 문서를 덮지 않고 알리며, 폴더 이름 바꾸기는 끝까지 한다', async () => {
+    const { store, api, work } = await withWork()
+    const mine = await api.createFile(`${work}/02 등장인물`, '00 유성호')
+    await api.writeFile(mine, '먼저 쓴 글')
+    await store.getState().refreshTree()
+
+    await store.getState().renameFile(`${work}/01 주인공`, '유성호', 'dir')
+
+    expect(await api.readFile(mine)).toBe('먼저 쓴 글')
+    expect(namesOf(findNode(store.getState().tree, '02 등장인물'), 'file')).toContain('00 주인공')
+    expect(store.getState().notice).toContain('00 주인공')
+    expect(store.getState().docIndex['유성호']).toBeDefined()
+    expect(namesOf(findNode(store.getState().tree, '유성호'), 'file')).toEqual(['01 능력', '02 아이템'])
+  })
+
   it('작품 폴더(소설/웹툰/만화 밑)가 아닌 곳에서는 구조가 비슷해도 문서 이름을 건드리지 않는다', async () => {
     const { store } = await freshStore()
     const s = store.getState()
@@ -237,5 +252,22 @@ describe('삭제', () => {
     const paths = store.getState().tabs.map((t) => t.openPath)
     expect(paths.some((p) => p.includes('/01 주인공/'))).toBe(false)
     expect(store.getState().openPath).not.toContain('/01 주인공/')
+  })
+})
+
+describe('이미 있는 이름으로 바꾸기', () => {
+  it('거절되고, 열린 탭과 두 문서의 글이 그대로다', async () => {
+    const { state, api } = await freshStore()
+    await state().createDoc(`${ROOT}/만화`, '가')
+    await state().createDoc(`${ROOT}/만화`, '나')
+    const [a, b] = state().tabs.map((t) => t.openPath)
+    await api.writeFile(a, '가의 글')
+    await api.writeFile(b, '나의 글')
+
+    await expect(state().renameFile(a, '나', 'file')).rejects.toThrow('이미 있습니다')
+
+    expect(state().tabs.map((t) => t.openPath)).toEqual([a, b])
+    expect(await api.readFile(a)).toBe('가의 글')
+    expect(await api.readFile(b)).toBe('나의 글')
   })
 })

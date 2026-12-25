@@ -124,13 +124,14 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/lib/snippetShortcuts.test.js` | 상용구 단축키 판별(Alt+T / Alt+Shift+T, 한글 입력 상태, Ctrl 조합 제외) | 순수 함수 |
 | `tests/lib/snippetScope.test.js` | 상용구 활성 폴더 범위 선별, 모달을 닫은 뒤의 활성 폴더 | 순수 함수 |
 | `tests/store/modals.test.js` | 상용구·사전 모달 열림 상태와 선택 글자 미리 채우기, 추천 팝업 토글, 닫으면 '전체'로 복귀(켜짐/꺼짐) | mockApi |
-| `tests/electron/fileSystem.test.js` | 문서·폴더 이동, 이름 변경, 새 문서 기본 틀, 사이드바 트리 읽기, 상용구 단축어 파일 이름(`*` 등 못 쓰는 글자) | **진짜 디스크**(임시 폴더를 만들고 끝나면 지움) |
+| `tests/electron/fileSystem.test.js` | 문서·폴더 이동, 이름 변경(이미 있는 이름은 거절), 새 문서 기본 틀, 사이드바 트리 읽기, 상용구 단축어 파일 이름(`*` 등 못 쓰는 글자) | **진짜 디스크**(임시 폴더를 만들고 끝나면 지움) |
 | `tests/electron/fileNameChars.test.js` | 못 쓰는 글자 9개의 전각 변환·왕복·제어 문자, 문서·폴더·분류·틀·자료·상용구 카테고리·이미지의 저장과 읽기(분류 계층 `/` 유지), 화면 쪽 연결 소스 점검 | **진짜 디스크**(임시 폴더) · 순수 함수 · 소스 검사 |
 | `tests/lib/tabRestore.test.js` | 탭 저장 글 만들기·읽기, 다른 작업 폴더·깨진 값, 없어진 문서 건너뛰기 | 순수 함수 |
 | `tests/store/tabRestore.test.js` | 시작 시 탭 복원(설정 끔, 없어진 문서, 이미 열린 탭, 저장 기록) | mockApi · 가짜 localStorage |
 | `tests/electron/restoreTabsMenu.test.js` | 설정 메뉴 "시작 시 탭 복원" 체크 상태·콜백 | 메뉴 정의 |
 | `tests/lib/docHistory.test.js` | 사본을 남길 조건(5분 간격·큰 삭제·같은 글), 사본 이름, 개수 한도, 상대 경로 | 순수 함수 |
 | `tests/electron/docHistory.test.js` | 저장 때 사본 생성·한도·되돌리기용 읽기·이름 바꾸기 따라가기·경로 탈출 막기 | 임시 폴더 |
+| `tests/lib/errorText.test.js` | 오류 안내에서 Electron 머리말 떼기 | 순수 함수 |
 | `tests/lib/dictText.test.js` | 사전 글에 넣기·지우기·고치기만 적용, 다른 줄 보존, 쓸 수 없는 값 거절 | 순수 함수 |
 | `tests/electron/dictStore.test.js` | 사전 저장: 사본(하루 1개, 최근 10개), 읽기·쓰기 실패 때 원본 보존, 통째로 덮는 통로 없음 | 임시 폴더 |
 | `tests/store/dictSafety.test.js` | 사전이 통째로 사라지던 버그 재현(읽는 중 등록, 폴더 전환, 다른 창, 수정 거절) | 임시 폴더 |
