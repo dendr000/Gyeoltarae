@@ -1,3 +1,5 @@
+import { parseDictLine } from '../../shared/dictText.js'
+
 // 고유명사 사전 — Alt+H 순환치환 (Galpi 프로젝트의 dictLocalDb.js를 그대로 포팅).
 // Galpi는 사전이 11만 건 이상이라 IndexedDB에 캐싱하고 비동기로 조회했지만, 결타래의
 // 사전은 워크스페이스 하나(개인 세계관 위키) 분량이라 전체를 메모리에 올려두고 동기적으로
@@ -13,13 +15,9 @@ const MAX_MATCH_LEN = 24
 export function parseDictText(text) {
   const map = new Map()
   for (const rawLine of (text ?? '').split(/\r?\n/)) {
-    const line = rawLine.trim()
-    if (!line) continue
-    const match = line.match(/^([^()]+)\(([^()]+)\)$/)
-    if (!match) continue
-    const word = match[1].trim()
-    const translation = match[2].trim()
-    if (!word || !translation) continue
+    const pair = parseDictLine(rawLine)
+    if (!pair) continue
+    const { word, translation } = pair
     if (!map.has(word)) map.set(word, [])
     map.get(word).push(translation)
   }

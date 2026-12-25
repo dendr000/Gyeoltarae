@@ -49,7 +49,7 @@ contextBridge.exposeInMainWorld('api', {
   ensureSnippet: (workspacePath, category, title) => ipcRenderer.invoke('snippets:ensure', workspacePath, category, title),
 
   readDict: (workspacePath) => ipcRenderer.invoke('dict:read', workspacePath),
-  writeDict: (workspacePath, text) => ipcRenderer.invoke('dict:write', workspacePath, text),
+  updateDict: (workspacePath, change) => ipcRenderer.invoke('dict:update', workspacePath, change),
 
   scanTemplates: (workspacePath) => ipcRenderer.invoke('templates:scan', workspacePath),
   ensureTemplate: (workspacePath, name) => ipcRenderer.invoke('templates:ensure', workspacePath, name),

@@ -85,7 +85,7 @@ describe('오류와 거절', () => {
   it('쓰기·삭제·이름 바꾸기 같은 것은 서버에 요청하지 않고 거절한다', async () => {
     const { fetchImpl, calls } = fakeServer(() => ({ result: 'x' }))
     const api = createHttpApi({ fetchImpl, getToken: () => 't' })
-    for (const name of ['writeFile', 'createFile', 'deleteFile', 'renameFile', 'moveFile', 'createFolder', 'writeDict', 'importImageData', 'getMobileToken', 'setMobileEnabled']) {
+    for (const name of ['writeFile', 'createFile', 'deleteFile', 'renameFile', 'moveFile', 'createFolder', 'updateDict', 'importImageData', 'getMobileToken', 'setMobileEnabled']) {
       await expect(api[name]('/w/a.md', 'x')).rejects.toThrow('읽을 수만')
     }
     expect(calls).toHaveLength(0)

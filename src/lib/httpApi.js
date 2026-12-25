@@ -40,7 +40,7 @@ const EVENT_NAMES = ['onWatchEvent', 'onSettingsChanged', 'onMenuOpenDocHistory'
 // 거절하는 것: 쓰기·삭제·이름 바꾸기·가져오기·상태 바꾸기 전부(+ 모바일 서버 관리).
 const REJECTED_NAMES = [
   'writeFile', 'createFile', 'deleteFile', 'renameFile', 'moveFile', 'createFolder', 'ensureCategoryPage', 'ensureDataEntry', 'writeAutoCategory', 'writeDefaultTemplate',
-  'writeFolderScaffold', 'ensureSnippet', 'writeDict', 'ensureTemplate', 'importImage', 'renameImage', 'importImageData',
+  'writeFolderScaffold', 'ensureSnippet', 'updateDict', 'ensureTemplate', 'importImage', 'renameImage', 'importImageData',
   'getMobileStatus', 'setMobileEnabled', 'setMobilePort', 'getMobileToken', 'newMobileToken', 'copyText',
 ]
 

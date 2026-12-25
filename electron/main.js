@@ -10,6 +10,7 @@ import { createWatchScheduler } from './watchScheduler.js'
 import { createWatchProcess } from './watchProcess.js'
 import { createSettingsMenu } from './settingsMenu.js'
 import { ensureStarterCommands } from './starterSnippets.js'
+import { updateDictFile } from './dictStore.js'
 import { listSnapshots, moveHistory, readSnapshot, snapshotNow, writeDocWithHistory } from './docHistory.js'
 import { createMobileAccess } from './mobileAccess.js'
 import { createWindowRegistry } from './windowRegistry.js'
@@ -43,7 +44,6 @@ import {
   ensureSnippet,
   DICT_DIR_NAME,
   readDictFile,
-  writeDictFile,
   TEMPLATES_DIR_NAME,
   scanTemplates,
   ensureTemplate,
@@ -734,8 +734,9 @@ ipcMain.handle('dict:read', (_event, workspacePath) => {
   return readDictFile(workspacePath)
 })
 
-ipcMain.handle('dict:write', (_event, workspacePath, text) => {
-  return writeDictFile(workspacePath, text)
+// 사전 전체를 받아 덮어쓰는 통로는 두지 않는다 — 넣고 뺄 것만 받아 디스크의 사전에 적용한다(dictStore.js).
+ipcMain.handle('dict:update', (_event, workspacePath, change) => {
+  return updateDictFile(workspacePath, change)
 })
 
 // --- IPC: templates (틀 — dedicated space, outside the workspace tree) ---

@@ -22,6 +22,11 @@ describe('normalizeDictPair', () => {
     expect(normalizeDictPair('동방', '東방')).toBeNull()
   })
 
+  it('괄호가 들어간 항목은 등록할 수 없다(파일 형식이 깨진다)', () => {
+    expect(normalizeDictPair('동방(구)', '東方')).toBeNull()
+    expect(normalizeDictPair('동방', '東方)')).toBeNull()
+  })
+
   it('빈 칸이면 null', () => {
     expect(normalizeDictPair('', '中')).toBeNull()
     expect(normalizeDictPair('중', '  ')).toBeNull()

@@ -9,12 +9,13 @@ export function hasHangul(text) {
 }
 
 // 입력한 한 쌍을 정리해 { word, translation } 으로 돌려준다. 한자 쪽을 먼저 쓴 경우(`東方(동방)`)는 순서를 바로잡는다.
-// 등록할 수 없으면 null: 빈 칸이거나 두 쪽 모두 한글(또는 바로잡은 뒤에도 한자/영문 쪽에 한글이 있음).
+// 등록할 수 없으면 null: 빈 칸이거나, 두 쪽 모두 한글(또는 바로잡은 뒤에도 한자/영문 쪽에 한글이 있음)이거나, 괄호가 들어 있음(파일의 `원문(한자)` 형식이 깨진다).
 export function normalizeDictPair(wordInput, translationInput) {
   let word = String(wordInput ?? '').trim()
   let translation = String(translationInput ?? '').trim()
   if (hasHangul(translation) && !hasHangul(word)) [word, translation] = [translation, word]
   if (!word || !translation) return null
   if (hasHangul(translation)) return null
+  if (/[()]/.test(word + translation)) return null
   return { word, translation }
 }

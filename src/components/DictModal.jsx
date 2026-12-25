@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAppStore } from '../store/useAppStore.js'
 import { getApi } from '../lib/api.js'
-import { hasHangul } from '../lib/dictEntry.js'
+import { hasHangul, normalizeDictPair } from '../lib/dictEntry.js'
 
 const MAX_RESULTS = 300
 
@@ -28,6 +28,7 @@ function searchDict(dictMap, query) {
 export function DictModal({ onClose, initialWord = '' }) {
   const bulkAddDictEntries = useAppStore((s) => s.bulkAddDictEntries)
   const deleteDictEntry = useAppStore((s) => s.deleteDictEntry)
+  const replaceDictEntry = useAppStore((s) => s.replaceDictEntry)
 
   // initialWord — Alt+Shift+H(한자 등록)로 열렸고 그 순간 에디터에 선택 영역이 있었을 때,
   // "원문" 칸을 미리 채워서 옴. 모달은 매번 새로 마운트되므로(App.jsx가 dictModalOpen일
@@ -55,6 +56,12 @@ export function DictModal({ onClose, initialWord = '' }) {
     setTranslation('')
   }
 
+  // 저장에 실패하면 친 글을 그대로 두고 알린다(사전 파일은 바뀌지 않은 상태다).
+  const showSaveError = (err) => {
+    console.error('Failed to save dictionary', err)
+    setFormError('사전을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요. 기존 사전은 그대로입니다.')
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!word.trim() || !translation.trim()) return
@@ -62,10 +69,19 @@ export function DictModal({ onClose, initialWord = '' }) {
       setFormError('한자/영문 칸에는 한글을 쓸 수 없습니다. 한자나 영문으로 적어 주세요.')
       return
     }
+    if (!normalizeDictPair(word, translation)) {
+      setFormError('괄호는 쓸 수 없습니다. 괄호를 빼고 적어 주세요.')
+      return
+    }
     setFormError('')
     getApi().refocusWindow?.()
-    if (editing) await deleteDictEntry(editing.word, editing.translation)
-    await bulkAddDictEntries(`${word.trim()}(${translation.trim()})`)
+    try {
+      if (editing) await replaceDictEntry(editing, word, translation)
+      else await bulkAddDictEntries(`${word.trim()}(${translation.trim()})`)
+    } catch (err) {
+      showSaveError(err)
+      return
+    }
     handleCancelEdit()
     if (results !== null) runSearch(searchInput)
   }
@@ -78,7 +94,12 @@ export function DictModal({ onClose, initialWord = '' }) {
 
   const handleDelete = async (entry) => {
     if (!window.confirm(`"${entry.word}(${entry.translation})" 항목을 삭제할까요?`)) return
-    await deleteDictEntry(entry.word, entry.translation)
+    try {
+      await deleteDictEntry(entry.word, entry.translation)
+    } catch (err) {
+      showSaveError(err)
+      return
+    }
     if (editing?.word === entry.word && editing?.translation === entry.translation) handleCancelEdit()
     if (results !== null) runSearch(searchInput)
   }
@@ -87,7 +108,14 @@ export function DictModal({ onClose, initialWord = '' }) {
     e.preventDefault()
     if (!bulkText.trim()) return
     getApi().refocusWindow?.()
-    const count = await bulkAddDictEntries(bulkText)
+    let count = 0
+    try {
+      count = await bulkAddDictEntries(bulkText)
+    } catch (err) {
+      showSaveError(err)
+      return
+    }
+    setFormError('')
     setBulkResult(count > 0 ? `${count}개 추가됨` : '추가된 항목 없음 (한자/영문 쪽에 한글이 있는 줄은 등록되지 않습니다)')
     if (count > 0) setBulkText('')
     if (results !== null) runSearch(searchInput)

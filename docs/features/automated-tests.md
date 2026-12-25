@@ -131,6 +131,9 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/electron/restoreTabsMenu.test.js` | 설정 메뉴 "시작 시 탭 복원" 체크 상태·콜백 | 메뉴 정의 |
 | `tests/lib/docHistory.test.js` | 사본을 남길 조건(5분 간격·큰 삭제·같은 글), 사본 이름, 개수 한도, 상대 경로 | 순수 함수 |
 | `tests/electron/docHistory.test.js` | 저장 때 사본 생성·한도·되돌리기용 읽기·이름 바꾸기 따라가기·경로 탈출 막기 | 임시 폴더 |
+| `tests/lib/dictText.test.js` | 사전 글에 넣기·지우기·고치기만 적용, 다른 줄 보존, 쓸 수 없는 값 거절 | 순수 함수 |
+| `tests/electron/dictStore.test.js` | 사전 저장: 사본(하루 1개, 최근 10개), 읽기·쓰기 실패 때 원본 보존, 통째로 덮는 통로 없음 | 임시 폴더 |
+| `tests/store/dictSafety.test.js` | 사전이 통째로 사라지던 버그 재현(읽는 중 등록, 폴더 전환, 다른 창, 수정 거절) | 임시 폴더 |
 | `tests/store/docHistory.test.js` | 가짜 api 이력, 되돌리기(현재 글도 사본으로) | mockApi |
 | `tests/electron/docHistoryWiring.test.js` | 저장·이름 바꾸기·메뉴·통로 연결 | 소스 점검 |
 | `tests/lib/brokenLinks.test.js` | 없는 문서·애매한 링크·#제목·다른 공간·link=·코드 안 제외, 문서 묶음, 511개 속도 | 순수 함수 |

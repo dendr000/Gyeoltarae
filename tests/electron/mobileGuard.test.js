@@ -135,7 +135,7 @@ describe('resolveReadArgs', () => {
 
   it('허용 채널 목록에 쓰기 채널이 하나도 없다', () => {
     for (const bad of ['file:write', 'file:create', 'file:delete', 'file:rename', 'file:move', 'dir:create', 'history:list', 'history:read', 'history:snapshotNow',
-      'categories:ensure', 'data:ensure', 'snippets:ensure', 'templates:ensure', 'images:import', 'images:rename', 'images:importData', 'dict:write',
+      'categories:ensure', 'data:ensure', 'snippets:ensure', 'templates:ensure', 'images:import', 'images:rename', 'images:importData', 'dict:update',
       'autocategory:write', 'defaulttemplate:write', 'folderscaffold:write', 'workspace:choose', 'window:refocus']) {
       expect(READ_CHANNELS.has(bad)).toBe(false)
       expect(resolveReadArgs(bad, [], ws)).toBeNull()

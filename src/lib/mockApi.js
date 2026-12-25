@@ -3,6 +3,7 @@
 // preload bridge. Backed by an in-memory tree so the UI is fully previewable
 // without a real filesystem/Electron shell.
 
+import { applyDictChange } from '../../shared/dictText.js'
 import { isSnapshotId, pickSnapshotsToPrune, shouldSnapshot, snapshotTimeMs, uniqueSnapshotId } from '../../shared/docHistory.js'
 import { createHttpApi } from './httpApi.js'
 import { clearStoredToken, getStoredToken, usesHttpApi } from './mobileMode.js'
@@ -133,7 +134,6 @@ const SNIPPETS_DIR_NAME = '.wikidesk-snippets'
 const AUTO_CATEGORY_FILE = '.wikidesk-auto-category.json' // electron/fileSystem.js 의 AUTO_CATEGORY_FILE_NAME 과 같다
 const FOLDER_SCAFFOLD_FILE = '.wikidesk-folder-scaffold.json' // electron/fileSystem.js 의 FOLDER_SCAFFOLD_FILE_NAME 과 같다
 const DEFAULT_TEMPLATE_FILE ='.wikidesk-default-template.json' // electron/fileSystem.js 의 DEFAULT_TEMPLATE_FILE_NAME 과 같다
-const DICT_DIR_NAME = '.wikidesk-dict'
 const TEMPLATES_DIR_NAME = '.wikidesk-templates'
 const IMAGES_DIR_NAME = '.wikidesk-images'
 const DOC_EXT = '.md'
@@ -455,9 +455,10 @@ export function createMockApi() {
     async readDict() {
       return sampleDictText
     },
-    async writeDict(workspacePath, text) {
+    async updateDict(_workspacePath, change) {
+      const { text, added, removed } = applyDictChange(sampleDictText, change)
       sampleDictText = text
-      return `${workspacePath}/${DICT_DIR_NAME}/사전.txt`
+      return { added, removed }
     },
     async scanTemplates(workspacePath) {
       const prefix = `${workspacePath}/${TEMPLATES_DIR_NAME}/`

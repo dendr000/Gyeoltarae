@@ -544,13 +544,6 @@ export function readDictFile(workspacePath) {
   return fs.readFileSync(filePath, 'utf-8')
 }
 
-export function writeDictFile(workspacePath, text) {
-  const filePath = dictFilePath(workspacePath)
-  fs.mkdirSync(path.dirname(filePath), { recursive: true })
-  fs.writeFileSync(filePath, text, 'utf-8')
-  return filePath
-}
-
 export function templatesDirPath(workspacePath) {
   return path.join(workspacePath, TEMPLATES_DIR_NAME)
 }

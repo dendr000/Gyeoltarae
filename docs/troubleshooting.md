@@ -24,6 +24,12 @@
 
 - 표 편집기에서 Tab 을 누르면 오른쪽에 셀이 있는데도 바로 아래 행으로 내려감 (2026-10-07)
 
+## 사전
+
+파일: [`troubleshooting/dict.md`](troubleshooting/dict.md) — 사전 등록·수정·저장에서 생긴 문제
+
+- 앱을 켠 직후 사전 항목을 등록하면 기존 사전이 통째로 사라짐 (2026-12-25, 검수에서 발견)
+
 ## 상용구·추천
 
 파일: [`troubleshooting/snippets.md`](troubleshooting/snippets.md) — 상용구 등록·저장·추천 팝업에서 생긴 문제

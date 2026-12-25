@@ -642,9 +642,8 @@ export const useAppStore = create((set, get) => ({
   // 돋보기(마우스 휠 클릭) 크기: small·normal·large·xlarge. 기본 보통. 메인의 config.json 사본(메뉴 "설정" > "돋보기 크기").
   magnifierSize: 'normal',
   lineMarks: {},
-  // 고유명사 사전(.wikidesk-dict/사전.txt) 원문 그대로 + Alt+H 순환치환용으로
-  // 미리 파싱해 둔 Map<원문, 한자[]> — 둘 다 rebuildIndexes에서 같이 채워짐.
-  dictText: '',
+  // 고유명사 사전(.wikidesk-dict/사전.txt)을 Alt+H 순환치환용으로 미리 파싱해 둔
+  // Map<원문, 한자[]> — rebuildIndexes·reloadDict 에서 채워짐. 읽기 전용 사본이다.
   dictMap: new Map(),
   // { title, fields, confirmLabel? } when a PromptModal should be showing —
   // see requestPrompt/resolvePrompt. Electron never implements
@@ -1118,11 +1117,8 @@ export const useAppStore = create((set, get) => ({
     }
 
     // 고유명사 사전 — one flat file, re-read fresh from disk every rebuild
-    // same as everything else here (the ~800ms autosave debounce means this
-    // is never more than momentarily behind whatever's actually being typed
-    // into it — see saveOpenFile's dict branch).
-    const dictText = await api.readDict(workspacePath)
-    const dictMap = parseDictText(dictText)
+    // same as everything else here. 화면에서 찾고 순환 치환하는 데만 쓴다(저장은 bulkAddDictEntries 의 설명 참고).
+    const dictMap = parseDictText(await api.readDict(workspacePath))
 
     // Images carry their own content (a data URL) straight from scanImages
     // rather than a separate per-entry readFile pass — there's no text body
@@ -1137,7 +1133,7 @@ export const useAppStore = create((set, get) => ({
     // 폴더 범위 영어 단어 색인 — 추천이 켜져 있을 때만 만든다(문서 전체를 한 번 훑는 계산이라서).
     const scopeWordIndex = get().scopeWordSuggestEnabled ? buildScopeWordIndex(searchIndex, workspacePath) : null
     // 상용구를 뺀 나머지 색인을 먼저 내보낸다 — 상용구가 수천 개여서 오래 걸려도 검색·문서 링크·분류 같은 것은 바로 쓸 수 있다.
-    set({ categoryIndex, dataIndex, templateIndex, searchIndex, docIndex, imageIndex, dictText, dictMap, scopeWordIndex })
+    set({ categoryIndex, dataIndex, templateIndex, searchIndex, docIndex, imageIndex, dictMap, scopeWordIndex })
 
     // 상용구 — same shape as 자료 above, keyed by "카테고리/제목" (a title
     // can legitimately repeat across different categories).
@@ -1361,59 +1357,56 @@ export const useAppStore = create((set, get) => ({
   // 여러 줄 붙여넣으면 파싱해서 기존 사전 파일 끝에 추가함(단일 등록도 한 줄짜리 텍스트로
   // 이 함수를 그대로 호출). 한글이 아닌 쪽과 한글인 쪽을 자동 판별해서 순서를 바로잡음(예:
   // "東方(동방)"처럼 한자를 먼저 썼어도 word=동방/translation=東方으로 정정됨). 이미 있는
-  // (원문,한자) 쌍은 건너뜀(중복 등록 방지). rebuildIndexes가 항상 dictText를 최신으로
-  // 유지해 두므로(사전은 더 이상 메인 에디터로 "열어서" 편집하는 대상이 아님 — 항목이
-  // 10만 개를 넘어가면 그 방식은 매 입력마다 문서 전체를 다시 렌더링/파싱하느라 앱이
-  // 멈추는 수준으로 느려짐, 아래 DictModal 참고) 디스크를 다시 읽지 않고 그대로 이어 붙임.
+  // (원문,한자) 쌍은 건너뜀(중복 등록 방지). 화면의 dictMap 은 아직 비었거나 낡았을 수 있으므로
+  // 저장에는 쓰지 않는다 — 넣을 것만 보내고, 중복 확인과 쓰기는 디스크의 사전을 기준으로 한다(electron/dictStore.js).
   async bulkAddDictEntries(rawText) {
-    const api = getApi()
-    const { workspacePath, dictText } = get()
+    const { workspacePath } = get()
     if (!workspacePath) return 0
-
-    const dictMapNow = parseDictText(dictText)
-    const lines = rawText.split('\n')
-    const newLines = []
-    let count = 0
-    for (const raw of lines) {
-      const line = raw.trim()
-      if (!line) continue
-      const match = line.match(/^([^()]+)\(([^()]+)\)$/)
+    const add = []
+    for (const line of rawText.split('\n')) {
+      const match = line.trim().match(/^([^()]+)\(([^()]+)\)$/)
       if (!match) continue
       // 한글이 아닌 쪽이 한자/영문 칸이 되도록 순서를 바로잡고, 한자/영문 쪽에 한글이 남으면(`중(중)`) 등록하지 않는다(lib/dictEntry.js).
       const pair = normalizeDictPair(match[1], match[2])
-      if (!pair) continue
-      const { word, translation } = pair
-      const existingTranslations = dictMapNow.get(word) ?? []
-      if (existingTranslations.includes(translation)) continue
-      existingTranslations.push(translation)
-      dictMapNow.set(word, existingTranslations)
-      newLines.push(`${word}(${translation})`)
-      count += 1
+      if (pair) add.push(pair)
     }
-
-    if (count === 0) return 0
-
-    const separator = dictText && !dictText.endsWith('\n') ? '\n' : ''
-    const newText = dictText + separator + newLines.join('\n') + '\n'
-    await api.writeDict(workspacePath, newText)
-    await get().rebuildIndexes()
-    return count
+    if (add.length === 0) return 0
+    const { added } = await getApi().updateDict(workspacePath, { add })
+    await get().reloadDict()
+    return added
   },
 
   // 사전 항목 하나 삭제 — 같은 (원문,한자) 쌍을 가진 줄을 파일에서 제거. 동음이의어라
   // 같은 원문에 여러 줄이 있을 수 있으므로 원문만으로는 안 되고 반드시 한자/번역까지 같이
   // 봐야 그 줄 하나만 정확히 지울 수 있음.
   async deleteDictEntry(word, translation) {
-    const api = getApi()
-    const { workspacePath, dictText } = get()
+    const { workspacePath } = get()
     if (!workspacePath) return
-    const target = `${word}(${translation})`
-    const newText = dictText
-      .split('\n')
-      .filter((line) => line.trim() !== target)
-      .join('\n')
-    await api.writeDict(workspacePath, newText)
-    await get().rebuildIndexes()
+    await getApi().updateDict(workspacePath, { remove: { word, translation } })
+    await get().reloadDict()
+  },
+
+  // 사전 항목 하나 고치기 — 지우기와 넣기를 한 번에 보내서, 새 값이 거절되면 원래 항목도 그대로 남는다.
+  // 새 값을 등록할 수 없으면(lib/dictEntry.js) false.
+  async replaceDictEntry(entry, word, translation) {
+    const { workspacePath } = get()
+    const pair = normalizeDictPair(word, translation)
+    if (!workspacePath || !pair) return false
+    await getApi().updateDict(workspacePath, { remove: { word: entry.word, translation: entry.translation }, add: [pair] })
+    await get().reloadDict()
+    return true
+  },
+
+  // 사전만 디스크에서 다시 읽는다(문서·상용구 색인은 사전과 상관없다). 읽는 사이 작업 폴더가 바뀌었으면 버린다.
+  // 저장이 끝난 뒤에 부르므로, 여기서 실패해도 "저장 실패"로 알리지 않는다(화면의 사본만 다음 색인 때까지 옛것이다).
+  async reloadDict() {
+    const { workspacePath } = get()
+    try {
+      const dictMap = parseDictText(await getApi().readDict(workspacePath))
+      if (get().workspacePath === workspacePath) set({ dictMap })
+    } catch (err) {
+      console.error('Failed to reload dictionary', err)
+    }
   },
 
   // Opens a template (틀): loads it for editing if a real file exists yet,
