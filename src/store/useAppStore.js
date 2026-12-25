@@ -566,6 +566,30 @@ function rewriteCategoryPrefix(content, oldCategoryName, newCategoryName) {
   })
 }
 
+// 폴더 이름을 바꾸거나 옮긴 뒤 그 문서들의 분류를 새 이름으로 고친다. 열린 탭의 글도 함께 고친다(안 그러면 그 탭이 저장되면서 옛 분류로 되돌린다).
+// 폴더는 이미 바뀌었으므로, 고치지 못한 문서가 있어도 멈추지 않고 나머지를 마친 뒤 알린다.
+async function retagDocs(paths, oldName, newName) {
+  if (!oldName || !newName || oldName === newName) return
+  const api = getApi()
+  const retag = (text) => rewriteCategoryPrefix(text, oldName, newName)
+  const failed = []
+  for (const path of paths) {
+    try {
+      await saving.saveDoc(path) // 저장 중이던 새 글을 아래에서 읽은 옛 글로 덮지 않게
+      const content = await api.readFile(path)
+      const updated = retag(content)
+      if (updated !== content) await api.writeFile(path, updated)
+      useAppStore.setState((s) => syncRewrittenDocs(s, new Map([[path, updated]]), retag))
+    } catch (err) {
+      console.error('분류를 고치지 못했습니다', path, err)
+      failed.push(basename(path).replace(/\.md$/i, ''))
+    }
+  }
+  if (failed.length === 0) return
+  const more = failed.length > 1 ? ` 외 ${failed.length - 1}개` : ''
+  useAppStore.getState().showNotice(`"${failed[0]}"${more} 문서의 분류를 "${newName}" 으로 바꾸지 못했습니다. 문서를 열어 직접 고쳐 주세요.`)
+}
+
 // 시작 복원이 끝나 탭 목록 저장을 시작해도 되는지. 시작 중(initWorkspace)에만 false 로 둔다.
 let tabsPersistReady = true
 
@@ -2047,24 +2071,12 @@ export const useAppStore = create((set, get) => ({
     })
     await get().refreshTree()
     if (oldCategoryName) {
-      const newCategoryName = categoryNameForPath(newPath)
-      if (newCategoryName && newCategoryName !== oldCategoryName) {
-        const node = findNodeByPath(get().tree, newPath)
-        for (const file of flattenFiles(node?.children ?? [])) {
-          const content = await api.readFile(file.path)
-          const updated = rewriteCategoryPrefix(content, oldCategoryName, newCategoryName)
-          if (updated !== content) await api.writeFile(file.path, updated)
-        }
-      }
+      const files = flattenFiles(findNodeByPath(get().tree, newPath)?.children ?? [])
+      await retagDocs(files.map((file) => file.path), oldCategoryName, categoryNameForPath(newPath))
     }
     // '00 <주인공 이름>' 문서의 이름이 바뀌면(주인공 폴더 이름을 바꿔 따라온 경우 포함) 그 문서의 주인공 분류도 새 이름으로 바꾼다.
     if (oldProtagonistCategory) {
-      const newProtagonistCategory = protagonistCategoryName(dirnameOf(newPath), basename(newPath))
-      if (newProtagonistCategory && newProtagonistCategory !== oldProtagonistCategory) {
-        const content = await api.readFile(newPath)
-        const updated = rewriteCategoryPrefix(content, oldProtagonistCategory, newProtagonistCategory)
-        if (updated !== content) await api.writeFile(newPath, updated)
-      }
+      await retagDocs([newPath], oldProtagonistCategory, protagonistCategoryName(dirnameOf(newPath), basename(newPath)))
     }
     // 작품 폴더 바로 밑 폴더의 이름을 바꾸면, 같은 작품 폴더 밑 '등장인물/00 <이전 이름>'
     // 문서가 있을 때 그 문서도 같이 따라가서 이름이 바뀜 — 그 문서가 정확히 그 폴더가 대표하는
@@ -2113,15 +2125,8 @@ export const useAppStore = create((set, get) => ({
     })
     await get().refreshTree()
     if (oldCategoryName) {
-      const newCategoryName = categoryNameForPath(newPath)
-      if (newCategoryName && newCategoryName !== oldCategoryName) {
-        const node = findNodeByPath(get().tree, newPath)
-        for (const file of flattenFiles(node?.children ?? [])) {
-          const content = await api.readFile(file.path)
-          const updated = rewriteCategoryPrefix(content, oldCategoryName, newCategoryName)
-          if (updated !== content) await api.writeFile(file.path, updated)
-        }
-      }
+      const files = flattenFiles(findNodeByPath(get().tree, newPath)?.children ?? [])
+      await retagDocs(files.map((file) => file.path), oldCategoryName, categoryNameForPath(newPath))
     }
     await get().rebuildIndexes()
     if (linkBefore) return get().applyDocLinkUpdate(linkBefore.oldIndex, collectDocMoves(linkBefore.tree, filePath, newPath, type))
