@@ -1,10 +1,11 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // App 의 전역 키 처리: Ctrl+Alt+←/→ 로 지금 열린(활성) 탭을 옮긴다(소스 점검). 실제 키 입력은 실제 창에서 확인한다(docs/features/tab-reorder.md).
 const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8')
-const pane = readFileSync(new URL('../../src/components/EditorPane.jsx', import.meta.url), 'utf8')
+const pane = readEditorSource()
 
 describe('App 의 활성 탭 옮기기', () => {
   it('activeTabMoveKey 로 판별해 활성 탭을 moveTab 으로 옮기고 기본 동작을 막는다', () => {

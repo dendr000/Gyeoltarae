@@ -56,7 +56,7 @@
 | `src/lib/shortcuts.js` | 기능 목록·기본 키, 이벤트 -> 조합 글(`eventToCombo`), 일치 판별(`matchesShortcut`), 규칙 검사(`validateCombo`), 충돌 찾기(`findConflict`), 저장된 글 읽기(`parseShortcutOverrides`), 화면 표기(`comboLabel`) — 순수 함수 |
 | `src/store/settings.js` | `shortcuts`(합친 키)·`shortcutOverrides`(바꾼 키), `setShortcut`·`resetShortcut`·`resetAllShortcuts`, 저장 |
 | `src/components/ShortcutSettingsModal.jsx` | 설정 창(키 입력 받기, 안내, 충돌 확인) |
-| `src/App.jsx`, `src/components/EditorPane.jsx` | 키 처리가 `shortcuts` 의 현재 키로 판단 |
+| `src/App.jsx`, `src/components/editor/editorKeyDown.js` | 키 처리가 `shortcuts` 의 현재 키로 판단 |
 | `src/lib/{lineMove,tabOrder,newDocShortcut,sidebarShortcut,modeShortcut}.js` | 각 기능의 판별 함수(바꾼 키를 인자로 받고, 없으면 기본 키) |
 | `electron/settingsMenu.js`, `electron/main.js`, `electron/preload.cjs` | 메뉴 "단축키…" -> 화면에 알림 |
 | `tests/lib/shortcuts.test.js`, `tests/store/shortcutSettings.test.js`, `tests/components/shortcutSettingsModal.test.js`, `tests/electron/shortcutMenu.test.js` | 규칙·스토어·창·메뉴 시험 |

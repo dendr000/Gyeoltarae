@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { findAllMatches, findKeyAction, isMatchCurrent, nearestMatchIndex, offsetToLineColumn, replaceAllEdit } from '../../src/lib/docFind.js'
 import { readAppCss } from '../helpers/appCss.js'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // 문서 찾기·바꾸기(Ctrl+F / Ctrl+Shift+F)의 규칙. 찾을 내용·바꿀 내용에 줄바꿈을 넣을 수 있다(Shift+Enter, 여러 줄 붙여 넣기).
 // 화면(textarea)과 분리한 순수 함수라서 시험할 수 있다. 편집창의 글(textarea.value)은 줄바꿈이 항상 "\n" 하나다.
@@ -236,7 +237,7 @@ describe('findKeyAction: 찾기 바 입력칸의 키', () => {
 describe('소스 점검: 찾기 바와 편집기 연결', () => {
   const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
   const bar = read('src/components/FindReplaceBar.jsx')
-  const pane = read('src/components/EditorPane.jsx')
+  const pane = readEditorSource()
 
   it('찾기·바꾸기 칸이 여러 줄을 받는 textarea(늘어나는 입력칸)이고 한 줄 input 은 없다', () => {
     expect((bar.match(/<textarea/g) ?? []).length).toBe(1) // 늘어나는 입력칸 하나를

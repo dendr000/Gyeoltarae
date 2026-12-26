@@ -62,7 +62,7 @@ export function isInCodeFenceAt(value, pos) {
 
 // 커서가 "언어 이름이 적힌 코드블록"(```sql, ```MySQL, ```자바스크립트 ...) 안에 있는가. 언어가 없는
 // ``` 블록(그냥 글자일 수 있음)과 여는 줄 자신, 닫힌 뒤는 아니다. 에디터가 이 안에서는 상용구 추천
-// 팝업을 설정과 상관없이 켜는 데 쓴다(EditorPane.jsx 의 updateSnippetSuggest).
+// 팝업을 설정과 상관없이 켜는 데 쓴다(components/editor/useSnippetSuggest.js 의 updateSnippetSuggest).
 export function isInLanguageCodeFenceAt(value, pos) {
   const lines = linesBeforeCursorLine(value, pos)
   const open = openCodeFenceAt(lines, lines.length)

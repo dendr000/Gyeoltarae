@@ -31,7 +31,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/asteriskPair.js` | 별표를 칠 때 무엇을 할지(`asteriskPairEdit`)와 "AI챗 폴더 안" 판정(`isAiChatDoc`) — 순수 함수 |
-| `src/components/EditorPane.jsx` | 키를 받아 결과를 편집창에 적용, 방금 짝을 만든 자리 기억(`asteriskFreshRef`) |
+| `src/components/editor/editorKeyDown.js` | 키를 받아 결과를 편집창에 적용, 방금 짝을 만든 자리 기억(`asteriskFreshRef`) |
 | `tests/lib/asteriskPair.test.js`, `tests/components/editorAsterisk.test.js` | 규칙·연결 시험 |
 
 기존 자동 괄호(`( [ ' " < {`)는 모든 폴더에서 그대로 동작하고, 별표는 그 목록에 넣지 않았다(폴더 한정이므로).

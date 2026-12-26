@@ -44,7 +44,7 @@
 
 - `electron/fileSystem.js` — `ensureSnippet`(충돌 피하기), `encodeSnippetFileName`/`decodeSnippetFileName`(인코딩·복원).
 - `src/lib/snippetMatch.js` — 에디터의 상용구 찾기 규칙(`findExactSnippetMatch`: 대소문자 구분, `findSnippetQuery`: 추천 팝업).
-- `src/components/EditorPane.jsx` — 위 함수를 부르는 얇은 연결부.
+- `src/components/editor/useSnippetSuggest.js` — 위 함수를 부르는 얇은 연결부.
 - 테스트: `tests/electron/snippetCase.test.js`(실제 디스크), `tests/lib/snippetMatch.test.js`.
 
 ## 알려진 한계

@@ -1,5 +1,4 @@
 // Copyright (c) dendr000. MIT License.
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { normalizeTypewriterZone } from '../../shared/typewriterZone.js'
 import {
@@ -9,6 +8,7 @@ import {
   typewriterScrollTop,
   zoneRatio,
 } from '../../src/lib/typewriterScroll.js'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // 타자기 스크롤: 글을 쓰는 줄(커서)이 편집창의 고른 높이(세로 5등분 중 한 구역의 한가운데)에 머물도록 편집창을 스크롤한다.
 // 구역 1 = 맨 위쪽, 구역 2 = 위쪽, 구역 3 = 가운데, 구역 4 = 아래쪽, 구역 5 = 맨 아래쪽, 0 = 끔(기본).
@@ -121,7 +121,7 @@ describe('isTypewriterNavKey (커서를 옮기는 키)', () => {
 })
 
 describe('소스 점검: 편집기에 연결됐다', () => {
-  const pane = readFileSync(new URL('../../src/components/EditorPane.jsx', import.meta.url), 'utf8')
+  const pane = readEditorSource()
 
   it('설정값(typewriterZone)을 스토어에서 읽는다', () => {
     expect(pane).toMatch(/useAppStore\(\(s\) => s\.typewriterZone\)/)

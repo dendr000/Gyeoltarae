@@ -51,7 +51,7 @@
 | `electron/preload.cjs` | 화면에 `getSettings` / `onSettingsChanged` 노출 |
 | `src/store/settings.js` | `sortFlip` 상태와 `initSettings`(시작할 때 읽고 변경 알림을 구독) |
 | `src/lib/lineSort.js`, `src/lib/blockSort.js` | `{ flip }` 옵션 — 꺼지면 오름차순만, 켜지면 이미 오름차순일 때 내림차순 |
-| `src/components/EditorPane.jsx` | 두 단축키에 설정값(`flip`)을 넘김 |
+| `src/components/editor/editorKeyDown.js` | 두 단축키에 설정값(`flip`)을 넘김 |
 | `tests/electron/sortSetting.test.js` | 메뉴 항목(정렬 뒤집기·타자기 구역 선택), 스토어, 연결 소스 점검 |
 
 ## 용어 설명 (초보자용)

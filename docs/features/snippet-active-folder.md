@@ -29,7 +29,7 @@
 - `src/lib/snippetScope.js` — 범위 규칙 순수 함수(`selectActiveSnippets`, `nextFolderAfterClose`).
 - `src/store/snippets.js` — `activeSnippetFolder`, `snippetResetFolderOnClose`, `setActiveSnippetFolder`, `setSnippetResetFolderOnClose`, 그리고 닫을 때 복귀하는 `closeSnippetModal`. 저장 키는 `wikidesk-snippet-active-folder`, `wikidesk-snippet-reset-folder-on-close`.
 - `src/components/SnippetModal.jsx` — 폴더 선택을 스토어에 연결, 체크박스.
-- `src/components/EditorPane.jsx` — 활성 범위의 상용구만 감지에 사용.
+- `src/components/editor/useSnippetSuggest.js` — 활성 범위의 상용구만 감지에 사용.
 - `src/components/SnippetSidebar.jsx` — 범위 표시.
 - 테스트: `tests/lib/snippetScope.test.js`, `tests/store/modals.test.js`.
 

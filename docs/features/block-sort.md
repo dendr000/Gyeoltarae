@@ -57,7 +57,7 @@
 |---|---|
 | `src/lib/blockSort.js` | 묶음 나누기, 비교, 번호 제자리 유지를 계산하는 순수 함수 |
 | `src/lib/lineSort.js` | 줄 정렬 + 두 정렬이 함께 쓰는 선택 줄 꺼내기·비교 규칙 |
-| `src/components/EditorPane.jsx` | Ctrl+Shift+` 키를 받아 결과를 입력칸에 적용 |
+| `src/components/editor/editorKeyDown.js` | Ctrl+Shift+` 키를 받아 결과를 입력칸에 적용 |
 | `tests/lib/blockSort.test.js` | 묶음 나누기·표시 무시·번호 유지·빈 줄·범위·CRLF 30개 + 연결 확인 2개 |
 
 ## 용어 설명 (초보자용)

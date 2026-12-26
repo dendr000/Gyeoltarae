@@ -1,9 +1,9 @@
 // Copyright (c) dendr000. MIT License.
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // 문서 편집기의 숫자패드 Enter -> [br] 입력(소스 점검). 실제 키 입력은 실제 창에서 확인한다(docs/features/br-shortcut.md).
-const pane = readFileSync(new URL('../../src/components/EditorPane.jsx', import.meta.url), 'utf8')
+const pane = readEditorSource()
 
 describe('EditorPane 의 숫자패드 Enter', () => {
   it('isNumpadEnterKey 로 판단해 선택 범위(없으면 커서 자리)에 [br] 을 넣는다', () => {

@@ -21,7 +21,7 @@
 - 한글 조합 중(글자를 확정하기 전)에는 건드리지 않는다.
 - 상용구·파일 추천 팝업이 떠 있을 때의 Enter 확정은 그대로이고, 숫자패드 Enter 도 같은 확정으로 쓰인다(팝업 처리가 먼저다).
 - 조합키(Shift·Ctrl·Alt)가 든 숫자패드 Enter 는 해당하지 않는다.
-- 규칙은 `src/lib/numpadEnter.js`(`isNumpadEnterKey`), 입력은 `EditorPane.jsx` 의 `handleKeyDown` 에서 `replaceRange` 로 한다.
+- 규칙은 `src/lib/numpadEnter.js`(`isNumpadEnterKey`), 입력은 `components/editor/editorKeyDown.js` 의 `handleKeyDown` 에서 `replaceRange` 로 한다.
 
 ## Fn+Enter 에 대하여
 
@@ -37,7 +37,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/numpadEnter.js` | 숫자패드 Enter 판단(순수 함수) |
-| `src/components/EditorPane.jsx` | 키 처리, `[br]` 입력 |
+| `src/components/editor/editorKeyDown.js` | 키 처리, `[br]` 입력 |
 | `tests/lib/numpadEnter.test.js`, `tests/components/editorBrKey.test.js` | 판단 규칙, 연결·처리 순서 시험 |
 
 ## 용어 설명 (초보자용)

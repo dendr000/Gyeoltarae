@@ -1,9 +1,9 @@
 // Copyright (c) dendr000. MIT License.
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // 문서 편집기의 Alt+↑/↓ 줄 이동 연결(소스 점검). 실제 키 입력은 실제 창에서 확인한다(docs/features/line-move.md).
-const pane = readFileSync(new URL('../../src/components/EditorPane.jsx', import.meta.url), 'utf8')
+const pane = readEditorSource()
 
 describe('EditorPane 의 줄 이동', () => {
   it('isLineMoveKey(nativeEvent)로 판별하고 moveLinesEdit 결과를 replaceRange 로 적용한다 (되돌리기가 이어진다)', () => {

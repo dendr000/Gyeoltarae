@@ -47,7 +47,7 @@ SELECT * FROM t WHERE id = 1;|     ← 복제된 줄, 커서는 같은 열로 �
 ## 구현 위치
 
 - `src/lib/lineDuplicate.js` — 복제 계산(`duplicateLinesEdit`). 코드블록 안/밖 상태는 `src/lib/codeFence.js` 의 `openCodeFenceAt` 으로 복제할 줄들의 앞과 뒤에서 비교한다.
-- `src/components/EditorPane.jsx` — Ctrl+D 키 처리. 안쪽 글은 `execCommand('insertText')` 로 넣어서 되돌리기가 이어진다.
+- `src/components/editor/editorKeyDown.js` — Ctrl+D 키 처리. 안쪽 글은 `execCommand('insertText')` 로 넣어서 되돌리기가 이어진다.
 - 테스트: `tests/lib/lineDuplicate.test.js`. 화면 동작은 실제 키 이벤트로 확인했다(문단·표 줄·코드블록 안 복제, 한글 키값, ``` 줄은 변화 없음).
 
 ## 알려진 한계

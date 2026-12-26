@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createSettingsMenu } from '../../electron/settingsMenu.js'
 import { freshStore } from '../helpers/store.js'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // 메뉴 "설정" > "제목 강조": 편집 모드에서 제목 줄(=제목=)에 배경을 얹어 강조할지. 기본은 켜짐(지금까지의 동작)이고, 끄면 제목 줄도
 // 일반 줄처럼 보인다(줄 여백의 점으로 직접 강조한 줄은 그대로). 메뉴는 메인 프로세스, 값은 userData 의 config.json, 화면은 IPC 로 알림을 받는다.
@@ -87,7 +88,7 @@ describe('스토어의 headingHighlight', () => {
 
 describe('소스 점검: 메인·편집기 연결', () => {
   const main = read('electron/main.js')
-  const pane = read('src/components/EditorPane.jsx')
+  const pane = readEditorSource()
 
   it('메인이 저장된 값을 읽고(꺼짐 false 만 꺼짐), 바꾸면 저장하고 알린다', () => {
     expect(main).toMatch(/headingHighlight: config\.headingHighlight !== false/)

@@ -90,5 +90,5 @@ node scripts/install-snippet-pack.mjs commands --workspace D:\WikiDesk
 - `electron/starterSnippets.js` — 새 워크스페이스를 열 때 자동으로 넣는 규칙(`ensureStarterCommands`), `electron/main.js` 의 `offerStarterCommands` 가 부른다.
 - `src/lib/snippetExpansion.js` — 본문 해석(`parseSnippetContent`: `{#}`·`{!이름}`), Tab 자리 이동(`nextStop`, `shiftStops`).
 - `src/lib/snippetLanguage.js`(`isSlashCommand`, 코드블록에서 제외), `src/lib/snippetMatch.js`(`/` 는 단어 시작에서만 찾기).
-- `src/components/EditorPane.jsx` — 펼치기(`commitSnippetExpansion`), Tab 자리 따라가기(`trackSnippetStops`), 동작 연결(`snippetActionsRef`), 추천 팝업이 꺼져 있어도 `/` 명령은 띄우기(`updateSnippetSuggest`).
+- `src/components/editor/useSnippetSuggest.js` — 펼치기(`commitSnippetExpansion`), Tab 자리 따라가기(`trackSnippetStops`), 동작 연결(`snippetActionsRef`), 추천 팝업이 꺼져 있어도 `/` 명령은 띄우기(`updateSnippetSuggest`).
 - 테스트: `tests/lib/snippetExpansion.test.js`, `tests/lib/snippetLanguage.test.js`(슬래시 규칙), `tests/scripts/commandsPack.test.js`.

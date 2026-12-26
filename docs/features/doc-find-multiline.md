@@ -51,7 +51,7 @@
 |---|---|
 | `src/lib/docFind.js` | 찾기 계산(`findAllMatches`·`nearestMatchIndex`), 모두 바꾸기를 한 번의 편집으로(`replaceAllEdit`), 입력칸 키 규칙(`findKeyAction`), 위치 -> 줄·칸(`offsetToLineColumn`), 표시 유효성(`isMatchCurrent`) |
 | `src/components/FindReplaceBar.jsx` | 찾기·바꾸기 칸(늘어나는 여러 줄 입력칸), 키 처리 |
-| `src/components/EditorPane.jsx` | 찾기 동작 연결, 현재 찾은 글을 배경판에 칠하기(`find-current`), 바꾼 뒤 포커스 복원 |
+| `src/components/editor/useFindBar.js` | 찾기 동작 연결, 현재 찾은 글을 배경판에 칠하기(`find-current`), 바꾼 뒤 포커스 복원 |
 | `src/styles/editor-toolbar.css` | `::highlight(find-current)` 색, 입력칸 모양 |
 | `tests/lib/docFind.test.js` | 위 규칙 시험(줄바꿈 포함) + 연결 소스 점검 |
 

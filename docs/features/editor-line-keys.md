@@ -93,7 +93,7 @@ cc]                         cc            cc
 | `src/lib/lineIndent.js` | 여러 줄 들여쓰기·내어쓰기와 선택 위치 보정 (`indentLinesEdit`) |
 | `src/lib/listContinue.js` | 목록 이어쓰기·빈 항목 제거 (`listContinueEdit`) |
 | `src/lib/indentUnit.js` | 들여쓰기 한 칸 = 공백 4칸 상수 (Tab·들여쓰기가 함께 사용) |
-| `src/components/EditorPane.jsx` | `handleKeyDown` 에서 위 함수를 호출하고 `replaceRange` 로 반영 |
+| `src/components/editor/editorKeyDown.js` | `handleKeyDown` 에서 위 함수를 호출하고 `replaceRange` 로 반영 |
 | `tests/lib/lineEdge.test.js`, `lineIndent.test.js`, `listContinue.test.js` | 단위 시험 43개 |
 
 ## 알려진 한계

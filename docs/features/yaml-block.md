@@ -31,5 +31,5 @@
 |---|---|
 | `src/lib/yamlEdit.js` | yml 블록 판정, Enter·Backspace 규칙 |
 | `src/lib/lineIndent.js` | 줄 들여쓰기·내어쓰기(칸 수를 인자로 받음) |
-| `src/components/EditorPane.jsx` | 키 입력에서 위 규칙을 부름 |
+| `src/components/editor/editorKeyDown.js` | 키 입력에서 위 규칙을 부름 |
 | `tests/lib/yamlEdit.test.js` | 시험 |

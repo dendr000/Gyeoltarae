@@ -2,10 +2,11 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readAppCss } from '../helpers/appCss.js'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // 편집 모드의 각주 색 구분과 각주 편집 상자가 편집기에 연결돼 있는지 지킨다(화면 자체는 실제 창에서 확인한다).
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
-const editor = read('src/components/EditorPane.jsx')
+const editor = readEditorSource()
 const box = read('src/components/FootnoteEditBox.jsx')
 const css = readAppCss()
 

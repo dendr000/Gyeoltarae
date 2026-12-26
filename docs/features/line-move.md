@@ -43,7 +43,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/lineMove.js` | 줄 이동 규칙(`moveLinesEdit`)과 키 판별(`isLineMoveKey`) — 순수 함수 |
-| `src/components/EditorPane.jsx` | 키 처리, `replaceRange` 로 적용, 선택·커서 복원 |
+| `src/components/editor/editorKeyDown.js` | 키 처리, `replaceRange` 로 적용, 선택·커서 복원 |
 | `tests/lib/lineMove.test.js`, `tests/components/editorLineMove.test.js` | 규칙·연결 시험 |
 
 ## 확인한 것 (실제 Electron 창, 실제 키 입력)

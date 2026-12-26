@@ -95,7 +95,7 @@ function buildCellMarkup(cell, isHeaderRow) {
   let inner = sanitizeCell(cell.text.trim())
   // isHeaderRow (row 0 with the "첫 번째 행을 헤더로" checkbox) and
   // cell.bold (an individual cell parsed from a standalone '''...''' — see
-  // EditorPane.jsx's extractPlainCells) are two independent reasons a cell
+  // editor/tableBlock.js's extractPlainCells) are two independent reasons a cell
   // ends up bold; either one is enough, and they must not double-wrap.
   // 빈 칸은 감싸지 않는다 — 감쌀 글이 없으면 '''''' 나 {{{#ff0000 }}} 가 글자 그대로 화면에 보인다.
   if (inner && (isHeaderRow || cell.bold)) inner = `'''${inner}'''`
@@ -264,7 +264,7 @@ export function TableEditorModal({ initialRows, initialHeaderRow, onCancel, onCo
     }
     if (e.key === 'Enter' && e.shiftKey) {
       e.preventDefault()
-      // execCommand 로 넣어야 입력칸의 되돌리기(Ctrl+Z)가 이어진다 — EditorPane.jsx 의 replaceRange 와 같은 이유.
+      // execCommand 로 넣어야 입력칸의 되돌리기(Ctrl+Z)가 이어진다 — lib/textareaEdit.js 의 replaceRange 와 같은 이유.
       document.execCommand('insertText', false, '[br]')
       return
     }
@@ -459,7 +459,7 @@ export function TableEditorModal({ initialRows, initialHeaderRow, onCancel, onCo
   // inserting at the cursor — destroying whatever was already there. It
   // also silently corrupted the input's native undo history (the browser
   // never sees this as a real paste event, since it's a React state write,
-  // not a native DOM edit — see EditorPane.jsx's replaceRange for the same
+  // not a native DOM edit — see lib/textareaEdit.js's replaceRange for the same
   // class of bug and why execCommand-based edits avoid it), so Ctrl+Z
   // afterward didn't restore the pre-paste text either.
   // 창 바깥(어두운 배경)을 빠르게 두 번 클릭해야 닫힌다 — 한 번 클릭으로 닫히면 작업 중이던 표가 실수로 날아간다. 창 안쪽에서 일어난

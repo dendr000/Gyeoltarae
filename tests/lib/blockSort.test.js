@@ -1,7 +1,7 @@
 // Copyright (c) dendr000. MIT License.
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { blockSortEdit } from '../../src/lib/blockSort.js'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 function apply(value, edit) {
   return value.slice(0, edit.from) + edit.insert + value.slice(edit.to)
@@ -185,7 +185,7 @@ describe('범위와 안전장치', () => {
 })
 
 describe('소스 점검: 편집기에 Ctrl+Shift+` 가 연결됐다', () => {
-  const pane = readFileSync(new URL('../../src/components/EditorPane.jsx', import.meta.url), 'utf8')
+  const pane = readEditorSource()
 
   it('설정한 묶음 정렬 키(기본 Ctrl+Shift+`, 물리 키 포함)로 blockSortEdit 를 부른다', () => {
     expect(pane).toMatch(/matchesShortcut\(e\.nativeEvent, shortcuts\['line\.blockSort'\]\)[\s\S]{0,200}blockSortEdit\(/)

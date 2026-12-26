@@ -33,7 +33,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/lineSort.js` | 선택에 걸친 줄을 정렬한 결과(`from/to/insert/selStart/selEnd`)를 계산하는 순수 함수 |
-| `src/components/EditorPane.jsx` | Ctrl+` 키를 받아 결과를 입력칸에 적용(Ctrl+D 와 같은 자리) |
+| `src/components/editor/editorKeyDown.js` | Ctrl+` 키를 받아 결과를 입력칸에 적용(Ctrl+D 와 같은 자리) |
 | `tests/lib/lineSort.test.js` | 정렬 규칙·범위·줄바꿈(CRLF)·코드블록 22개 + 연결 확인(소스 점검) 2개 |
 
 ## 용어 설명 (초보자용)

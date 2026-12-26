@@ -49,7 +49,7 @@
 | `src/lib/scopeWords.js` | 단어 뽑기(`extractWords`), 문서의 범위(`scopeOfPath`), 범위별 색인(`buildScopeWordIndex`), 후보 만들기(`wordCandidates`) |
 | `src/lib/snippetMatch.js` | 후보 정렬에 "단어는 상용구 뒤, 단어끼리는 많이 쓴 순" 규칙 추가 |
 | `src/store/indexes.js`, `src/store/settings.js` | `rebuildIndexes` 에서 단어 색인 생성(추천이 켜져 있을 때만), 설정 두 가지의 저장 |
-| `src/components/EditorPane.jsx` | 추천 팝업에 쓰는 후보 목록에 단어 후보를 합침 |
+| `src/components/editor/useSnippetSuggest.js` | 추천 팝업에 쓰는 후보 목록에 단어 후보를 합침 |
 | `src/components/SnippetFolderTab.jsx` | 설정 화면(켜기/끄기, 최상위 폴더별 체크) |
 | `tests/lib/scopeWords.test.js`, `tests/lib/snippetMatch.test.js`, `tests/store/scopeWords.test.js` | 단위·스토어 시험 |
 

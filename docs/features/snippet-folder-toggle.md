@@ -54,7 +54,7 @@
 
 - `src/lib/snippetScope.js` — `selectEnabledSnippets`(체크를 푼 폴더 빼기), `withFolderEnabled`(한 폴더 켜고 끄기), `disabledAllExcept`("이것만").
 - `src/store/snippets.js` — `disabledSnippetFolders` 상태와 `setSnippetFolderEnabled`, `setDisabledSnippetFolders`(저장 포함).
-- `src/components/SnippetFolderTab.jsx` — 탭 화면. `src/components/SnippetModal.jsx` — 탭 전환. `src/components/EditorPane.jsx` — 에디터가 쓰는 상용구 계산(`activeSnippets`).
+- `src/components/SnippetFolderTab.jsx` — 탭 화면. `src/components/SnippetModal.jsx` — 탭 전환. `src/components/editor/useSnippetSuggest.js` — 에디터가 쓰는 상용구 계산(`activeSnippets`).
 - 테스트: `tests/lib/snippetScope.test.js`, `tests/store/modals.test.js`.
 
 ## 알려진 한계

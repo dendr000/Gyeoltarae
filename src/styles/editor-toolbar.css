@@ -43,7 +43,7 @@
 }
 
 /* 문서 찾기(Ctrl+F)에서 지금 찾은 글. 찾기 칸에 포커스가 있어 편집기의 선택 색이 그려지지 않으므로, 편집기 뒤쪽 표시층(.editor-highlight-backdrop)에
-   CSS 사용자 지정 강조로 칠한다(EditorPane.jsx). 글자는 위의 입력칸이 그리므로 배경색만 정한다. */
+   CSS 사용자 지정 강조로 칠한다(components/editor/useFindBar.js). 글자는 위의 입력칸이 그리므로 배경색만 정한다. */
 ::highlight(find-current) {
   background-color: rgba(250, 190, 40, 0.55);
 }

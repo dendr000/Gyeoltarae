@@ -1,7 +1,7 @@
 // Copyright (c) dendr000. MIT License.
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { sortLinesEdit } from '../../src/lib/lineSort.js'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // 편집 결과를 적용해 새 문서를 돌려주는 도우미 (화면의 replaceRange 와 같은 일)
 function apply(value, edit) {
@@ -167,7 +167,7 @@ describe('줄바꿈과 코드블록', () => {
 })
 
 describe('소스 점검: 편집기에 Ctrl+` 가 연결됐다', () => {
-  const pane = readFileSync(new URL('../../src/components/EditorPane.jsx', import.meta.url), 'utf8')
+  const pane = readEditorSource()
 
   it('설정한 줄 정렬 키(기본 Ctrl+`, 물리 키 포함)로 sortLinesEdit 를 부른다', () => {
     expect(pane).toMatch(/matchesShortcut\(e\.nativeEvent, shortcuts\['line\.sort'\]\)[\s\S]{0,400}sortLinesEdit\(/)

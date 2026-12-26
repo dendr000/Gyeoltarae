@@ -1,9 +1,10 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // 편집창이 별표 짝 맞추기(lib/asteriskPair.js)를 어떻게 연결했는지 소스로 점검한다. 규칙 자체는 tests/lib/asteriskPair.test.js.
-const editor = readFileSync(new URL('../../src/components/EditorPane.jsx', import.meta.url), 'utf8')
+const editor = readEditorSource()
 
 describe('편집창의 별표 짝 맞추기 연결', () => {
   it('열린 문서가 "AI챗" 폴더 안일 때만 켠다', () => {

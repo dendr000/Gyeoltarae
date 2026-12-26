@@ -2,19 +2,19 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readAppCss } from '../helpers/appCss.js'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // 각주 편집 상자가 본문과 같은 입력 도우미(상용구 팝업·괄호 자동 닫기·링크 보조·줄 편집 단축키)를 쓰도록 연결돼 있는지 지킨다.
 // 실제 동작은 실제 창에서 확인한다(docs/features/footnote-editor.md).
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
-const editor = read('src/components/EditorPane.jsx')
+const editor = readEditorSource()
 const box = read('src/components/FootnoteEditBox.jsx')
 const css = readAppCss()
 
 function fnBody(name) {
   const start = editor.indexOf(`\n  function ${name}(`)
   expect(start, name).toBeGreaterThan(-1)
-  const next = editor.slice(start + 5).search(/\n {2}(function |const |useEffect\()/)
-  return editor.slice(start, start + 5 + next)
+  return editor.slice(start, editor.indexOf('\n  }\n', start)) // 함수를 닫는 줄까지
 }
 
 describe('본문 함수가 상자의 입력칸을 쓴다 (assistRef)', () => {

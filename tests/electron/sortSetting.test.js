@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { createSettingsMenu } from '../../electron/settingsMenu.js'
 import { freshStore } from '../helpers/store.js'
+import { readEditorSource } from '../helpers/editorSource.js'
 
 // 메뉴 "설정" > "정렬 단축키: 다시 누르면 뒤집기". 기본은 항상 오름차순이고, 이 항목을 켜면 Ctrl+` 와 Ctrl+Shift+` 가 이미 오름차순인
 // 글에서 내림차순으로 뒤집는다. 메뉴는 메인 프로세스, 값의 저장은 userData 의 config.json, 화면은 IPC 로 알림을 받는다.
@@ -254,7 +255,7 @@ describe('소스 점검: 메인·preload·화면 연결', () => {
   })
 
   it('편집기가 두 정렬 단축키에 설정값(flip)을 넘긴다', () => {
-    const pane = read('src/components/EditorPane.jsx')
+    const pane = readEditorSource()
     expect(pane).toMatch(/sortLinesEdit\(textarea\.value, textarea\.selectionStart, textarea\.selectionEnd, \{ flip: sortFlip \}\)/)
     expect(pane).toMatch(/blockSortEdit\(textarea\.value, textarea\.selectionStart, textarea\.selectionEnd, \{ flip: sortFlip \}\)/)
     expect(pane).toMatch(/useAppStore\(\(s\) => s\.sortFlip\)/)

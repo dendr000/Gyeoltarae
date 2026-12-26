@@ -60,7 +60,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/atomicTokens.js` | 한 덩어리 이동 위치(`atomicStep`)와 지울 범위(`atomicDeleteRange`) 계산 |
-| `src/components/EditorPane.jsx` | `handleKeyDown` 의 방향키·Backspace·Delete 처리, `wrapSelection` 의 `caretAfter` 옵션(Ctrl+B 만 사용) |
+| `src/components/editor/editorKeyDown.js` | `handleKeyDown` 의 방향키·Backspace·Delete 처리, `wrapSelection` 의 `caretAfter` 옵션(Ctrl+B 만 사용) |
 | `tests/lib/atomicTokens.test.js` | 단위 시험 21개 |
 
 ## 알려진 한계
