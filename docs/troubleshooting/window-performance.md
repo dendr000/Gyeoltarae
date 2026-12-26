@@ -2,6 +2,14 @@
 
 창 포커스, 깜빡임, 시작 속도에서 생긴 문제. 증상 → 원인 → 해결 순서로 남긴다. 전체 목차는 [`../troubleshooting.md`](../troubleshooting.md).
 
+## exe 빌드가 "does not provide an export named 'default'" 로 멈춤 (2026-12-26)
+
+**증상**: 패키지를 올린 뒤 `npm run dist:win:packager` 가 포장을 시작하기 전에 위 오류로 끝났다. 이전 exe 는 그대로 남았다.
+
+**원인**: 포장 결과를 점검하는 `@electron/asar` 가 3 에서 4 로 바뀌면서 기본 내보내기가 없어졌다. 시험은 가짜 asar 만 써서 잡지 못했다.
+
+**해결**: `scripts/package-win.js` 에서 `import * as asar` 로 가져온다. 진짜 asar 로 확인하는 `tests/scripts/asarModule.test.js` 를 넣었다. **패키지를 올린 뒤에는 시험뿐 아니라 exe 빌드까지 해 본다**(`GYELTARAE_PACKAGE_OUT` 으로 임시 위치에 만들면 쓰던 exe 를 건드리지 않는다).
+
 ## 삭제 확인 창의 "삭제" 단추가 빨간색이 아님 (2026-12-25)
 
 **증상**: 지우는 확인 창의 단추가 일반 확인 단추와 같은 색으로 나왔다.

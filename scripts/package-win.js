@@ -10,7 +10,7 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
 // @electron/asar 는 @electron/packager 가 이미 쓰는 의존이라 따로 설치하지 않는다(패키징 결과를 점검하는 데만 쓴다).
-import asar from '@electron/asar'
+import * as asar from '@electron/asar'
 import { EXTRA_TOP_LEVEL_ENTRIES, copyDistributionExtras } from './distributionExtras.js'
 import { collectRuntimeModules, createIgnore, findMainProcessDependencies } from './packageIgnore.js'
 import { checkAsarFiles, listAsarFiles } from './verifyPackage.js'

@@ -171,6 +171,7 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/electron/docLinkUpdateWiring.test.js` | 확인 흐름 연결(App) | 소스 점검 |
 | `tests/electron/navigationGuard.test.js` | 다른 페이지 이동과 새 창 차단 | 순수 로직·소스 점검 |
 | `tests/electron/contentSecurity.test.js` | 허용 목록(CSP)이 느슨해지지 않았는지, 폰 표시 스크립트의 지문이 맞는지 | 순수 로직 |
+| `tests/scripts/asarModule.test.js` | 포장 점검이 설치된 진짜 asar 로도 되는지 | 실제 파일(임시 폴더) |
 | `tests/store/fileOperations.test.js` | 작품 폴더 스캐폴드, 주인공 폴더 ↔ `00` 문서 연동, 분류 태그 갱신, 폴더 이동, 삭제 | mockApi |
 | `tests/store/tabs.test.js` | 탭 열기·닫기, 전환 시 저장 안 된 입력 보존, 폴더 이동·이름 변경 시 탭 경로 갱신 | mockApi |
 

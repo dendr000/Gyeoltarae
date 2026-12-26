@@ -53,6 +53,7 @@
 
 파일: [`troubleshooting/window-performance.md`](troubleshooting/window-performance.md) — 창 포커스, 깜빡임, 시작 속도에서 생긴 문제
 
+- exe 빌드가 "does not provide an export named 'default'" 로 멈춤 (2026-12-26)
 - 삭제 확인 창의 "삭제" 단추가 빨간색이 아님 (2026-12-25)
 - 폰 접속 시험이 가끔 "bad port" 로 실패 (2026-12-25)
 - 사이드바에서 문서를 누를 때마다 뒤에 있는 다른 앱(클로드 앱 등)이 깜빡이며 비침 (2026-10-12)
