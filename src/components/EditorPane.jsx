@@ -315,7 +315,8 @@ function extractPlainCells(line) {
     let color = ''
     const colorMatch = content.match(/^\{\{\{#([0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})\s([\s\S]*)\}\}\}$/)
     if (colorMatch) {
-      color = colorMatch[1]
+      // 색 번호는 색 고르기 창의 값과 같게 # 을 붙이고(칸 미리보기에도 쓰인다), 색 이름(red)은 이름 그대로 둔다.
+      color = /^[0-9a-fA-F]+$/.test(colorMatch[1]) ? `#${colorMatch[1]}` : colorMatch[1]
       content = colorMatch[2]
     }
 

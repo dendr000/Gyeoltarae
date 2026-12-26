@@ -97,8 +97,10 @@ function buildCellMarkup(cell, isHeaderRow) {
   // cell.bold (an individual cell parsed from a standalone '''...''' — see
   // EditorPane.jsx's extractPlainCells) are two independent reasons a cell
   // ends up bold; either one is enough, and they must not double-wrap.
-  if (isHeaderRow || cell.bold) inner = `'''${inner}'''`
-  if (cell.color) inner = `{{{${cell.color} ${inner}}}}`
+  // 빈 칸은 감싸지 않는다 — 감쌀 글이 없으면 '''''' 나 {{{#ff0000 }}} 가 글자 그대로 화면에 보인다.
+  if (inner && (isHeaderRow || cell.bold)) inner = `'''${inner}'''`
+  // 색 앞의 # 은 문법에 꼭 필요하다. 색 이름(red)에는 # 이 없으므로 붙인다.
+  if (inner && cell.color) inner = `{{{#${cell.color.replace(/^#/, '')} ${inner}}}}`
 
   const attrs = []
   if (cell.colspan > 1) attrs.push(`<-${cell.colspan}>`)
@@ -126,7 +128,8 @@ function buildMarkup(grid, headerRow) {
     .map((row, r) => {
       const cells = row.filter((cell) => !cell.mergedInto)
       if (cells.length === 0) return null
-      return `||${cells.map((cell) => buildCellMarkup(cell, r === 0 && headerRow)).join('||')}||`
+      const content = cells.map((cell) => buildCellMarkup(cell, r === 0 && headerRow)).join('||')
+      return `||${content || ' '}||` // 한 칸짜리 빈 줄이 |||| 가 되면 표로 읽히지 않는다
     })
     .filter((line) => line !== null)
     .join('\n')
