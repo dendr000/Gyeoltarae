@@ -2,7 +2,7 @@
 import { lookupDocCandidates } from './docLink.js'
 import { inRanges, linkScanLines } from './linkScan.js'
 
-// 작업 폴더 전체의 깨진 [[링크]] 점검(순수 함수, tests/lib/brokenLinks.test.js). 화면이 링크를 그릴 때 쓰는 규칙(wikiParser.js 의 resolveLinkTarget)과 같게 찾는다.
+// 작업 폴더 전체의 깨진 [[링크]] 점검(순수 함수, tests/lib/brokenLinks.test.js). 화면이 링크를 그릴 때 쓰는 규칙(wiki/links.js 의 resolveLinkTarget)과 같게 찾는다.
 //   - missing: 그 이름의 문서가 없다. ambiguous: 같은 이름의 문서가 여럿이라 어느 쪽인지 정해지지 않는다.
 //   - [[#제목]](같은 문서 안 이동)과 분류·자료·틀·별칭·파일 같은 다른 공간 링크는 문서 링크가 아니라서 보지 않는다. 그림의 link=문서 는 본다.
 //   - 코드블록(```)과 글 속 코드(`...`, {{{...}}}) 안은 예시일 수 있어 보지 않는다.

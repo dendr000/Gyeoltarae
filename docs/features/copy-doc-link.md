@@ -53,7 +53,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/docLink.js` | 링크 대상 해석(`lookupDocCandidates`: 이름 그대로 -> 없으면 문서명(폴더명)), 링크 글 만들기(`docLinkFor`), 폴더 이름 읽기(`parentFolderName`) — 순수 함수 |
-| `src/lib/wikiParser.js` | `[[...]]` 해석이 `lookupDocCandidates` 를 쓴다(문서 링크·제목 링크) |
+| `src/lib/wiki/links.js` | `[[...]]` 해석이 `lookupDocCandidates` 를 쓴다(문서 링크·제목 링크) |
 | `src/components/ViewerPane.jsx` | 고르기 링크(모호)의 후보 목록도 같은 해석을 쓴다 |
 | `src/components/FileTree.jsx` | Shift+클릭 처리, 클립보드 복사, 안내 |
 | `src/App.jsx`, `src/styles/small-parts.css` | 문서 목록(`docIndex`) 전달, 안내 모양 |

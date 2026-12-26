@@ -39,7 +39,7 @@
 
 ## 구조
 
-- `src/lib/wikiParser.js`: 변환 본체. 인라인 코드는 먼저 자리 표시 글자(`@@WDCODE번호@@`)로 빼 두었다가 맨 끝에 코드 모양으로 되돌려 다른 변환이 건드리지 못하게 한다. 각주 안의 코드는 원문으로 되돌려 각주를 따로 그릴 때 다시 처리한다.
+- `src/lib/wikiParser.js`: 변환 본체. `src/lib/wiki/inline.js`: 한 줄 안의 꾸밈. 인라인 코드는 먼저 자리 표시 글자(`@@WDCODE번호@@`)로 빼 두었다가 맨 끝에 코드 모양으로 되돌려 다른 변환이 건드리지 못하게 한다. 각주 안의 코드는 원문으로 되돌려 각주를 따로 그릴 때 다시 처리한다.
 - `src/lib/footnoteSyntax.js`: 각주 모양의 규칙 한 곳. 뷰어와 편집기(색칠·편집 상자)가 같이 쓴다.
 - `src/lib/mathRender.js`: 수식 찾기(빈 줄을 넘지 않음).
 - `src/components/FloatingToc.jsx`: 목차의 화면용 글(`label`)을 보인다. 이동에 쓰는 원문(`text`)은 따로 둔다.

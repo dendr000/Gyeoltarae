@@ -94,7 +94,7 @@ function insertBlockText(textarea, onChange, block) {
 
 
 // [[분류:...]]/[[자료:...]]/[[별칭:...]]/[[파일:...]] are reserved link-target
-// prefixes (see wikiParser.js's RESERVED_LINK_PREFIX_RE) — never auto-rewrite those.
+// prefixes (see lib/wiki/links.js's RESERVED_LINK_PREFIX_RE) — never auto-rewrite those.
 const RESERVED_LINK_PREFIX_RE = /^(분류|자료|틀|별칭|파일):/
 
 // True when the cursor sits right before a `]]` that closes a `[[` earlier
@@ -413,7 +413,7 @@ const FOLDING_TEMPLATE = `{{{#!folding 더 보기
 숨겨진 내용
 }}}`
 
-// wikiParser.js의 HEADING_EQ_RE와 같은 모양(=제목= ~ ======제목======) — 편집기 폰트가
+// lib/wiki/blocks.js의 HEADING_EQ_RE와 같은 모양(=제목= ~ ======제목======) — 편집기 폰트가
 // 구분하기 힘들다는 피드백에 맞춰, 문단(제목) 줄만 배경을 얹어 눈에 띄게 함. 진짜 문법
 // 강조(색칠)까지는 아니고 "이 줄이 제목이다"만 표시하는 가벼운 수준 — 일반 <textarea>는
 // 글자 하나하나를 다른 색으로 칠할 방법이 없어서(그러려면 contentEditable로 통째로 바꿔야

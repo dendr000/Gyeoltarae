@@ -76,7 +76,7 @@ SELECT * FROM table1 WHERE name like '_g%';
 
 ## 구현 위치
 
-- `src/lib/wikiParser.js` — 목록 깊이 계산(`listDepthByIndent`), 목록 줄 처리, 목록 안 코드블록 넣기(`pushCodeBlock`), 구분선 정규식(`HR_RE`).
+- `src/lib/wikiParser.js` — 목록 줄 처리, 목록 안 코드블록 넣기(`pushCodeBlock`). `src/lib/wiki/lists.js` — 목록 깊이 계산(`listDepthByIndent`). `src/lib/wiki/blocks.js` — 구분선 정규식(`HR_RE`).
 - 테스트: `tests/lib/listAndRule.test.js`.
 
 ## 알려진 한계

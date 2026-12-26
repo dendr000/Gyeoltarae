@@ -29,7 +29,7 @@
 
 ## 3. 현재 상태·조사
 
-- 코드를 읽어 확인함: 표는 `src/lib/wikiParser.js` 의 `parseTableRow`(줄이 `||…||` 모양일 때) 와 `renderTable` 로 그려진다. 표 편집기 창(`TableEditorModal`)과 `src/lib/table*.js` 가 `||` 표 구조를 다룬다.
+- 코드를 읽어 확인함: 표는 `src/lib/wiki/tableRows.js` 의 `parseTableRow`(줄이 `||…||` 모양일 때) 와 `src/lib/wikiParser.js` 의 `renderTable` 로 그려진다. 표 편집기 창(`TableEditorModal`)과 `src/lib/table*.js` 가 `||` 표 구조를 다룬다.
 - 글 편집기(`src/components/EditorPane.jsx`)는 이미 커서 아래 표 블록을 찾는 `findTableBlock`, `isTableLine` 을 가진다(`||` 전용).
 - 추정(미확인, M1 에서 확인): `|` 로 시작하는 일반 문장이나 `[[링크|이름]]` 의 `|` 가 표로 오인되지 않게 하는 조건이 필요하다.
 

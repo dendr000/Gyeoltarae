@@ -56,7 +56,7 @@
 
 | 파일 | 역할 |
 |---|---|
-| `src/lib/wikiParser.js` | `==# 제목 #==` 인식, 제목 조각 모으기, 구역 묶기 호출, `[편집]` 위치 찾기 정규식 |
+| `src/lib/wikiParser.js`, `src/lib/wiki/blocks.js` | `==# 제목 #==` 인식, 제목 조각 모으기, 구역 묶기 호출, `[편집]` 위치 찾기 정규식 |
 | `src/lib/sectionFold.js` | 제목과 내용을 구역으로 묶는 순수 함수(`wrapSections`) |
 | `src/lib/sectionFoldDom.js` | 접기·펴기·숨은 제목 펴기·기억한 상태 다시 입히기(DOM 쪽 규칙) |
 | `src/components/ViewerPane.jsx` | 제목 클릭 처리, 목차·문서 링크 이동 시 펴기, 접힘 상태 기억 |

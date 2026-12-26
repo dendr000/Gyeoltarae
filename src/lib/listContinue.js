@@ -10,7 +10,7 @@
 // 화면(textarea)과 분리한 순수 함수라서 시험할 수 있다.
 import { isInCodeFenceAt } from './codeFence.js'
 
-// 파서(wikiParser.js 의 LIST_RE = /^(\*+)\s+(.+)$/, OLIST_RE = /^\d+\.\s+(.+)$/, QUOTE_RE = /^(>+)\s?(.*)$/)와 같은 모양이다. 앞 들여쓰기는 허용한다.
+// 파서(wiki/blocks.js 의 LIST_RE = /^(\*+)\s+(.+)$/, OLIST_RE = /^\d+\.\s+(.+)$/, QUOTE_RE = /^(>+)\s?(.*)$/)와 같은 모양이다. 앞 들여쓰기는 허용한다.
 const LIST_LINE_RE = /^([ \t]*)(\*+)([ \t]+)(.*)$/
 const ORDERED_LINE_RE = /^([ \t]*)(\d+)\.([ \t]+)(.*)$/
 // 단계 번호: 숫자 사이를 `-` 나 `.` 로 이은 뒤 마지막에 `.` 와 공백(1-1. / 1.1. / 2-3-1.). 마지막 숫자만 올리고 구분 기호는 그대로 둔다.

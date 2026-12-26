@@ -565,7 +565,7 @@ export function ViewerPane({ text, emptyHint }) {
     <ContextMenu x={linkMenu.x} y={linkMenu.y} items={linkMenu.items} onClose={() => setLinkMenu(null)} />
   )
 
-  // anchorName is already a slug (see wikiParser.js's slugifyName) — a
+  // anchorName is already a slug (see lib/wiki/links.js's slugifyName) — a
   // heading's own id is "h-" + that slug, an explicit [anchor(이름)]'s is
   // "anchor-" + it; whichever one actually exists in this document wins.
   // Retries across a few animation frames rather than assuming one is

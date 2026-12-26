@@ -300,7 +300,8 @@ MediaWiki 계열 위키에서 템플릿 문서를 `{{subst:틀}}`로 한 번만 
 - `electron/` — 메인 프로세스: 파일 읽기/쓰기, 워크스페이스 스캔, 실시간 감시(chokidar, 별도 작업 프로세스에서 실행), 메타데이터 인덱스.
   분류(`.wikidesk-categories`)·자료(`.wikidesk-data`)·틀(`.wikidesk-templates`)·이미지(`.wikidesk-images`)·
   상용구(`.wikidesk-snippets`)·사전(`.wikidesk-dict`) 전용 공간도 여기서 스캔/생성함
-- `src/lib/wikiParser.js` — 커스텀 위키 문법 파서 (틀 매개변수 치환용 `expandTemplates`도 여기에 있음)
+- `src/lib/wikiParser.js` — 커스텀 위키 문법 파서의 본체. 조각은 `src/lib/wiki/`(글 속 꾸밈 `inline`, 링크 `links`, 표 읽기 `tableRows`, 목록 `lists`, 코드블록 등 `blocks`, 분류·자료·이미지 `refs`, 틀 `templates`, 안전한 모양만 통과 `style`)
+- `src/App.css` — 화면 모양을 `src/styles/` 의 기능별 파일에서 순서대로 불러온다
 - `src/lib/dictCycle.js` — 고유명사 사전 Alt+H 순환치환 순수 함수(`parseDictText`, `resolveCycleReplacement`)
 - `src/lib/codeFence.js` / `codeHighlight.js` / `codeCopy.js` — 코드블록의 ``` 여는·닫는 줄 규칙(에디터 자동 닫기와 공용),
   언어 이름 해석과 색 입히기(highlight.js), 복사 버튼 동작

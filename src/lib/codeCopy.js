@@ -1,6 +1,6 @@
 // Copyright (c) dendr000. MIT License.
 
-// 코드블록의 "복사" 버튼 동작. 버튼 HTML 은 wikiParser.js(renderCodeBlock)가 만들고,
+// 코드블록의 "복사" 버튼 동작. 버튼 HTML 은 wiki/blocks.js(renderCodeBlock)가 만들고,
 // 클릭은 ViewerPane.jsx 가 받아서 copyCodeBlock 으로 넘긴다.
 
 export const COPY_LABEL = '복사'
