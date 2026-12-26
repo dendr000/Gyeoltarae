@@ -25,7 +25,7 @@
 
 ## 구현 위치
 
-- `src/App.css` — `.wiki-rendered h1` 의 `margin-top: 52px`, `.wiki-rendered > h1:first-child` 는 20px.
+- `src/styles/viewer.css` — `.wiki-rendered h1` 의 `margin-top: 52px`, `.wiki-rendered > h1:first-child` 는 20px.
 
 ## 알려진 한계
 

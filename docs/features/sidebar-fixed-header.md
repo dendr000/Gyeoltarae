@@ -17,7 +17,7 @@
 |---|---|
 | `src/App.jsx` | 사이드바의 고정 영역(`app-sidebar-fixed`)에 검색칸과 두 단추를 두고 그 아래에 스크롤 영역(`app-sidebar-body`) |
 | `src/components/FileTree.jsx` | 두 단추를 여기서 뺐다(고정 영역으로 옮김) |
-| `src/App.css` | `.app-sidebar-fixed` — 줄어들지 않고(`flex-shrink: 0`), 위에 쌓이고, 사이드바 배경색과 아래 선 |
+| `src/styles/sidebar.css` | `.app-sidebar-fixed` — 줄어들지 않고(`flex-shrink: 0`), 위에 쌓이고, 사이드바 배경색과 아래 선 |
 | `tests/components/sidebarFixedHeader.test.js` | 구조 점검 |
 
 ## 확인한 것 (실제 Electron 창)

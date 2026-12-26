@@ -1,12 +1,13 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 사이드바 문서 목록에서 Shift+클릭하면 그 문서의 링크 글([[문서명]] 또는 [[문서명(폴더명)]])을 클립보드에 복사한다(소스 점검).
 // 실제 클릭·복사는 실제 창에서 확인한다(docs/features/copy-doc-link.md).
 const tree = readFileSync(new URL('../../src/components/FileTree.jsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8')
-const css = readFileSync(new URL('../../src/App.css', import.meta.url), 'utf8')
+const css = readAppCss()
 
 describe('FileTree 의 Shift+클릭 링크 복사', () => {
   it('문서 줄에서 Shift 가 눌린 클릭은 문서를 열지 않고 링크를 복사한다', () => {

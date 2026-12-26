@@ -1,11 +1,12 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 코드블록 바탕색: 문서 바탕과 구분되고(라이트는 살짝 짙게, 다크는 살짝 밝게), 글자 강조 색이 그 위에서도 읽혀야 한다.
 const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
 const indexCss = read('src/index.css')
-const appCss = read('src/App.css')
+const appCss = readAppCss()
 
 // light-dark(라이트값, 다크값) 로 적힌 색 변수를 읽는다.
 function lightDark(name) {

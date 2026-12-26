@@ -54,7 +54,7 @@
 |---|---|
 | `src/lib/charCount.js` | 글자 수 세기(`countChars`: 코드 점 기준·CRLF·NFC, `includeNewlines` 로 줄바꿈 포함)와 숫자 표기(`formatCount`: 천 단위 쉼표) — 순수 함수 |
 | `src/components/CharCountBar.jsx` | 표시줄(전체 글자 수 오른쪽 끝·드래그 글자 수 그 왼쪽), 편집창·뷰어의 선택 읽기 |
-| `src/App.jsx`, `src/App.css` | 편집·뷰어 아래에 표시줄 배치, 모양 |
+| `src/App.jsx`, `src/styles/small-parts.css` | 편집·뷰어 아래에 표시줄 배치, 모양 |
 | `electron/settingsMenu.js`, `electron/main.js`, `src/store/useAppStore.js`, `src/lib/mockApi.js` | 메뉴 "줄바꿈 포함 글자 수" 와 값(`countNewlines`) 저장·전달 |
 | `tests/lib/charCount.test.js`, `tests/components/charCountBar.test.js`, `tests/electron/charCountSetting.test.js` | 세는 규칙·표시줄 구조·설정 시험 |
 

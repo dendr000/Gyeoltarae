@@ -1,0 +1,334 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 상용구·사전 관리 창 */
+
+/* --- 상용구/사전 관리 모달 (SnippetModal, DictModal) --- */
+
+.snippet-modal-panel,
+.dict-modal-panel {
+  width: min(720px, 94vw);
+}
+
+.snippet-modal-panel input[type='text'],
+.snippet-modal-panel textarea,
+.snippet-modal-panel select,
+.dict-modal-panel input[type='text'],
+.dict-modal-panel textarea {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+  font-size: 13px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.snippet-modal-panel input[type='text']:focus,
+.snippet-modal-panel textarea:focus,
+.snippet-modal-panel select:focus,
+.dict-modal-panel input[type='text']:focus,
+.dict-modal-panel textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.snippet-modal-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.snippet-modal-folder-row select {
+  min-width: 120px;
+}
+
+.snippet-modal-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.snippet-modal-toggle-row .modal-checkbox-row {
+  margin-bottom: 0;
+}
+
+.snippet-modal-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.snippet-modal-tab {
+  padding: 6px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.snippet-modal-tab:hover {
+  color: var(--text-h);
+}
+
+.snippet-modal-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.snippet-folder-summary {
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--text-h);
+}
+
+.snippet-folder-warning {
+  color: var(--danger);
+}
+
+.snippet-folder-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.snippet-folder-list {
+  max-height: 46vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.snippet-folder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.snippet-folder-row:last-child {
+  border-bottom: none;
+}
+
+.snippet-folder-row-label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.snippet-folder-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-h);
+  font-size: 13px;
+}
+
+.snippet-folder-row-count {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.snippet-word-section {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.snippet-folder-hint {
+  margin: 10px 0 0;
+  white-space: normal;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.snippet-modal-form-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.snippet-modal-form-row input[type='text'] {
+  flex: 0 0 140px;
+}
+
+.snippet-modal-form-row textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+}
+
+.snippet-modal-bulk-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.snippet-modal-bulk-row textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.snippet-inline-submit-btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--bg-pane);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.modal-secondary-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-pane);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.snippet-inline-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.snippet-inline-result {
+  font-size: 11.5px;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+.snippet-modal-search-row {
+  margin-bottom: 10px;
+}
+
+.snippet-modal-search-input {
+  width: 100%;
+}
+
+.snippet-modal-list {
+  max-height: 320px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+}
+
+.snippet-modal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.snippet-modal-row-category {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.snippet-modal-row-title {
+  flex-shrink: 0;
+  font-weight: 600;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.snippet-modal-row-content {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.65;
+}
+
+.snippet-modal-row-btn {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  opacity: 0.55;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 3px;
+}
+
+.snippet-modal-row-btn:hover {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.snippet-modal-row-delete:hover {
+  color: var(--danger);
+}
+
+.dict-modal-empty {
+  padding: 16px 4px;
+  font-size: 12.5px;
+  color: var(--text);
+  opacity: 0.6;
+  text-align: center;
+}
+
+.dict-modal-results {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.dict-modal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.dict-modal-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-pane);
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+  opacity: 0.6;
+  font-weight: 600;
+}
+
+.dict-modal-table td {
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dict-modal-row-actions {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  white-space: nowrap;
+}

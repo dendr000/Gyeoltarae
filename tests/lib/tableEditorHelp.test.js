@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { TABLE_EDITOR_HELP } from '../../src/lib/tableEditorHelp.js'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 표 편집기의 도움말. 예전에는 표 위쪽에 작은 글씨 한 덩어리로 적혀 있어서 눈에 잘 안 들어왔다. 지금은 헤더의 "?" 단추에 마우스를 올리면
 // 주제별로 나뉜 큰 글씨 팝업으로 보인다. 내용은 이 데이터 파일 하나에 있다.
@@ -91,7 +92,7 @@ describe('소스 점검: 화면 연결', () => {
   })
 
   it('도움말 글씨는 14px 이상이다', () => {
-    const css = read('src/App.css')
+    const css = readAppCss()
     const block = css.match(/\.table-editor-help-popover\s*\{[^}]*\}/)?.[0] ?? ''
     expect(Number(block.match(/font-size:\s*(\d+)px/)?.[1] ?? 0)).toBeGreaterThanOrEqual(14)
   })

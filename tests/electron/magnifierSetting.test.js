@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createSettingsMenu } from '../../electron/settingsMenu.js'
 import { freshStore } from '../helpers/store.js'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 메뉴 "설정" > "돋보기 크기": 마우스 휠 클릭으로 켜는 둥근 돋보기의 크기 4단계(기본 보통). 메뉴는 메인 프로세스, 값은 userData 의 config.json, 화면은 IPC 로 알림을 받는다.
 const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
@@ -99,7 +100,7 @@ describe('돋보기 컴포넌트의 구조', () => {
   const lens = read('src/lib/magnifierLens.js')
   const clone = read('src/lib/magnifierClone.js')
   const region = read('src/lib/magnifierRegion.js')
-  const css = read('src/App.css')
+  const css = readAppCss()
   const app = read('src/App.jsx')
 
   it('앱에 붙어 있다', () => {

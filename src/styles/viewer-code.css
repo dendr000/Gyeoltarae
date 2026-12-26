@@ -1,0 +1,166 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 코드블록과 글자 강조, 글 속 코드 */
+
+/* 코드블록: 바깥 틀(wrap) 안에 윗줄(언어 이름 왼쪽 · 복사 버튼 오른쪽)과 본문(pre). */
+.wiki-code-wrap {
+  margin: 10px 0;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.wiki-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding: 2px 6px 2px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wiki-code-lang {
+  font-size: 11px;
+  font-family: var(--sans);
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.wiki-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: 12px var(--sans);
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.wiki-code-copy:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+  opacity: 1;
+}
+
+.wiki-code-copy[data-state='copied'] {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.wiki-code-copy[data-state='failed'] {
+  color: var(--danger);
+  opacity: 1;
+}
+
+/* 아이콘은 마크업이 아니라 assets/icons 의 svg 를 마스크로 써서 글자색을 따라가게 한다. */
+.wiki-code-copy-icon {
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  mask: url('../assets/icons/copy.svg') center / contain no-repeat;
+}
+
+.wiki-code-copy[data-state='copied'] .wiki-code-copy-icon {
+  mask-image: url('../assets/icons/check.svg');
+}
+
+/* 글 속의 연속 공백(2칸 이상)을 화면에서도 그대로 보여 준다 — lib/preserveSpaces.js 가 감싼다. */
+.wiki-spaces {
+  white-space: pre;
+}
+
+/* 글 속에 쓴 {{{ }}} 와 `백틱` 짧은 코드 — 문법 기호가 풀리지 않고 고정폭으로 보인다. */
+.wiki-inline-code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font: 0.92em var(--mono);
+}
+
+.wiki-code {
+  margin: 0;
+  padding: 10px 14px;
+  overflow-x: auto;
+  font: 13px/1.6 var(--mono);
+  tab-size: var(--tab-size);
+  white-space: pre;
+}
+
+/* 글자 강조: highlight.js 가 칠한 토큰(hljs-*)에 색을 준다. 색 값은 index.css 의 --hl-*. */
+.wiki-code .hljs-keyword,
+.wiki-code .hljs-selector-tag,
+.wiki-code .hljs-literal,
+.wiki-code .hljs-doctag,
+.wiki-code .hljs-variable.language_ {
+  color: var(--hl-keyword);
+}
+
+.wiki-code .hljs-string,
+.wiki-code .hljs-regexp,
+.wiki-code .hljs-symbol,
+.wiki-code .hljs-bullet,
+.wiki-code .hljs-template-variable,
+.wiki-code .hljs-addition {
+  color: var(--hl-string);
+}
+
+.wiki-code .hljs-number,
+.wiki-code .hljs-variable {
+  color: var(--hl-number);
+}
+
+.wiki-code .hljs-comment,
+.wiki-code .hljs-quote {
+  color: var(--hl-comment);
+  font-style: italic;
+}
+
+.wiki-code .hljs-title,
+.wiki-code .hljs-section,
+.wiki-code .hljs-function {
+  color: var(--hl-function);
+}
+
+.wiki-code .hljs-built_in,
+.wiki-code .hljs-type,
+.wiki-code .hljs-class,
+.wiki-code .hljs-title.class_ {
+  color: var(--hl-type);
+}
+
+.wiki-code .hljs-attr,
+.wiki-code .hljs-name,
+.wiki-code .hljs-tag,
+.wiki-code .hljs-property,
+.wiki-code .hljs-selector-id,
+.wiki-code .hljs-selector-class,
+.wiki-code .hljs-selector-pseudo {
+  color: var(--hl-tag);
+}
+
+/* HTML 의 속성 이름(<a href=...> 의 href)과 CSS 의 속성(color: ...)은 태그·선택자와 다른 색으로 갈라 읽기 쉽게 한다. */
+.wiki-code .hljs-tag .hljs-attr,
+.wiki-code .hljs-attribute {
+  color: var(--hl-type);
+}
+
+.wiki-code .hljs-meta {
+  color: var(--hl-meta);
+}
+
+.wiki-code .hljs-deletion {
+  color: var(--danger);
+}
+
+.wiki-code .hljs-emphasis {
+  font-style: italic;
+}
+
+.wiki-code .hljs-strong {
+  font-weight: 700;
+}

@@ -1,0 +1,342 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 왼쪽 문서 목록과 검색 */
+
+/* --- Sidebar / file tree --- */
+
+.app-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--bg-sidebar);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: width 0.22s ease;
+}
+
+.app-sidebar.collapsed {
+  width: 0;
+}
+
+.app-sidebar-title {
+  padding: 14px 16px;
+  font-weight: 700;
+  color: var(--text-h);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* 검색칸과 + 새 문서·+ 새 폴더: 스크롤 영역 밖에 두어 목록을 스크롤해도 늘 보인다. 검색 결과 창이 아래 목록 위로 뜨도록 위에 쌓는다. */
+.app-sidebar-fixed {
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  padding-bottom: 8px;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-sidebar-fixed .file-tree-root-actions {
+  padding-bottom: 0;
+}
+
+.sidebar-toggle-btn {
+  flex-shrink: 0;
+  width: 16px;
+  align-self: stretch;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: var(--bg-sidebar);
+  color: var(--text);
+  opacity: 0.5;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+  opacity: 1;
+}
+
+.sidebar-toggle-btn svg {
+  transition: transform 0.22s ease;
+  flex-shrink: 0;
+}
+
+.sidebar-toggle-btn.collapsed svg {
+  transform: rotate(180deg);
+}
+
+.search-bar {
+  position: relative;
+  padding: 10px 10px 4px;
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.search-icon {
+  flex-shrink: 0;
+  color: var(--text);
+  opacity: 0.5;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-h);
+  font-size: 12.5px;
+}
+
+.search-clear-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  opacity: 0.5;
+  padding: 2px;
+  border-radius: 4px;
+}
+
+.search-clear-btn:hover {
+  opacity: 1;
+  background: var(--accent-bg);
+}
+
+.search-results {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 100%;
+  z-index: 150;
+  max-height: 360px;
+  overflow-y: auto;
+  margin-top: 4px;
+  padding: 4px;
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+}
+
+.search-empty {
+  padding: 10px;
+  font-size: 12.5px;
+  color: var(--text);
+  opacity: 0.6;
+  text-align: center;
+}
+
+.search-result-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 8px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  color: var(--text-h);
+}
+
+.search-result-item + .search-result-item {
+  margin-top: 1px;
+}
+
+.search-result-item:hover {
+  background: var(--accent-bg);
+}
+
+.search-result-title {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-result-path {
+  font-size: 11px;
+  color: var(--text);
+  opacity: 0.55;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-result-snippet {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text);
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-tree {
+  padding: 8px 0;
+}
+
+.file-tree-root-actions {
+  display: flex;
+  gap: 6px;
+  padding: 0 10px 8px;
+}
+
+.file-tree-root-actions button {
+  flex: 1;
+  font-size: 12px;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.file-tree-empty {
+  padding: 12px 16px;
+  color: var(--text);
+  opacity: 0.6;
+  font-size: 13px;
+}
+
+.file-tree-drag-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+  background: var(--accent-bg);
+}
+
+.file-tree-drop-hint {
+  margin: 4px 10px 10px;
+  padding: 10px;
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 12px;
+  text-align: center;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  cursor: pointer;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.tree-row:hover {
+  background: var(--accent-bg);
+}
+
+.tree-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tree-row.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tree-caret {
+  display: inline-block;
+  font-size: 9px;
+  transition: transform 0.12s ease;
+  opacity: 0.6;
+}
+
+.tree-caret.open {
+  transform: rotate(90deg);
+}
+
+.tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.tree-number-badge {
+  flex-shrink: 0;
+  min-width: 30px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-family: 'SF Mono', 'Consolas', 'Menlo', monospace;
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.tree-actions {
+  display: none;
+  gap: 4px;
+}
+
+.tree-row-dir:hover .tree-actions {
+  display: flex;
+}
+
+.tree-actions button {
+  font-size: 10px;
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.tree-delete-btn {
+  display: none;
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.tree-row-file:hover .tree-delete-btn {
+  display: inline-block;
+}
+
+.tree-rename-input {
+  flex: 1;
+  /* A flex item's default min-width is auto (its content/intrinsic width,
+     ~170-200px for a bare <input>), not 0 — so without this, flex:1 can't
+     shrink it to fit, and at deeper indentation levels the row overflows
+     the sidebar's fixed width, causing a horizontal scrollbar. */
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 2px 4px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+}

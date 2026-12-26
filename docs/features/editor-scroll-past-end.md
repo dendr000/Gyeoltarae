@@ -21,7 +21,7 @@
 
 ## 구현 방식
 
-- `src/App.css` 의 `.editor-text-wrap` 에 `container-type: size` 를 주고, `--editor-tail: calc(100cqh - 24px - 1px)` 를 정의한다. 실제 글 영역(`.editor-textarea`)과 배경판(`.editor-highlight-backdrop`)이 둘 다 이 값을 아래 여백(padding-bottom)으로 쓴다.
+- `src/styles/editor-text.css` 의 `.editor-text-wrap` 에 `container-type: size` 를 주고, `--editor-tail: calc(100cqh - 24px - 1px)` 를 정의한다. 실제 글 영역(`.editor-textarea`)과 배경판(`.editor-highlight-backdrop`)이 둘 다 이 값을 아래 여백(padding-bottom)으로 쓴다.
 - **왜 칸 높이 전체가 아니라 `- 24px - 1px` 인가**: textarea 는 위·아래 여백의 합보다 작아질 수 없다. 아래 여백을 칸 높이 전체로 주면 위쪽 여백(24px)까지 합쳐 칸보다 24px 커져서 textarea 가 칸 아래로 삐져나왔다. 위 여백만큼 빼서 칸과 정확히 같은 높이가 되게 했다.
 - 별도 자바스크립트(크기 감시 등) 없이 CSS 만으로 한다.
 

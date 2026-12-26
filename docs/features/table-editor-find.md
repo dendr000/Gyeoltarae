@@ -51,5 +51,5 @@
 - `src/lib/tableFind.js` — 순수 함수. `findInGrid`(찾기), `replaceMatchInGrid`(한 곳), `replaceAllInGrid`(모두), `matchIndexAtOrAfter`(바꾼 뒤 다음 곳).
 - `src/components/useTableFind.js` — 상태와 동작(열기·닫기·다음·이전·바꾸기·범위). 찾은 곳으로 갈 때 입력칸에 포커스를 주지 않는다.
 - `src/components/TableFindBar.jsx` — 바 그리기(문서 편집기 찾기 바의 입력칸·단추 스타일 `.find-bar-*` 재사용). `TableEditorModal.jsx` — 칸 강조 클래스(`cell-match`, `cell-match-current`)와 Ctrl+F 키 처리.
-- `src/index.css`(`--find-match`, `--find-match-border` 색, 라이트·다크 한 곳), `src/App.css`(`.table-find-bar`, `.cell-match`).
+- `src/index.css`(`--find-match`, `--find-match-border` 색, 라이트·다크 한 곳), `src/styles/table-editor-grid.css`(`.table-find-bar`, `.cell-match`).
 - 테스트: `tests/lib/tableFind.test.js`.

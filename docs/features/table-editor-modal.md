@@ -107,7 +107,7 @@
 | `src/lib/tableJump.js` | F2 / Ctrl+Enter 로 칸과 큰 입력칸을 오가는 규칙(순수 함수) |
 | `src/lib/tableEditorHelp.js` | 도움말 내용(주제별) |
 | `src/lib/tableInline.js` | 고른 글자에 표시를 씌우고 벗기는 규칙(순수 함수) |
-| `src/App.css` | 고정 헤더, 도움말 팝업 모양 |
+| `src/styles/table-editor.css` | 고정 헤더, 도움말 팝업 모양 |
 | `tests/lib/tableInline.test.js`, `tests/lib/tableJump.test.js`, `tests/lib/tableEditorHelp.test.js`, `tests/components/tableEditorModal.test.js` | 규칙·도움말 데이터·창 구조 시험 |
 
 ## 용어 설명 (초보자용)

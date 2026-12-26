@@ -1,0 +1,420 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 글꼴 설정, 문서·링크 점검, 모바일 접속, 단축키 창 */
+
+/* 편집·코드 글꼴 설정(헤더의 "글꼴" 단추와 그 패널). */
+.font-settings {
+  position: relative;
+}
+
+.font-settings-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 200;
+  width: 340px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-pane);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.font-settings-title {
+  margin-bottom: 4px;
+  color: var(--text-h);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.font-settings-note {
+  margin: 4px 0 8px;
+  line-height: 1.5;
+  opacity: 0.75;
+}
+
+.font-settings-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.font-settings-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 2px;
+  cursor: pointer;
+}
+
+.font-settings-option.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.font-settings-sample {
+  font-size: 13px;
+}
+
+.font-settings-tag {
+  margin-left: auto;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.font-settings-custom {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+  font-size: 12px;
+}
+
+.font-settings-apply {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.font-settings-preview {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-header);
+  font: 13px/1.6 var(--mono);
+  white-space: pre;
+}
+
+.font-settings-message {
+  margin-top: 6px;
+  color: var(--accent);
+}
+
+/* 문서 점검 창(메뉴 "편집" > "문서 점검") */
+.doc-check-panel {
+  width: min(640px, 94vw);
+}
+
+.doc-check-close {
+  white-space: nowrap;
+}
+
+.doc-check-summary {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.doc-check-empty,
+.doc-check-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.doc-check-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.doc-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  color: var(--text-h);
+  background: var(--bg-header);
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.doc-check-item:hover {
+  background: var(--accent-bg);
+}
+
+.doc-check-warn {
+  border-left-color: #f59e0b;
+}
+
+.doc-check-info {
+  border-left-color: var(--accent);
+}
+
+.doc-check-line {
+  flex: none;
+  min-width: 48px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.doc-check-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.doc-check-text span {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* 링크 점검 창(메뉴 "편집" > "링크 점검"): 문서 점검 창의 항목 모양을 그대로 쓴다 */
+.link-check-panel {
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.link-check-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.link-check-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.link-check-doc {
+  margin: 0 0 6px;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-check-count {
+  font-weight: 400;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* 모바일 접속 창(메뉴 "설정" > "모바일 접속…") */
+.mobile-access-panel {
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.mobile-access-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-access-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mobile-access-state {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.mobile-access-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mobile-access-row button,
+.mobile-access-list button {
+  white-space: nowrap;
+}
+
+.mobile-access-row input {
+  width: 96px;
+}
+
+.mobile-access-heading {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.mobile-access-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-access-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-access-token,
+.mobile-access-command {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-header);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.mobile-access-error {
+  margin: 0;
+  color: #d33;
+}
+
+.mobile-access-message {
+  margin: 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.mobile-access-help {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.mobile-access-help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* 단축키 설정 창(메뉴 "설정" > "단축키…") */
+.shortcut-modal-panel {
+  width: min(680px, 94vw);
+}
+
+.shortcut-hint {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text);
+  opacity: 0.8;
+}
+
+.shortcut-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 13px;
+  color: var(--text-h);
+}
+
+.shortcut-message button,
+.shortcut-actions button,
+.shortcut-footer button {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.shortcut-message button:hover:not(:disabled),
+.shortcut-actions button:hover:not(:disabled),
+.shortcut-footer button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.shortcut-actions button:disabled,
+.shortcut-footer button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.shortcut-group h3 {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+.shortcut-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shortcut-group li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.shortcut-group li.capturing {
+  background: var(--accent-bg);
+}
+
+.shortcut-label {
+  flex: 1;
+  font-size: 13.5px;
+  color: var(--text-h);
+}
+
+.shortcut-key {
+  min-width: 150px;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.shortcut-key.changed {
+  border-color: var(--accent);
+}
+
+.shortcut-key.none {
+  opacity: 0.5;
+}
+
+.shortcut-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.shortcut-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}

@@ -1,0 +1,257 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 글칸, 줄 강조, 각주 상자, 줄 번호 */
+
+/* 편집기 폰트로는 제목(=텍스트=) 줄이 잘 안 보인다는 피드백에 맞춰, 실제 글자를 그리는
+   textarea 뒤에 같은 텍스트를 보이지 않게(color: transparent) 겹쳐 그리는 배경판 하나를
+   추가 — 제목 줄만 배경색이 살아남아 하이라이트 막대처럼 보임(withCaretMirror와 같은
+   "숨은 거울 텍스트" 기법). .editor-textarea가 배경을 투명하게 두면 이 배경판의 하이라이트가
+   그 위에 그대로 비쳐 보임 — 실제 글자는 항상 진짜 textarea가 그림.
+   EditorPane.jsx의 highlightLines/backdropRef 참고. */
+.editor-text-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--bg-pane);
+  /* 아래 여백 계산식의 100cqh(= 이 칸의 높이)의 기준이 되게 하는 설정. */
+  container-type: size;
+  /* 글 아래 여백 — 칸 높이에서 위쪽 여백(24px)과 1px 을 뺀 값. textarea 는 위·아래 여백의 합보다
+     작아질 수 없어서, 아래 여백이 칸 높이 전체면 textarea 가 칸보다 24px 커져 삐져나온다.
+     이 값이면 끝까지 스크롤했을 때 마지막 줄이 화면 맨 위 줄 자리까지 올라온다.
+     textarea 와 배경판의 여백이 같아야 스크롤 위치가 어긋나지 않으므로 둘 다 이 값을 쓴다. */
+  --editor-tail: calc(100cqh - 24px - 1px);
+  /* 글 왼쪽 여백. 줄 여백(줄 번호·점)이 켜져 있으면 그만큼 넓힌다. 입력칸과 배경판이 같은 값을 써야 한다. */
+  --editor-pad-left: 32px;
+}
+
+.editor-text-wrap.with-gutter {
+  --editor-pad-left: 64px;
+}
+
+.editor-highlight-backdrop {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  /* 아래 여백은 .editor-text-wrap 의 --editor-tail (마지막 줄을 화면 위쪽에 두고 쓸 수 있게). */
+  padding: 24px 32px var(--editor-tail) var(--editor-pad-left);
+  /* 줄 높이는 소수(14*1.7=23.8px)가 아니라 정수 px — 소수면 줄 수가 많을수록 두 요소의 위치가 1~3px 씩
+     어긋나 쌓인다. textarea 와 같은 값이어야 한다. */
+  font: 14px/24px var(--mono);
+  tab-size: var(--tab-size); /* 입력칸과 같은 값 */
+  /* textarea 는 세로 스크롤바 때문에 글 영역이 그만큼 좁다. 배경판도 같은 자리를 비워 둬야 긴 줄이 같은
+     곳에서 접힌다(안 그러면 제목 강조가 문서 아래로 갈수록 몇 줄씩 어긋난다). */
+  scrollbar-gutter: stable;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: transparent;
+  pointer-events: none;
+}
+
+/* 배경판의 줄 하나(div.eline). 음수 가로 여백 + 같은 크기의 안쪽 여백으로 글 자리는 그대로 두고 강조 막대만
+   양옆으로 6px 넓힌다. 이 값은 강조가 없는 줄에도 똑같이 줘야 줄 번호·점의 가로 위치가 줄마다 같다. */
+.eline {
+  position: relative;
+  display: block;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  counter-increment: eline;
+}
+
+/* 강조가 켜진 줄: 제목(=) 줄은 자동, 그 밖의 줄은 줄 여백의 점을 눌러 켠 줄. */
+.eline-on {
+  background: var(--accent-bg);
+}
+
+/* 각주([* 내용])의 색 구분 — 배경판의 각주 조각(span.fn-hl)에만 배경색을 칠한다. 각주마다 네 색을 돌려 쓰고(fn-c0~3, 문서 위에서부터 센 번호), 그 안의
+   [br](줄 안 줄바꿈)은 같은 색을 더 진하게 칠한다(fn-br). 글자 크기·여백·테두리를 주면 입력칸과 글자 위치가 어긋나므로 배경색만 쓴다
+   (tests/components/footnoteEditor.test.js 가 지킨다). 밝은/어두운 테마 모두 보이도록 투명도로 섞는다. */
+.fn-c0 {
+  --fn-hue: #3b82f6;
+}
+
+.fn-c1 {
+  --fn-hue: #16a34a;
+}
+
+.fn-c2 {
+  --fn-hue: #f59e0b;
+}
+
+.fn-c3 {
+  --fn-hue: #a855f7;
+}
+
+.fn-hl {
+  background: color-mix(in srgb, var(--fn-hue) 17%, transparent);
+  border-radius: 3px;
+}
+
+.fn-hl.fn-br {
+  background: color-mix(in srgb, var(--fn-hue) 48%, transparent);
+}
+
+/* 글 속 코드({{{ }}}·`백틱`) 표시 — 배경판의 코드 조각(span.ic-hl)에 옅은 회색 배경만 칠한다. 글자 크기·여백·테두리를 주면 입력칸과 글자 위치가 어긋난다. */
+.ic-hl {
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+  border-radius: 3px;
+}
+
+/* 커서가 각주 안에 있을 때 커서 아래에 뜨는 "각주 편집" 단추와, 눌렀을 때 열리는 여러 줄 편집 상자(FootnoteEditBox). */
+.footnote-edit-chip {
+  position: fixed;
+  z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--text-h);
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+
+.footnote-edit-chip:hover {
+  border-color: var(--accent);
+}
+
+.footnote-edit-chip kbd {
+  font: 11px var(--mono);
+  opacity: 0.6;
+}
+
+.footnote-edit-box {
+  position: fixed;
+  z-index: 210;
+  width: 440px;
+  max-width: calc(100vw - 16px);
+  padding: 8px;
+  background: var(--bg-pane);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+}
+
+.footnote-edit-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font: 14px/22px var(--mono);
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+  resize: vertical;
+}
+
+.footnote-edit-input:focus {
+  border-color: var(--accent);
+}
+
+.footnote-edit-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.footnote-edit-hint {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.6;
+}
+
+.footnote-edit-actions {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+}
+
+.footnote-edit-btn {
+  padding: 3px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--text-h);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.footnote-edit-btn.primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* 줄 여백(줄 번호·점) — 배경판의 padding-left 안쪽(글 왼쪽)에 그린다. 줄 번호는 CSS counter 로 줄마다 붙이고 그 줄의
+   첫 화면 줄 옆에 놓인다(긴 줄이 접혀도 번호는 한 번만). 좌표는 .eline 의 안쪽 여백 왼쪽 끝(= 글 시작 - 6px) 기준이다. */
+.editor-highlight-backdrop {
+  counter-reset: eline;
+}
+
+.editor-text-wrap.with-gutter .eline::before {
+  content: counter(eline);
+  position: absolute;
+  left: -40px;
+  width: 32px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text);
+  opacity: 0.38;
+  user-select: none;
+}
+
+/* 강조가 켜진 줄의 점(채움) — 제목 줄은 자동으로 켜진 상태. */
+.editor-text-wrap.with-gutter .eline-on::after {
+  content: '';
+  position: absolute;
+  left: -52px;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* 마우스를 올린 줄의 점(빈 동그라미) — 눌러서 그 줄을 강조한다. EditorPane.jsx 가 위치(top)를 정한다. */
+.editor-gutter-dot {
+  position: absolute;
+  left: 6px;
+  width: 6px;
+  height: 6px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.editor-textarea.in-gutter {
+  cursor: pointer;
+}
+
+.editor-textarea {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 24px 32px var(--editor-tail) var(--editor-pad-left); /* 배경판(.editor-highlight-backdrop)과 같은 값 */
+  background: transparent;
+  color: var(--text-h);
+  font: 14px/24px var(--mono); /* 배경판과 같은 값 (줄 높이는 정수 px) */
+  tab-size: var(--tab-size); /* 붙여넣은 탭 문자를 4칸으로 (배경판과 같은 값) */
+  scrollbar-gutter: stable; /* 배경판과 같은 값 */
+}

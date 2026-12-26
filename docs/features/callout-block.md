@@ -35,7 +35,7 @@ Tab 으로 다음 칸으로 갑니다.
 
 ## 종류 늘리기
 
-`src/lib/calloutBlock.js` 의 `CALLOUT_TYPES` 표에 한 줄을 더하고, `src/index.css` 에 `--callout-이름` 색을, `src/App.css` 에 `.wiki-callout-이름` 한 블록을 더하면 된다.
+`src/lib/calloutBlock.js` 의 `CALLOUT_TYPES` 표에 한 줄을 더하고, `src/index.css` 에 `--callout-이름` 색을, `src/styles/viewer-blocks.css` 에 `.wiki-callout-이름` 한 블록을 더하면 된다.
 
 ## 용어 설명 (초보자용)
 
@@ -52,5 +52,5 @@ Tab 으로 다음 칸으로 갑니다.
 | `src/lib/calloutBlock.js` | 종류 표와 이름 해석(`resolveCalloutType`) |
 | `src/lib/wikiParser.js` | ``` 여는 줄의 언어가 안내 상자 종류면 상자 HTML 로 그림 |
 | `src/lib/codeFence.js`, `src/lib/codeComment.js` | 편집기에서 상자 안을 코드 언어 블록으로 보지 않음 |
-| `src/App.css`, `src/index.css` | 상자 모양과 종류별 색(라이트·다크) |
+| `src/styles/viewer-blocks.css`, `src/index.css` | 상자 모양과 종류별 색(라이트·다크) |
 | `tests/lib/calloutBlock.test.js` | 시험 |

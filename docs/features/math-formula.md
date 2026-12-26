@@ -40,7 +40,7 @@
 | `src/lib/mathRender.js` | 수식을 파서가 해석하기 전에 자리 표시 글자로 바꾸고(`extractMath`), 끝에서 그려 낸 HTML 로 되돌린다(`restoreMath`). KaTeX 호출, 같은 수식 기억 |
 | `src/lib/wikiParser.js` | `parseWikiText` 가 시작할 때 추출, 끝에서(스마트 따옴표·공백 보존 처리 뒤) 복원. 제목 위치 찾기·목차는 원문으로 복원 |
 | `src/main.jsx` | KaTeX 모양 파일(CSS, 수식 글꼴 포함) 불러오기 |
-| `src/App.css` | 수식 크기, 줄 단독 수식의 옆 스크롤 |
+| `src/styles/small-parts.css` | 수식 크기, 줄 단독 수식의 옆 스크롤 |
 | `tests/lib/mathRender.test.js` | 규칙·뷰어 연결 시험 |
 
 ## 확인한 것 (실제 Electron 창)

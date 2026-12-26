@@ -23,7 +23,7 @@
 | `src/lib/snippetLoad.js` | 표시를 켤 기준 개수(100), 게이지 백분율, 100개씩 나눠 읽는 `loadSnippetEntries` — 순수 함수 ([startup-responsiveness.md](startup-responsiveness.md)) |
 | `src/store/useAppStore.js` | `snippetLoad`(`{ done, total }` 또는 `null`). 색인을 만들 때 상용구를 읽는 반복문이 진행 상황을 알리고 끝나면(실패해도) `null` |
 | `src/components/EditorHeader.jsx` | "저장됨" 옆의 표시(동그라미·글·게이지바) |
-| `src/App.css` | `.snippet-load*` 모양과 회전 애니메이션 |
+| `src/styles/main-pane.css` | `.snippet-load*` 모양과 회전 애니메이션 |
 | `tests/lib/snippetLoad.test.js` | 계산·스토어 진행 알림·헤더 구조 시험 |
 
 ## 확인한 것 (실제 Electron 창)

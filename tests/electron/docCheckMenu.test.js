@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createMockApi } from '../../src/lib/mockApi.js'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 메뉴 "편집" > "문서 점검": 메뉴는 메인 프로세스, 창은 렌더러에 있어서 연결(메뉴 -> 알림 -> 창)이 끊기지 않았는지 지킨다. 점검 규칙은 tests/lib/docCheck.test.js.
 const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
@@ -39,7 +40,7 @@ describe('문서 점검 연결', () => {
   })
 
   it('점검 창의 글은 줄바꿈하지 않는 칸(줄 번호·닫기 단추)이 넘치지 않게 한다', () => {
-    const css = read('src/App.css')
+    const css = readAppCss()
     expect(css).toMatch(/\.doc-check-line \{[^}]*white-space: nowrap/)
     expect(css).toMatch(/\.doc-check-close \{[^}]*white-space: nowrap/)
   })

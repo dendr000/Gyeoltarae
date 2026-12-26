@@ -75,5 +75,5 @@
 
 - `src/lib/tableStats.js` — 숫자 읽기(`parseCellNumber`), 범위 집계(`rangeStats`), 표시 형식(`formatStat`), 엑셀식 이름(`columnLabel`, `rangeLabel`). 화면과 분리한 순수 함수.
 - `src/components/TableEditorModal.jsx` — 행·열 머리글 선택(`selectRow`·`selectColumn`·`selectAll`), 표시줄(`.table-editor-stats`), 값 복사(`copyStat`).
-- `src/App.css` — `.table-editor-head-cell`, `.table-editor-stats` 스타일(라이트·다크는 기존 색 토큰 사용).
+- `src/styles/table-editor-grid.css` — `.table-editor-head-cell`, `.table-editor-stats` 스타일(라이트·다크는 기존 색 토큰 사용).
 - 테스트: `tests/lib/tableStats.test.js` (숫자 읽기 규칙, 병합·헤더 행·소수 오차, 표시 형식, 열 이름).

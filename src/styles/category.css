@@ -1,0 +1,258 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 사이드바 섹션 공통, 분류 */
+
+/* --- 사이드바 섹션 공통(접기 가능한 제목 줄) --- */
+/* 분류/자료/틀/이미지/상용구/사전이 전부 공유 — SidebarSection.jsx 참고. */
+
+.sidebar-section-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 6px 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sidebar-section-caret {
+  flex-shrink: 0;
+  opacity: 0.55;
+  transition: transform 0.12s ease;
+}
+
+.sidebar-section-caret.open {
+  transform: rotate(90deg);
+}
+
+.sidebar-section-title:hover .sidebar-section-caret {
+  opacity: 0.85;
+}
+
+.sidebar-section-title-label {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  opacity: 0.55;
+}
+
+.sidebar-section-title:hover .sidebar-section-title-label {
+  opacity: 0.8;
+}
+
+.sidebar-section-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* --- Category (분류) --- */
+
+.category-sidebar {
+  padding: 10px 0 8px;
+  border-top: 1px solid var(--border);
+}
+
+.category-sidebar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 10px 5px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.category-sidebar-row:hover {
+  background: var(--accent-bg);
+}
+
+.category-sidebar-row.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.category-sidebar-icon {
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.category-sidebar-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category-sidebar-count {
+  font-size: 11px;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.category-sidebar-delete-btn {
+  display: none;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px 0 4px;
+}
+
+.category-sidebar-row:hover .category-sidebar-delete-btn {
+  display: inline-block;
+}
+
+.wiki-category-bar,
+.category-badge-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
+.wiki-category-link,
+.category-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-header);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 12px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.wiki-category-link:hover,
+.category-badge-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.secondary-btn {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-header);
+  color: var(--text-h);
+  padding: 8px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.category-page {
+  max-width: 760px;
+}
+
+.category-page-header {
+  margin-bottom: 18px;
+}
+
+.category-page-kicker {
+  display: block;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.category-page-header h1 {
+  margin: 2px 0 0;
+  font-size: 24px;
+  color: var(--text-h);
+}
+
+.category-page-body {
+  margin-bottom: 8px;
+}
+
+.category-page-section {
+  margin: 18px 0;
+}
+
+.category-page-section h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-h);
+  opacity: 0.75;
+}
+
+.category-page-count {
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.category-page-no-doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-header);
+}
+
+.category-empty-hint {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.category-group {
+  display: flex;
+  gap: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.category-group:last-child {
+  border-bottom: none;
+}
+
+.category-group-label {
+  flex-shrink: 0;
+  min-width: 22px;
+  white-space: nowrap;
+  text-align: center;
+  font-weight: 700;
+  color: var(--accent);
+  padding-top: 4px;
+}
+
+.category-group-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.category-doc-link {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  padding: 4px 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.category-doc-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}

@@ -50,7 +50,7 @@
 | `src/lib/lineMarks.js` | 문서를 고친 뒤 강조 줄 번호 보정(`shiftMarks`), 켜고 끄기(`toggleMark`), 세로 위치의 줄 찾기(`lineIndexAt`) |
 | `src/store/useAppStore.js` | `lineMarks`(문서별 강조 줄), `toggleLineMark`, `updateText` 안의 보정, `editorLineNumbers` 설정 |
 | `src/components/EditorPane.jsx` | 배경판 줄 block 렌더, 점 호버·클릭 처리(`gutterHit`), 툴바 "줄 번호" 버튼 |
-| `src/App.css` | `.eline`, `.eline-on`, 줄 번호·점 스타일, `--editor-pad-left` |
+| `src/styles/editor-text.css` | `.eline`, `.eline-on`, 줄 번호·점 스타일, `--editor-pad-left` |
 | `tests/lib/lineMarks.test.js`, `tests/store/lineMarks.test.js`, `tests/components/editorLayers.test.js` | 단위·스토어·CSS 값 시험 |
 
 ## 알려진 한계

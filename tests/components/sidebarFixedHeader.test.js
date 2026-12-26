@@ -1,12 +1,13 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 사이드바의 검색칸과 "+ 새 문서"·"+ 새 폴더" 는 목록을 스크롤해도 늘 보여야 한다 — 스크롤 영역 밖(app-sidebar-fixed)에 둔다.
 const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
 const app = read('src/App.jsx')
 const tree = read('src/components/FileTree.jsx')
-const css = read('src/App.css')
+const css = readAppCss()
 
 describe('사이드바 고정 머리', () => {
   it('검색칸과 두 단추가 스크롤 영역(app-sidebar-body) 앞의 고정 영역 안에 있다', () => {

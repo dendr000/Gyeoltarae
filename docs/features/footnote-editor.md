@@ -52,7 +52,7 @@
 | `src/lib/footnoteEdit.js` | 각주 찾기(`findFootnotes`·`footnoteAt`), 색칠 조각 나누기(`footnoteLineSegments`), 상자 글과 각주 내용 변환(`bodyToEditable`·`editableToBody`) — 순수 함수 |
 | `src/components/FootnoteEditBox.jsx` | 여러 줄 편집 상자(적용·취소·바깥 클릭) |
 | `src/components/EditorPane.jsx` | 배경판에 색 조각 입히기, 커서가 각주 안일 때 단추 띄우기, Alt+E, 반영 |
-| `src/App.css` | `.fn-hl`(색칠)·`.fn-c0~3`(네 색)·`.fn-br`·편집 상자·단추 모양 |
+| `src/styles/editor-text.css` | `.fn-hl`(색칠)·`.fn-c0~3`(네 색)·`.fn-br`·편집 상자·단추 모양 |
 | `tests/lib/footnoteEdit.test.js`, `tests/components/footnoteEditor.test.js` | 위 규칙과 연결 시험 |
 
 ## 알아 둘 것

@@ -56,5 +56,5 @@
 | `electron/main.js`, `electron/preload.cjs` | 저장을 이력 모듈로 연결, `history:*` 통로, 메뉴 항목 |
 | `src/lib/mockApi.js` | 브라우저 미리보기용 가짜 이력(같은 규칙) |
 | `src/store/useAppStore.js` | `restoreHistoryVersion` |
-| `src/components/DocHistoryModal.jsx`, `src/App.css` | 기록 창 |
+| `src/components/DocHistoryModal.jsx`, `src/styles/doc-history.css` | 기록 창 |
 | `tests/lib/docHistory.test.js`, `tests/electron/docHistory.test.js`, `tests/store/docHistory.test.js`, `tests/electron/docHistoryWiring.test.js` | 시험 |

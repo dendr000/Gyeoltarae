@@ -1,0 +1,216 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 탭, 머리글, 보기 방식 단추 */
+
+/* --- Main pane --- */
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tab-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 8px 0;
+  overflow-x: auto;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-bar-item {
+  flex-shrink: 0;
+  user-select: none; /* 탭을 누른 채 방향키로 옮길 때 탭 글자가 선택되지 않게 */
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 180px;
+  padding: 6px 8px 6px 10px;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--text);
+  opacity: 0.6;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.tab-bar-item:hover {
+  opacity: 0.9;
+}
+
+.tab-bar-item.active {
+  background: var(--bg-pane);
+  opacity: 1;
+  font-weight: 600;
+}
+
+.tab-bar-dirty-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tab-bar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-bar-close-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tab-bar-close-btn:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.editor-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.editor-header-title {
+  justify-self: start;
+  font-weight: 700;
+  color: var(--text-h);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-header-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 5px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.theme-toggle-btn:hover {
+  background: var(--accent-bg);
+}
+
+.save-status {
+  font-size: 12px;
+  opacity: 0.7;
+  min-width: 52px;
+  text-align: right;
+}
+
+.save-status-error {
+  color: var(--danger);
+  opacity: 1;
+}
+
+/* 상용구를 불러오는 동안 "저장됨" 옆에 보이는 진행 표시: 돌아가는 동그라미 + 몇 개째인지 + 얇은 게이지바. src/components/EditorHeader.jsx */
+.snippet-load {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.snippet-load-spinner {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid var(--accent-bg);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: snippet-load-spin 0.8s linear infinite;
+}
+
+.snippet-load-bar {
+  width: 56px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent-bg);
+  overflow: hidden;
+}
+
+.snippet-load-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+@keyframes snippet-load-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snippet-load-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.mode-switch {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mode-btn {
+  border: none;
+  background: var(--bg);
+  color: var(--text);
+  padding: 6px 14px;
+  font-size: 13px;
+  border-right: 1px solid var(--border);
+}
+
+.mode-btn:last-child {
+  border-right: none;
+}
+
+.mode-btn.active {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.app-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}

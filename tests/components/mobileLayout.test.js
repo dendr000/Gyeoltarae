@@ -1,8 +1,8 @@
 // Copyright (c) dendr000. MIT License.
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
-const css = readFileSync(new URL('../../src/App.css', import.meta.url), 'utf8')
+const css = readAppCss()
 
 // 폰은 읽기 전용이라 쓰기 버튼이 눈에 보이면 안 된다(눌러도 거절되지만 보이는 것 자체가 혼란).
 describe('폰 모드 화면 규칙', () => {

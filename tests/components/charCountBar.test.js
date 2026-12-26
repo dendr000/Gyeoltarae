@@ -1,11 +1,12 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 글자 수 표시줄(CharCountBar)의 구조 점검(소스). 실제 선택·표시는 실제 창에서 확인한다(docs/features/char-count.md).
 const bar = readFileSync(new URL('../../src/components/CharCountBar.jsx', import.meta.url), 'utf8')
 const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8')
-const css = readFileSync(new URL('../../src/App.css', import.meta.url), 'utf8')
+const css = readAppCss()
 
 describe('CharCountBar', () => {
   it('문서 전체 글자 수는 설정과 상관없이 기본 글자 수(줄바꿈 제외)로 센다', () => {

@@ -1,0 +1,149 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 목차, 제목, 안내 상자, 링크 */
+
+.wiki-toc {
+  margin: 10px 0 18px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-header);
+  display: inline-block;
+}
+
+.wiki-toc summary {
+  font-weight: 700;
+  cursor: pointer;
+  list-style: revert;
+  color: var(--text-h);
+}
+
+.wiki-toc[open] summary {
+  margin-bottom: 6px;
+}
+
+.wiki-toc ul {
+  margin: 0;
+  padding-left: 4px;
+  list-style: none;
+  font-size: 13px;
+}
+
+.wiki-heading-number {
+  opacity: 0.6;
+  font-weight: 500;
+}
+
+.wiki-heading-edit-link {
+  float: right;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--accent);
+  opacity: 0.55;
+  text-decoration: none;
+}
+
+.wiki-heading-edit-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.wiki-toc a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.wiki-toc a:hover {
+  color: var(--accent);
+}
+
+.wiki-style-box {
+  margin: 8px 0;
+}
+
+/* 안내 상자: ```info / ```warning / ```tip (lib/calloutBlock.js). 왼쪽 띠와 연한 바탕은 종류별 색(--callout-*) 하나에서 만든다. */
+.wiki-callout {
+  --callout-color: var(--callout-info);
+  margin: 10px 0;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--callout-color) 35%, transparent);
+  border-left: 4px solid var(--callout-color);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--callout-color) 10%, transparent);
+}
+
+.wiki-callout-warning {
+  --callout-color: var(--callout-warning);
+}
+
+.wiki-callout-tip {
+  --callout-color: var(--callout-tip);
+}
+
+.wiki-callout-title {
+  font-weight: 700;
+  color: var(--callout-color);
+  white-space: nowrap;
+  margin-bottom: 2px;
+}
+
+.wiki-callout-body > :first-child {
+  margin-top: 0;
+}
+
+.wiki-callout-body > :last-child {
+  margin-bottom: 0;
+}
+
+.wiki-link-pending {
+  color: var(--accent);
+  border-bottom: 1px dashed var(--accent);
+  cursor: help;
+}
+
+.wiki-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  cursor: pointer;
+}
+
+.wiki-link:hover {
+  text-decoration-color: var(--accent);
+}
+
+/* [[파일:이름|link=...]] — an image standing in for the link text
+   shouldn't get an underline drawn under it. */
+.wiki-link:has(.wiki-image),
+.wiki-anchor-link:has(.wiki-image) {
+  text-decoration: none;
+}
+
+.wiki-link-missing {
+  color: var(--danger);
+  border-bottom: 1px dashed var(--danger);
+  cursor: pointer;
+}
+
+.wiki-link-ambiguous {
+  color: var(--accent);
+  border-bottom: 1px dotted var(--accent);
+  cursor: pointer;
+}
+
+.wiki-anchor-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  cursor: pointer;
+}
+
+.wiki-anchor-link:hover {
+  text-decoration-color: var(--accent);
+}
+
+/* [anchor(이름)] itself renders nothing — it only exists to be scrolled to */
+.wiki-anchor {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}

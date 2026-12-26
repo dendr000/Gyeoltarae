@@ -8,7 +8,7 @@ const STAGE_CSS = `
 .mag-stage { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; background: var(--bg); user-select: none; }
 `
 
-// className: host 에 붙일 클래스(모양은 App.css). onDirty: 앱 화면이 바뀌어 복제본을 다시 만들어야 할 때 불리는 함수(다시 그리기를 예약하는 데 쓴다).
+// className: host 에 붙일 클래스(모양은 styles/small-parts.css). onDirty: 앱 화면이 바뀌어 복제본을 다시 만들어야 할 때 불리는 함수(다시 그리기를 예약하는 데 쓴다).
 export function createCloneView({ className, onDirty }) {
   const host = document.createElement('div')
   host.className = className

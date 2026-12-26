@@ -610,7 +610,7 @@ export function TableEditorModal({ initialRows, initialHeaderRow, onCancel, onCo
   return (
     <div className="modal-backdrop" onDoubleClick={handleBackdropDoubleClick}>
       <div ref={panelRef} className="modal-panel table-editor-modal-panel" onClick={(e) => e.stopPropagation()} onKeyDown={handleGridKeyDown}>
-        {/* 헤더는 스크롤해도 맨 위에 고정된다(App.css) — 행이 많아져도 "적용"을 바로 누를 수 있다. */}
+        {/* 헤더는 스크롤해도 맨 위에 고정된다(styles/table-editor.css) — 행이 많아져도 "적용"을 바로 누를 수 있다. */}
         <div className="modal-header">
           <h2>표 편집기</h2>
           <div className="modal-header-actions">

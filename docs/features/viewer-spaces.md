@@ -46,7 +46,7 @@
 |---|---|
 | `src/lib/preserveSpaces.js` | HTML 의 글(태그 사이)에서 2칸 이상 공백을 `<span class="wiki-spaces">` 로 감싼다. 태그 속성·코드블록·표는 건너뛰고, 두 번 적용해도 결과가 같다 |
 | `src/lib/wikiParser.js` | `parseWikiText` 마지막에서 스마트 따옴표 다음에 호출 |
-| `src/App.css` | `.wiki-spaces { white-space: pre; }` |
+| `src/styles/viewer-code.css` | `.wiki-spaces { white-space: pre; }` |
 | `tests/lib/preserveSpaces.test.js` | 단위 시험 19개(재현 테스트 포함) |
 
 ## 알려진 한계

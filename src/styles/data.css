@@ -1,0 +1,182 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 자료 카드와 자료·상용구 사이드바 */
+
+/* --- Data card (자료) --- */
+
+.data-card {
+  display: inline-block;
+  min-width: 220px;
+  max-width: 360px;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-pane);
+  overflow: hidden;
+  cursor: pointer;
+  vertical-align: top;
+}
+
+.data-card:hover {
+  border-color: var(--accent);
+}
+
+.data-card-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--accent-bg);
+}
+
+.data-card-type {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.data-card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.data-card-fields {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.data-card-fields th,
+.data-card-fields td {
+  padding: 5px 12px;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.data-card-fields th {
+  width: 34%;
+  color: var(--text);
+  opacity: 0.6;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.data-card.data-card-missing {
+  border-style: dashed;
+  background: transparent;
+}
+
+.data-card-missing-label {
+  display: block;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.data-entry-preview {
+  margin-bottom: 8px;
+}
+
+/* --- Data sidebar (자료) --- */
+
+.data-sidebar {
+  padding: 10px 0 8px;
+  border-top: 1px solid var(--border);
+}
+
+.data-sidebar-add-btn {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  opacity: 0.55;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.data-sidebar-add-btn:hover {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.data-sidebar-type {
+  padding: 4px 10px 4px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+/* 상용구 사이드바: 폴더 헤더를 눌러 접고 펼친다(큰 폴더는 처음에 접힘). */
+.data-sidebar-type-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.data-sidebar-type-toggle:hover {
+  opacity: 1;
+}
+
+.data-sidebar-type-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.data-sidebar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 10px 5px 26px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.data-sidebar-row:hover {
+  background: var(--accent-bg);
+}
+
+.data-sidebar-row.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.data-sidebar-row-missing {
+  opacity: 0.55;
+  font-style: italic;
+}
+
+.data-sidebar-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-sidebar-delete-btn {
+  display: none;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px 0 4px;
+}
+
+.data-sidebar-row:hover .data-sidebar-delete-btn {
+  display: inline-block;
+}

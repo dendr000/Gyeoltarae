@@ -1,10 +1,11 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 단축키 설정 창(ShortcutSettingsModal)의 구조 점검(소스). 실제 키 입력은 실제 창에서 확인한다(docs/features/shortcut-settings.md).
 const modal = readFileSync(new URL('../../src/components/ShortcutSettingsModal.jsx', import.meta.url), 'utf8')
-const css = readFileSync(new URL('../../src/App.css', import.meta.url), 'utf8')
+const css = readAppCss()
 
 describe('ShortcutSettingsModal', () => {
   it('다른 창과 같은 modal-backdrop 을 쓴다 (떠 있는 동안 앱의 전역 단축키가 무시되는 기준)', () => {

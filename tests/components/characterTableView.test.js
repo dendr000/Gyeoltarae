@@ -1,13 +1,14 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 인물 표 보기가 뷰어·헤더에 연결돼 있고 성능·화면 규칙을 지키는지 소스로 점검한다(실제 화면은 실제 창에서 확인).
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
 const view = read('src/components/CharacterTableView.jsx')
 const viewer = read('src/components/ViewerPane.jsx')
 const header = read('src/components/EditorHeader.jsx')
-const css = read('src/App.css')
+const css = readAppCss()
 
 describe('CharacterTableView 성능', () => {
   it('글이 바뀌어도 입력을 막지 않게 파싱을 뒤로 미룬다', () => {

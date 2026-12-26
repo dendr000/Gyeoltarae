@@ -1,0 +1,331 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 표 편집기의 칸, 채우기, 찾기, 상태 표시줄 */
+
+.cell-style-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-header);
+}
+
+.cell-style-toolbar-label {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-right: 2px;
+}
+
+.cell-style-toolbar-sublabel {
+  font-size: 11px;
+  opacity: 0.6;
+  margin-left: 4px;
+}
+
+.cell-style-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  padding: 5px 8px;
+}
+
+.cell-style-toolbar button:disabled {
+  opacity: 0.4;
+}
+
+.cell-style-toolbar button.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.cell-style-color-input {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.table-editor-grid-wrap {
+  overflow-x: auto;
+  margin-bottom: 10px;
+  user-select: none;
+}
+
+.table-editor-grid {
+  border-collapse: collapse;
+}
+
+.table-editor-grid td {
+  padding: 3px;
+  border-radius: 6px;
+}
+
+/* 칸은 모달 바탕보다 한 단계 다른 색과 또렷한 테두리로 그린다(토큰은 index.css 의 --grid-*). 사용자가 칸에 정한 배경색은
+   인라인 style 로 이 바탕을 덮는다. */
+.table-editor-grid input {
+  width: 150px;
+  padding: 6px 8px;
+  border: 1px solid var(--grid-line);
+  border-radius: 6px;
+  background: var(--grid-cell);
+  color: var(--text-h);
+  font-size: 13px;
+}
+
+.table-editor-grid input:hover {
+  border-color: var(--accent);
+}
+
+/* 첫 행을 헤더로 쓰는 경우 헤더 칸은 강조색 바탕과 아래 굵은 테두리로 본문 칸과 구분한다. */
+.table-editor-grid input.cell-header {
+  background: var(--grid-head);
+  border-bottom: 2px solid var(--accent);
+  font-weight: 700;
+}
+
+/* Shift+클릭으로 고른 범위: 입력칸 바탕이 가리지 않도록 입력칸 위에 색을 덧칠한다(칸에 정한 배경색 위에도 보인다). */
+.table-editor-grid td.cell-in-range input {
+  box-shadow: inset 0 0 0 999px var(--grid-range);
+  border-color: var(--accent);
+}
+
+/* 지금 글을 치는(포커스) 칸: 굵은 강조 테두리 + 바깥 고리. */
+.table-editor-grid input.cell-selected {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px var(--accent-bg);
+}
+
+.table-editor-row-actions,
+.table-editor-col-actions {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.table-editor-row-actions button,
+.table-editor-col-actions button,
+.table-editor-add-row button {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+/* 행 추가: 마지막 행 바로 아래의 가로로 긴 단추(눌러도 같은 화면 자리에 남도록 useKeepPosition 이 스크롤을 맞춘다).
+   열 추가: 열 글자 줄의 오른쪽 끝의 "+" 단추. 둘 다 점선으로 "빈 자리에 새로 만든다"는 느낌을 준다. */
+.table-editor-add-row button {
+  width: 100%;
+  border-style: dashed;
+}
+
+/* 행마다 "−" 왼쪽의 "+"(아래에 행 삽입)와 열 글자 줄의 열마다 "+"(오른쪽에 열 삽입): 점선 테두리로 삭제 단추와 구분한다. */
+.table-editor-row-insert {
+  margin-right: 4px;
+  border-style: dashed !important;
+}
+
+.table-editor-col-head {
+  position: relative;
+}
+
+.table-editor-col-head .table-editor-col-insert {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 22px;
+  border-style: dashed;
+}
+
+.table-editor-add-row button:hover,
+.table-editor-row-insert:hover,
+.table-editor-col-head .table-editor-col-insert:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 자동 채우기: 고른 범위의 오른쪽 아래 칸 모서리의 핸들(작은 네모). 끌면 아래·오른쪽으로 이어 채우고, 채워질 칸은 점선으로 미리 보인다. */
+.table-editor-grid td {
+  position: relative;
+}
+
+.fill-handle {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--bg);
+  background: var(--accent);
+  cursor: crosshair;
+}
+
+.table-editor-grid td.cell-fill-preview input {
+  box-shadow: inset 0 0 0 999px var(--grid-range);
+  border: 1px dashed var(--accent);
+}
+
+/* 찾아 바꾸기(Ctrl+F): 바 모양은 문서 편집기 찾기 바와 같은 입력칸·단추 클래스(.find-bar-*)를 쓰고, 여기서는 바 자체만 꾸민다. */
+.table-find-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-header);
+}
+
+.table-find-scope {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.table-find-message {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+/* 찾은 칸: 연한 노란 덧칠(칸에 정한 배경색 위에도 보이게 background-image 로) + 주황 테두리. 지금 보는 칸은 굵은 고리. */
+.table-editor-grid input.cell-match {
+  background-image: linear-gradient(var(--find-match), var(--find-match));
+  border-color: var(--find-match-border);
+}
+
+.table-editor-grid input.cell-match-current {
+  outline: 2px solid var(--find-match-border);
+  outline-offset: 1px;
+}
+
+/* 열 글자(A, B, ...)와 행 번호: 누르면 그 줄 전체가 범위로 잡힌다. 고른 범위에 든 것은 강조색으로. */
+.table-editor-head-cell {
+  text-align: center;
+}
+
+.table-editor-head-cell button {
+  min-width: 26px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-header);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.table-editor-head-cell button:hover {
+  border-color: var(--accent);
+}
+
+.table-editor-head-cell button.in-range {
+  border-color: var(--accent);
+  background: var(--grid-head);
+  color: var(--text-h);
+}
+
+/* 상태 표시줄: 고른 범위의 합계·평균 등(보기용). 값을 누르면 숫자만 복사된다. */
+.table-editor-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 20px;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-header);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.table-editor-stats .stats-range {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.table-editor-stats .stats-hint {
+  opacity: 0.65;
+}
+
+.table-editor-stats .stats-item {
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.table-editor-stats .stats-item:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.table-editor-stats .stats-item strong {
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-editor-stats .stats-item em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.table-editor-preview {
+  margin-bottom: 16px;
+}
+
+.table-editor-preview-label {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+
+.table-editor-preview pre {
+  background: var(--bg-header);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  max-height: 140px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.table-editor-render-preview {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.table-editor-render-preview .wiki-table {
+  margin: 0;
+}

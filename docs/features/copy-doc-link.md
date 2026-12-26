@@ -56,7 +56,7 @@
 | `src/lib/wikiParser.js` | `[[...]]` 해석이 `lookupDocCandidates` 를 쓴다(문서 링크·제목 링크) |
 | `src/components/ViewerPane.jsx` | 고르기 링크(모호)의 후보 목록도 같은 해석을 쓴다 |
 | `src/components/FileTree.jsx` | Shift+클릭 처리, 클립보드 복사, 안내 |
-| `src/App.jsx`, `src/App.css` | 문서 목록(`docIndex`) 전달, 안내 모양 |
+| `src/App.jsx`, `src/styles/small-parts.css` | 문서 목록(`docIndex`) 전달, 안내 모양 |
 | `tests/lib/docLink.test.js`, `tests/components/fileTreeCopyLink.test.js` | 해석·링크 글·렌더링·목록 연결 시험 |
 
 ## 확인한 것 (실제 Electron 창, 실제 마우스 입력)

@@ -1,0 +1,254 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 틀, 이미지 */
+
+/* --- Template (틀) --- */
+
+.template-missing {
+  display: inline-block;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 1px 8px;
+  font-size: 12px;
+  color: var(--text);
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.template-missing:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  opacity: 1;
+}
+
+.template-preview {
+  margin-bottom: 8px;
+}
+
+/* --- Template sidebar (틀) --- */
+
+.template-sidebar {
+  padding: 10px 0 8px;
+  border-top: 1px solid var(--border);
+}
+
+.template-sidebar-add-btn {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  opacity: 0.55;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.template-sidebar-add-btn:hover {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.template-sidebar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 10px 5px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.template-sidebar-row:hover {
+  background: var(--accent-bg);
+}
+
+.template-sidebar-row.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.template-sidebar-row-missing {
+  opacity: 0.55;
+  font-style: italic;
+}
+
+.template-sidebar-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.template-sidebar-count {
+  font-size: 11px;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.template-sidebar-delete-btn {
+  display: none;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px 0 4px;
+}
+
+.template-sidebar-row:hover .template-sidebar-delete-btn {
+  display: inline-block;
+}
+
+/* --- Image (파일) --- */
+
+.wiki-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border-radius: 8px;
+}
+
+.wiki-image-missing {
+  display: block;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text);
+  opacity: 0.6;
+}
+
+/* --- Image sidebar (이미지) --- */
+
+.image-sidebar {
+  padding: 10px 0 8px;
+  border-top: 1px solid var(--border);
+}
+
+.image-sidebar-drag-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+  background: var(--accent-bg);
+}
+
+.image-sidebar-drop-hint {
+  margin: 4px 10px 10px 16px;
+  padding: 10px;
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 12px;
+  text-align: center;
+}
+
+.image-sidebar-notice {
+  margin: 4px 10px 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 12px;
+  white-space: normal;
+}
+
+.image-sidebar-add-btn {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  opacity: 0.55;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.image-sidebar-add-btn:hover {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.image-sidebar-empty {
+  padding: 0 16px;
+  white-space: normal; /* 안내문은 서술형이라 줄바꿈한다 (가로 스크롤이 생기지 않도록) */
+  overflow-wrap: anywhere;
+}
+
+.image-sidebar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px 10px 4px 16px;
+}
+
+.image-sidebar-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.image-sidebar-item:hover {
+  background: var(--accent-bg);
+}
+
+.image-sidebar-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.image-sidebar-label {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  text-align: center;
+  color: var(--text);
+}
+
+.image-sidebar-rename-input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+  padding: 1px 2px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--bg-pane);
+  color: var(--text);
+}
+
+.image-sidebar-delete-btn {
+  display: none;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  border: none;
+  border-radius: 4px;
+  background: var(--bg-pane);
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1;
+  padding: 1px 5px;
+}
+
+.image-sidebar-item:hover .image-sidebar-delete-btn {
+  display: inline-block;
+}

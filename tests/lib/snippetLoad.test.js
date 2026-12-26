@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { freshStore } from '../helpers/store.js'
 import { SNIPPET_PROGRESS_MIN, SNIPPET_PROGRESS_STEP, isProgressTick, shouldShowSnippetLoad, snippetLoadPercent } from '../../src/lib/snippetLoad.js'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 상용구를 불러오는 동안 헤더의 "저장됨" 옆에 보이는 진행 표시. 계산(순수 함수), 스토어가 진행 상황을 알리는 방식, 헤더 구조를 시험한다.
 const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
@@ -122,7 +123,7 @@ describe('스토어의 snippetLoad', () => {
 
 describe('헤더의 진행 표시 (소스 점검)', () => {
   const header = read('src/components/EditorHeader.jsx')
-  const css = read('src/App.css')
+  const css = readAppCss()
   const store = read('src/store/useAppStore.js')
 
   it('"저장됨" 표시 바로 앞에 있고, 불러오는 중일 때만 나온다', () => {

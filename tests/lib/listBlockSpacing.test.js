@@ -1,10 +1,10 @@
 // Copyright (c) dendr000. MIT License.
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parseWikiText } from '../../src/lib/wikiParser.js'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 빈 줄로 나뉜 목록은 별도의 .wiki-list 블록이 되고, 블록 사이 간격은 CSS 가 정한다(문단 간격과 같게).
-const css = readFileSync(new URL('../../src/App.css', import.meta.url), 'utf8')
+const css = readAppCss()
 
 describe('빈 줄로 나뉜 목록 사이 간격', () => {
   it('빈 줄이 있으면 목록 블록이 둘로 나뉜다', () => {

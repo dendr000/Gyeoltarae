@@ -1,0 +1,144 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 창(모달) 틀, 확인 창, 알림 */
+
+/* --- Modal (table editor) --- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-panel {
+  width: min(640px, 92vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.modal-close-btn {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.modal-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+/* 앱 안의 확인 창(삭제 등)과 잠깐 뜨는 알림 */
+.confirm-modal-panel {
+  width: min(420px, 92vw);
+}
+
+.confirm-modal-message {
+  white-space: pre-line;
+  word-break: keep-all;
+  margin: 0 0 18px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.modal-actions .confirm-modal-danger {
+  background: var(--danger, #c0392b);
+  border-color: var(--danger, #c0392b);
+  color: #fff;
+}
+
+.confirm-modal-panel button:focus-visible {
+  outline: 2px solid var(--accent, #4a8cff);
+  outline-offset: 2px;
+}
+
+.app-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  max-width: min(560px, 90vw);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--bg-pane);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 120;
+  white-space: pre-line;
+  cursor: pointer;
+}
+
+.prompt-modal-panel {
+  width: min(420px, 92vw);
+}
+
+.move-modal-panel {
+  width: min(420px, 92vw);
+}
+
+.move-modal-hint {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--text);
+  opacity: 0.65;
+}
+
+.move-modal-tree {
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 0;
+  margin-bottom: 14px;
+}
+
+.move-modal-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+  color: var(--text-h);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.move-modal-folder-row:hover {
+  background: var(--accent-bg);
+}
+
+.move-modal-folder-row.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.move-modal-folder-row.disabled {
+  opacity: 0.35;
+  cursor: default;
+  pointer-events: none;
+}

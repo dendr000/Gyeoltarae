@@ -1,0 +1,34 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 첫 화면과 앱 전체 틀 */
+
+.welcome-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+}
+
+.welcome-screen p {
+  color: var(--text);
+  max-width: 420px;
+}
+
+.primary-btn {
+  margin-top: 8px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.app-shell {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}

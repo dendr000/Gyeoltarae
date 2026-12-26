@@ -561,7 +561,7 @@ const BLOCK_OPEN_RE = /^\{\{\{(.*)$/
 
 // 코드블록의 HTML. 윗줄(언어 이름 + 복사 버튼)과 본문(pre)으로 이뤄지고, 복사 버튼의
 // 클릭은 뷰어가 받아서 처리한다(ViewerPane.jsx → codeCopy.js). 버튼 안 아이콘은
-// 마크업이 아니라 CSS(App.css .wiki-code-copy-icon)가 assets/icons 의 svg 로 그린다.
+// 마크업이 아니라 CSS(styles/viewer-code.css .wiki-code-copy-icon)가 assets/icons 의 svg 로 그린다.
 // 언어 이름(```MySQL, {{{#!syntax js}}} 등)을 아는 이름이면 윗줄에 정식 이름으로 보여 주고
 // 글자에 색을 입힌다(codeHighlight.js). 모르는 이름은 적은 그대로 보여 주기만 한다.
 // 펜스(여는 줄·닫는 줄) 규칙은 codeFence.js — 편집기의 자동 닫기와 같은 규칙을 쓴다.

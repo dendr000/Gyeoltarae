@@ -1,11 +1,12 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 표 편집기 창의 구조(소스 점검). 실제 클릭·키 동작은 실제 창에서 확인한다(docs/features/table-editor-modal.md).
 const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
 const modal = read('src/components/TableEditorModal.jsx')
-const css = read('src/App.css')
+const css = readAppCss()
 
 describe('적용·닫기', () => {
   it('"적용" 단추는 창 맨 위(헤더)에 있고, 아래쪽 단추 줄(modal-actions)은 없다', () => {

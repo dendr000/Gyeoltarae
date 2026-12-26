@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { findAllMatches, findKeyAction, isMatchCurrent, nearestMatchIndex, offsetToLineColumn, replaceAllEdit } from '../../src/lib/docFind.js'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 문서 찾기·바꾸기(Ctrl+F / Ctrl+Shift+F)의 규칙. 찾을 내용·바꿀 내용에 줄바꿈을 넣을 수 있다(Shift+Enter, 여러 줄 붙여 넣기).
 // 화면(textarea)과 분리한 순수 함수라서 시험할 수 있다. 편집창의 글(textarea.value)은 줄바꿈이 항상 "\n" 하나다.
@@ -273,7 +274,7 @@ describe('소스 점검: 찾기 바와 편집기 연결', () => {
   it('찾은 글은 편집기 뒤쪽 표시층에 칠하고(CSS 사용자 지정 강조), 찾기 바를 닫으면 지운다', () => {
     expect(pane).toMatch(/CSS\.highlights\.set\('find-current'/)
     expect(pane).toMatch(/CSS\.highlights\.delete\('find-current'\)/)
-    expect(read('src/App.css')).toMatch(/::highlight\(find-current\)\s*\{[^}]*background/)
+    expect(readAppCss()).toMatch(/::highlight\(find-current\)\s*\{[^}]*background/)
   })
 
   it('바꾸기(하나·모두) 뒤에 포커스를 원래 입력칸으로 돌려 놓는다 (Enter 를 거듭 눌러도 문서에 줄바꿈이 들어가지 않게)', () => {

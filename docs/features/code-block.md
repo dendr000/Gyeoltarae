@@ -171,7 +171,7 @@ MongoDB 식 질의에 맞췄다). DBMS 별로 더 정확히 칠하려면 문법�
 - `src/lib/wikiParser.js` — 코드블록 HTML(`renderCodeBlock`, ``` 와 `{{{ }}}` 공용), 표 행 병합 전처리에서 코드블록 안쪽을 건드리지 않게 하는 보호.
 - `src/lib/codeCopy.js` — 복사 버튼 동작(클립보드 쓰기, "복사됨" 표시와 되돌리기).
 - `src/components/EditorPane.jsx` — 백틱 키 처리(자동 닫기), 코드블록 안에서 상용구 추천 팝업 켜기(`updateSnippetSuggest`). `src/components/ViewerPane.jsx` — 복사 버튼 클릭 처리.
-- `src/App.css`(`.wiki-code-wrap` 이하), `src/index.css`(`--hl-*` 색) — 스타일.
+- `src/styles/viewer-code.css`(`.wiki-code-wrap` 이하), `src/index.css`(`--hl-*` 색) — 스타일.
 - 테스트: `tests/lib/codeBlock.test.js`, `codeFence.test.js`, `codeHighlight.test.js`, `codeCopy.test.js`, `tests/components/monoFont.test.js`(글꼴 순서·탭 폭), `editorLayers.test.js`(입력칸과 배경판의 값 일치).
 
 ## 클립보드 쓰기 방식

@@ -1,0 +1,32 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 창 아래쪽 단추 */
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-actions button {
+  white-space: nowrap;
+}
+
+.modal-cancel-btn,
+.modal-confirm-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+}
+
+.modal-cancel-btn {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.modal-confirm-btn {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}

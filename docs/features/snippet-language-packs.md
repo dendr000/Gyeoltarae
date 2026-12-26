@@ -133,7 +133,7 @@ node scripts/install-snippet-pack.mjs langs --workspace D:\WikiDesk
 
 - `scripts/snippet-packs/lang/*.js`(언어별 단어·틀), `lang/common.js`(`words`, `t`, `calls`, `languagePack` — 틀·호출 제목 중복·단어와 같은 틀 제목은 오류), `scripts/snippet-packs/langs.js`(17개 모음), `scripts/install-snippet-pack.mjs`(`langs`·언어 이름 설치, `--merge-order`, `--refresh`).
 - `src/lib/snippetLanguage.js` — 언어 폴더 규칙(`folderGrammar`, `snippetContextAt`, `scopeSnippetsToContext`). `src/lib/snippetMatch.js` — 코드블록 언어 폴더를 위로(`grammar` 옵션), 호출 항목 판별(`isCallEntry`), 스페이스바 치환에서 호출·이름 중간 일치 빼기(`findExactSnippetMatch` 의 `auto`·`wordBoundary`). `src/components/EditorPane.jsx` — 위 함수를 부르는 연결부.
-- `src/lib/codeHighlight.js`(언어 이름·별명), `src/App.css`(`.wiki-code .hljs-*` 색).
+- `src/lib/codeHighlight.js`(언어 이름·별명), `src/styles/viewer-code.css`(`.wiki-code .hljs-*` 색).
 - 테스트: `tests/scripts/langPacks.test.js`(데이터 규칙 160여 개·설치), `tests/lib/snippetLanguage.test.js`, `tests/lib/codeHighlight.test.js`(언어별 색).
 
 ## 알려진 한계

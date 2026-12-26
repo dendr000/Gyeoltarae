@@ -422,23 +422,23 @@ const FOLDING_TEMPLATE = `{{{#!folding 더 보기
 // 보이지 않는 거울 텍스트 뒤에 하이라이트 막대만 살아남게).
 const NO_MARKS = []
 
-// 줄 여백(점·줄 번호)이 차지하는 왼쪽 폭(px) — 이 안을 누르면 글 커서 대신 줄 강조를 켜고 끈다. App.css 의 --editor-pad-left 보다 작아야 한다.
+// 줄 여백(점·줄 번호)이 차지하는 왼쪽 폭(px) — 이 안을 누르면 글 커서 대신 줄 강조를 켜고 끈다. styles/editor-text.css 의 --editor-pad-left 보다 작아야 한다.
 const GUTTER_WIDTH = 56
 
 // 입력칸(textarea) 뒤에 같은 글을 보이지 않게 겹쳐 그리는 "배경판"의 내용. 글 한 줄(논리 줄)마다 block 하나(div.eline)를
 // 만든다 — 줄바꿈 문자를 따로 넣지 않으므로(block 은 앞뒤가 자동으로 줄 경계) 이전에 제목 span 안의 줄바꿈 문자가 빈 줄을
 // 하나 더 만들어 높이가 어긋나던 문제(docs/troubleshooting.md 2026-10-02)가 생기지 않는다. 줄마다 block 이면
 // 줄 번호(CSS counter)를 그 줄의 첫 화면 줄 옆에 붙이고, 줄 위치(offsetTop)를 바로 읽어 점 클릭의 줄을 찾을 수 있다.
-// 입력칸과 같은 폭·글꼴·줄 높이·여백이어야 줄 위치가 맞는다(App.css 의 .editor-highlight-backdrop 와
+// 입력칸과 같은 폭·글꼴·줄 높이·여백이어야 줄 위치가 맞는다(styles/editor-text.css 의 .editor-highlight-backdrop 와
 // tests/components/editorLayers.test.js 참고).
 function renderHighlightLines(text, marks, headingOn = true, footnoteOn = true) {
   const marked = new Set(marks)
   // 제목 줄 판단은 lib/editorHeading.js — 코드블록(```) 안의 줄은 제목처럼 생겨도 제외한다. 설정(메뉴 "설정" > "제목 강조")을 끄면 제목 줄도 자동 강조가 없다.
   const headingFlags = headingLineFlags(text)
-  // 각주([* 내용])는 각주마다 네 가지 옅은 색을 돌려 칠하고, 그 안의 [br] 은 더 진하게 칠한다(lib/footnoteEdit.js). 글자 크기·여백은 건드리지 않는다(App.css .fn-hl).
+  // 각주([* 내용])는 각주마다 네 가지 옅은 색을 돌려 칠하고, 그 안의 [br] 은 더 진하게 칠한다(lib/footnoteEdit.js). 글자 크기·여백은 건드리지 않는다(styles/editor-text.css .fn-hl).
   // 설정(메뉴 "설정" > "각주 색")을 끄면 색 조각을 만들지 않아 각주도 일반 글처럼 보인다.
   const footnoteLines = footnoteOn ? footnoteLineSegments(text) : []
-  // 글 속 코드({{{ }}}·`백틱`)는 옅은 배경으로 표시한다(lib/inlineCode.js, 뷰어와 같은 규칙). 글자 크기·여백은 건드리지 않는다(App.css .ic-hl).
+  // 글 속 코드({{{ }}}·`백틱`)는 옅은 배경으로 표시한다(lib/inlineCode.js, 뷰어와 같은 규칙). 글자 크기·여백은 건드리지 않는다(styles/editor-text.css .ic-hl).
   const codeLines = inlineCodeLineRanges(text)
   return text.split('\n').map((line, i) => {
     const heading = headingOn && headingFlags[i]
@@ -1063,7 +1063,7 @@ export function EditorPane({ text, onChange, disabled }) {
   }
 
   // 현재 찾은 글을 편집기 뒤쪽 표시층(배경판)에 칠한다 — 찾기 칸에 포커스가 있어도 어디가 찾은 글인지 보이게 하려는 것이다.
-  // CSS 사용자 지정 강조(CSS.highlights)로 칠하고(스타일: App.css 의 ::highlight(find-current)), 찾기 바를 닫거나 글이 바뀌어 그 자리가
+  // CSS 사용자 지정 강조(CSS.highlights)로 칠하고(스타일: styles/editor-toolbar.css 의 ::highlight(find-current)), 찾기 바를 닫거나 글이 바뀌어 그 자리가
   // 더 이상 찾은 글이 아니면 지운다. 규칙: lib/docFind.js 의 isMatchCurrent·offsetToLineColumn.
   useEffect(() => {
     const backdrop = backdropRef.current

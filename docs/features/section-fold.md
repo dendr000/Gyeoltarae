@@ -35,7 +35,7 @@
 
 1. 파서(`src/lib/wikiParser.js`)가 제목 줄을 읽을 때 `#` 표시를 인식하고, 제목을 바로 html 로 만들지 않고 "제목 조각"으로 모아 둔다.
 2. 본문을 다 읽은 뒤 `src/lib/sectionFold.js` 의 `wrapSections` 가 제목 뒤의 내용을 `<div class="wiki-section-body">` 로 감싸고 하위 제목은 그 안에 넣는다. 내용이 있는 제목에만 `class="wiki-heading wiki-foldable" data-folded="true|false"` 를 붙인다.
-3. CSS(`src/App.css`)는 `data-folded="true"` 인 제목 바로 뒤의 구역 본문을 숨기고 화살표를 그린다(CSS 로 그린 꺾쇠, 이미지 없음).
+3. CSS(`src/styles/viewer.css`)는 `data-folded="true"` 인 제목 바로 뒤의 구역 본문을 숨기고 화살표를 그린다(CSS 로 그린 꺾쇠, 이미지 없음).
 4. 뷰어(`src/components/ViewerPane.jsx`)가 제목 클릭을 받아 `data-folded` 를 뒤집는다(`src/lib/sectionFoldDom.js`). 접힘은 html 을 다시 만들지 않고 속성만 바꾸므로 스크롤 위치가 유지된다.
 
 ## 알려진 한계
@@ -61,7 +61,7 @@
 | `src/lib/sectionFoldDom.js` | 접기·펴기·숨은 제목 펴기·기억한 상태 다시 입히기(DOM 쪽 규칙) |
 | `src/components/ViewerPane.jsx` | 제목 클릭 처리, 목차·문서 링크 이동 시 펴기, 접힘 상태 기억 |
 | `src/components/FloatingToc.jsx` | 떠 있는 목차에서 이동할 때 `onJump` 로 숨은 제목을 펴고 이동 |
-| `src/App.css` | 화살표와 접힌 구역 숨김 |
+| `src/styles/viewer.css` | 화살표와 접힌 구역 숨김 |
 | `tests/lib/sectionFold.test.js`, `tests/lib/sectionFoldDom.test.js`, `tests/lib/wikiParserFold.test.js`, `tests/components/viewerFold.test.js` | 구역 묶기·DOM 규칙·문법·화면 연결 시험 |
 
 ## 용어 설명 (초보자용)

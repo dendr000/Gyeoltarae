@@ -76,4 +76,4 @@ PC 에서 결타래를 켜 둔 동안, **같은 와이파이의 폰 브라우저
 | `src/lib/httpApi.js` | 폰 브라우저용 `window.api` 대체(읽기 전용, 문서 일괄 받기) |
 | `src/lib/mobileMode.js`, `src/components/MobileGate.jsx` | 폰 모드 판별, 토큰 입력 |
 | `src/components/MobileAccessModal.jsx`, `src/lib/mobileHelp.js` | PC 의 설정 창, 방화벽 명령 |
-| `src/App.css` 의 `.mobile-mode` | 폰 배치(서랍 목록, 큰 터치 영역) |
+| `src/styles/mobile.css` 의 `.mobile-mode` | 폰 배치(서랍 목록, 큰 터치 영역) |

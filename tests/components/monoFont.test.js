@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 코드블록·편집기에서 한글이 섞인 줄의 열을 맞추려면 한글이 영문 정확히 2칸 폭인 고정폭 글꼴이 맨 앞에 와야 한다
 // (docs/plans/font-and-column-alignment.md). 실제 폭은 브라우저에서만 잴 수 있어서 여기서는 CSS 값을 지킨다.
 // 붙여넣은 탭 문자도 4칸으로 보이게 tab-size 를 코드블록·입력칸·배경판에 같이 둔다.
 const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
 const indexCss = read('src/index.css')
-const appCss = read('src/App.css')
+const appCss = readAppCss()
 
 function declarationIn(css, selector, property) {
   const start = css.indexOf(`\n${selector} {`)

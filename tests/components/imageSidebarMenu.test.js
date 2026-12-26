@@ -1,12 +1,13 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 이미지 공간의 우클릭 메뉴와 편집창 삽입 연결을 소스로 점검한다. 규칙 자체는 tests/lib/imageRefs.test.js, tests/store/imageRename.test.js.
 const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
 const sidebar = read('src/components/ImageSidebar.jsx')
 const editor = read('src/components/EditorPane.jsx')
-const css = read('src/App.css')
+const css = readAppCss()
 
 describe('이미지 우클릭 메뉴', () => {
   it('이미지 항목을 우클릭하면 메뉴를 연다(이름을 바꾸는 중에는 열지 않는다)', () => {

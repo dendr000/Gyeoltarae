@@ -35,7 +35,7 @@
   --mono: 'D2Coding', ui-monospace, Consolas, monospace;
   --tab-size: 4;
 
-  /* 코드블록 글자 강조 색(codeHighlight.js 가 입힌 hljs-* 클래스, App.css 의 .wiki-code .hljs-*).
+  /* 코드블록 글자 강조 색(codeHighlight.js 가 입힌 hljs-* 클래스, styles/viewer-code.css 의 .wiki-code .hljs-*).
      light-dark() 는 :root 의 color-scheme 을 따르므로(아래 data-theme 고정 포함) 라이트/다크
      값을 이 한 곳에 같이 둔다. */
   --hl-keyword: light-dark(#a626a4, #c792ea);

@@ -1,12 +1,13 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 뷰어 문단 접기의 화면 연결(소스 점검). 실제 클릭·스크롤은 실제 창에서 확인한다(docs/features/section-fold.md).
 const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
 const viewer = read('src/components/ViewerPane.jsx')
 const toc = read('src/components/FloatingToc.jsx')
-const css = read('src/App.css')
+const css = readAppCss()
 
 describe('뷰어 연결', () => {
   it('제목 클릭을 접기/펼치기로 처리하고, 링크는 제 일을 하게 둔다(findFoldHeading)', () => {

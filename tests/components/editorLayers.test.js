@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readAppCss } from '../helpers/appCss.js'
 
 // 편집 모드의 제목 강조는 입력칸(.editor-textarea) 뒤에 같은 글을 보이지 않게 겹쳐 그린 배경판
 // (.editor-highlight-backdrop)에서 칠한다. 두 요소의 글꼴·줄 높이·여백·스크롤바 자리가 한 글자라도 다르면
 // 긴 줄이 서로 다른 곳에서 접혀 강조가 엉뚱한 줄에 겹친다(docs/troubleshooting.md 2026-10-12). 레이아웃 자체는
 // 브라우저에서만 잴 수 있어서, 여기서는 두 규칙의 이 값들이 같은지만 지킨다.
-const css = readFileSync(new URL('../../src/App.css', import.meta.url), 'utf8')
+const css = readAppCss()
 
 function ruleBody(selector) {
   const start = css.indexOf(`\n${selector} {`)
