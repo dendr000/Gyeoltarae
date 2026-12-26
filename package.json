@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:changed": "vitest run --changed",
     "test:watch": "vitest",
+    "test:editor:record": "cross-env EDITOR_RECORD=1 vitest run tests/editor",
     "preview": "vite preview",
     "electron": "electron .",
     "electron:dev": "concurrently -k \"npm:dev\" \"wait-on tcp:3171 && electron .\"",

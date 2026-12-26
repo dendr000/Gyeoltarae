@@ -18,6 +18,7 @@
 
 ```bash
 npm test          # 한 번 돌리고 결과 출력
+npm run test:editor:record  # 편집창 동작을 일부러 바꿨을 때 기대 결과를 다시 적음 (바뀐 줄을 git diff 로 꼭 확인)
 npm run test:watch  # 파일을 저장할 때마다 자동으로 다시 돌림 (개발 중에)
 npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (커밋하지 않은 변경 기준, 가장 빠름)
 ```
@@ -174,6 +175,7 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/lib/appCss.test.js` | 나눈 모양 파일(`src/styles`)을 `App.css` 가 빠짐없이 불러오는지 | 소스 점검 |
 | `tests/lib/wikiParserParts.test.js` | 나눈 문법 조각(`src/lib/wiki`)이 서로 물리지 않고 함께 동작하는지 | 순수 함수·소스 점검 |
 | `tests/store/storeParts.test.js` | 나눈 앱 상태 조각(`src/store`)이 서로 물리거나 같은 이름을 덮어쓰지 않고, 다시 커지지 않는지 | 소스 점검 |
+| `tests/editor/editorKeys.test.js` | 편집창에서 키·단추·한글 조합·추천·각주 상자·찾기·표 편집기를 실제로 눌렀을 때의 결과 227가지(목록 `cases.js`, 기대 결과 `expected.json`). 약 15초 | 보이지 않는 Electron 창(임시 폴더·가짜 데이터) |
 | `tests/scripts/asarModule.test.js` | 포장 점검이 설치된 진짜 asar 로도 되는지 | 실제 파일(임시 폴더) |
 | `tests/store/fileOperations.test.js` | 작품 폴더 스캐폴드, 주인공 폴더 ↔ `00` 문서 연동, 분류 태그 갱신, 폴더 이동, 삭제 | mockApi |
 | `tests/store/tabs.test.js` | 탭 열기·닫기, 전환 시 저장 안 된 입력 보존, 폴더 이동·이름 변경 시 탭 경로 갱신 | mockApi |
