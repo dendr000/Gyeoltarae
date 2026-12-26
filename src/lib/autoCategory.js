@@ -5,7 +5,7 @@
 // 넣는다. 예) 글자 DBMS·외래키, 폴더 '01 올인원 DBMS!! 설계부터 운영까지!!', 문서 '04 외래키와 Join'
 //   → [[분류:DBMS]] [[분류:외래키]].
 // 항목을 `글자>분류이름`(예: 외래키>DBMS/외래키)으로 적으면 글자를 찾았을 때 분류는 그 분류 이름으로 넣는다.
-// 작품 폴더(소설·웹툰·만화)의 구조 기반 자동 분류(store/useAppStore.js 의 findWorkFolderContext)와는 별개다.
+// 작품 폴더(소설·웹툰·만화)의 구조 기반 자동 분류(store/workFolder.js 의 findWorkFolderContext)와는 별개다.
 import { decodeFileNameChars } from '../../shared/fileNameChars.js'
 
 // 설정은 그 폴더 안의 숨김 파일 하나에 저장한다 — 폴더를 옮기거나 이름을 바꿔도 설정이 같이 따라가도록.

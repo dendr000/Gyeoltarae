@@ -75,7 +75,7 @@
 | `src/lib/magnifierRegion.js` | 영역 확대창(창 한가운데에 뜨고 마우스 동작을 진짜 화면으로 전달) |
 | `src/lib/magnifierForward.js` | 확대창 안의 마우스 동작을 진짜 요소에 보내는 규칙(대상 찾기·이벤트 만들기·포커스·캐럿·마우스 오버) |
 | `src/components/Magnifier.jsx` | 휠 클릭·끌기 판정, 점선 사각형, 휠·`Esc` 처리, 크기 설정 반영 |
-| `electron/settingsMenu.js`, `electron/main.js`, `src/store/useAppStore.js`, `src/lib/mockApi.js` | 메뉴 "돋보기 크기" 와 값(`magnifierSize`) 저장·전달 |
+| `electron/settingsMenu.js`, `electron/main.js`, `src/store/settings.js`, `src/lib/mockApi.js` | 메뉴 "돋보기 크기" 와 값(`magnifierSize`) 저장·전달 |
 | `src/styles/small-parts.css` (`.magnifier-host`, `.magnifier-region`, `.magnifier-band`) | 둥근 모양·테두리·그림자·마우스 입력 무시, 영역 확대창(사각형·마우스 받음), 끄는 동안의 점선 사각형 |
 | `tests/lib/magnifier.test.js`, `tests/lib/magnifierDom.test.js`, `tests/lib/magnifierForward.test.js`, `tests/electron/magnifierSetting.test.js` | 계산·복제 규칙·전달 규칙·설정·구조 시험 |
 

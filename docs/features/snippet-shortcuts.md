@@ -30,7 +30,7 @@
 ## 구현 위치
 
 - `src/lib/snippetShortcuts.js` — 눌린 조합이 어느 동작인지 판별하는 순수 함수(`matchSnippetShortcut`). 화면 없이 테스트할 수 있도록 에디터에서 분리했다.
-- `src/store/useAppStore.js` — 모달 열림 상태(`snippetModalOpen`, `snippetModalPrefillContent`)와 `toggleSnippetSuggest`. 사이드바 ⚙ 버튼과 단축키가 같은 모달을 쓰도록 사전 모달(`Alt+Shift+H`)과 같은 방식으로 스토어에 둔다.
+- `src/store/snippets.js` — 모달 열림 상태(`snippetModalOpen`, `snippetModalPrefillContent`)와 `toggleSnippetSuggest`. 사이드바 ⚙ 버튼과 단축키가 같은 모달을 쓰도록 사전 모달(`Alt+Shift+H`)과 같은 방식으로 스토어에 둔다.
 - `src/components/EditorPane.jsx` — 키 핸들러와 툴바 버튼.
 - 테스트: `tests/lib/snippetShortcuts.test.js`, `tests/store/modals.test.js`.
 

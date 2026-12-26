@@ -65,7 +65,7 @@ OFL 전문은 표준 문구를 옮겨 적은 것이다. 정확한 원문은 http
 - `src/index.css` — `@font-face`(local 우선, 파일 대체)와 `--mono`(기본 목록).
 - `src/assets/fonts/` — 글꼴 파일, `D2Coding-OFL.txt`. `THIRD_PARTY_NOTICES.md` — 고지와 라이선스 전문.
 - `src/lib/monoFont.js` — 이름 검증(`sanitizeFontFamily`), 글꼴 목록 만들기(`buildMonoStack`), 설치 판별(`isFontInstalled`), 선택지(`MONO_FONT_CHOICES`).
-- `src/store/useAppStore.js` — `monoFont` 와 `setMonoFont`(저장·복원). `src/App.jsx` — 고른 글꼴을 `--mono` 에 적용. `src/components/FontSettings.jsx` — 헤더 단추와 패널.
+- `src/store/settings.js` — `monoFont` 와 `setMonoFont`(저장·복원). `src/App.jsx` — 고른 글꼴을 `--mono` 에 적용. `src/components/FontSettings.jsx` — 헤더 단추와 패널.
 - 테스트: `tests/lib/monoFont.test.js`(검증·목록·설치 판별), `tests/store/monoFont.test.js`(저장·복원), `tests/components/monoFont.test.js`(번들 글꼴 파일·라이선스 문구·`@font-face` 가 규정대로 있는지).
 
 ## 한계

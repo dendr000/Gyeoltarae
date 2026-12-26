@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { readStoreSource } from '../helpers/storeSource.js'
 import { decodeFileNameChars, encodeFileNameChars } from '../../shared/fileNameChars.js'
 import {
   createDoc,
@@ -223,7 +224,7 @@ describe('소스 점검: 화면 쪽에서 경로로 이름을 만드는 곳이 �
   const read = (relative) => fs.readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8')
 
   it('스토어의 basename 과 작품 폴더 이름(findWorkFolderContext)이 전각을 풀어서 쓴다', () => {
-    const store = read('src/store/useAppStore.js')
+    const store = readStoreSource()
     expect(store).toMatch(/function basename\(filePath\)[\s\S]{0,160}decodeFileNameChars/)
     expect(store).toMatch(/function findWorkFolderContext[\s\S]{0,260}decodeFileNameChars/)
   })

@@ -2,42 +2,31 @@
 // hex: 43726561746f723a2064656e6472303030 ("Creator: dendr000")
 import { create } from 'zustand'
 import { getApi } from '../lib/api.js'
-import {
-  extractCategories,
-  extractDataRefs,
-  extractTemplateRefs,
-  extractAliases,
-  expandTemplateBody,
-} from '../lib/wikiParser.js'
+import { extractCategories, extractDataRefs, extractTemplateRefs, extractAliases, expandTemplateBody } from '../lib/wikiParser.js'
 import { stripLeadingNumber } from '../lib/displayName.js'
 import { parseDictText } from '../lib/dictCycle.js'
-import { normalizeDictPair } from '../lib/dictEntry.js'
 import { clearScroll } from '../lib/scrollMemory.js'
-import { appendTocAndClearfix } from '../lib/workDocHeader.js'
 import { rewriteDocLinks, simulateDocIndex } from '../lib/docLinkRewrite.js'
 import { isMobileMode } from '../lib/mobileMode.js'
 import { OPEN_TABS_STORAGE_KEY, openTabsKey, parseOpenTabs, pickRestorable, serializeOpenTabs } from '../lib/tabRestore.js'
-import { ALL_FOLDER, diffDisabledFolders, nextFolderAfterClose, selectLoadableItems, summarizeSnippetFolders, withFolderEnabled } from '../lib/snippetScope.js'
+import { selectLoadableItems, summarizeSnippetFolders } from '../lib/snippetScope.js'
 import { NO_TEMPLATE, chooseStartTemplate } from '../lib/defaultTemplate.js'
-import { buildScopeWordIndex, withWholeTop } from '../lib/scopeWords.js'
-import { shiftMarks, toggleMark } from '../lib/lineMarks.js'
-import { loadSnippetEntries, shouldShowSnippetLoad } from '../lib/snippetLoad.js'
+import { buildScopeWordIndex } from '../lib/scopeWords.js'
+import { shiftMarks } from '../lib/lineMarks.js'
 import { hasImageRef, renameImageRefs } from '../lib/imageRefs.js'
-import { fillCategoryTags, matchKeywords, relativeSegments } from '../lib/autoCategory.js'
-import { sanitizeFontFamily } from '../lib/monoFont.js'
-import { decodeFileNameChars } from '../../shared/fileNameChars.js'
-import { normalizeMagnifierSize } from '../../shared/magnifier.js'
-import { normalizeTypewriterZone } from '../../shared/typewriterZone.js'
 import { DEFAULT_MODE, modeForDocFields } from '../lib/viewMode.js'
 import { moveTabById } from '../lib/tabOrder.js'
 import { errorText } from '../lib/errorText.js'
 import { removeFromDisk } from './removeFromDisk.js'
 import { createDocSaving, syncRewrittenDocs } from './docSaving.js'
-import { SHORTCUT_ACTIONS, findConflict, parseShortcutOverrides, resolveShortcuts, validateCombo } from '../lib/shortcuts.js'
+import { createSettings } from './settings.js'
+import { SCAFFOLD_TRIGGER_NAMES, WORK_FOLDER_SCAFFOLD, WORK_FOLDER_OPEN_DOC, PROTAGONIST_LINK_SUBFOLDER, PROTAGONIST_DOC_PREFIX, basename, dirnameOf, findWorkFolderContext, buildAutoCategoryNames, applyAutoCategoryTags, applyKeywordCategories, writeAutoCategoryTags, writeWorkDocStart, protagonistCategoryName, categoryNameForPath, rewriteCategoryPrefix } from './workFolder.js'
+import { isSnippetPath, createSnippetIndex } from './snippetIndex.js'
+import { createSnippets } from './snippets.js'
+import { createDict } from './dict.js'
 
 const SAVE_DEBOUNCE_MS = 800
 const WATCH_REBUILD_DEBOUNCE_MS = 400
-const THEME_STORAGE_KEY = 'wikidesk-theme'
 
 // 열어 둔 문서의 저장(docSaving.js). 스토어를 만들 때 채운다.
 let saving = null
@@ -59,21 +48,6 @@ let noticeTimer = null
 // keep stacking a new listener on top of the last one forever, each firing
 // its own full rebuildIndexes() on every future file change.
 let unsubscribeWatch = null
-// 메뉴 "설정" 변경 알림의 구독 해제 함수(initSettings).
-let unsubscribeSettings = null
-
-// 메인이 알려 주는 설정({ sortFlip, typewriterZone })을 스토어 상태 모양으로 바로잡는다. 빠졌거나 이상한 값은 기본(꺼짐)이다.
-function settingsPatch(settings) {
-  return {
-    sortFlip: settings?.sortFlip === true,
-    typewriterZone: normalizeTypewriterZone(settings?.typewriterZone),
-    headingHighlight: settings?.headingHighlight !== false, // 기본 켜짐 — 값이 없으면 켜짐
-    footnoteColor: settings?.footnoteColor !== false, // 기본 켜짐 — 값이 없으면 켜짐
-    countNewlines: settings?.countNewlines === true, // 기본 꺼짐 — 값이 없으면 꺼짐
-    magnifierSize: normalizeMagnifierSize(settings?.magnifierSize), // 기본 보통 — 값이 없거나 이상하면 보통
-    restoreTabs: settings?.restoreTabs !== false, // 기본 켜짐 — 값이 없으면 켜짐
-  }
-}
 
 // A real file path can use either separator depending on where it came
 // from (Windows APIs mostly give "\", but this app also runs against the
@@ -160,388 +134,6 @@ function withViewerIfNeeded(state, patch) {
   return mode === state.mode ? patch : { ...patch, mode }
 }
 
-function applyTheme(theme) {
-  const root = document.documentElement
-  if (theme === 'system') {
-    root.removeAttribute('data-theme')
-  } else {
-    root.setAttribute('data-theme', theme)
-  }
-}
-
-function loadStoredTheme() {
-  try {
-    return localStorage.getItem(THEME_STORAGE_KEY) || 'system'
-  } catch {
-    return 'system'
-  }
-}
-
-// Galpi는 상용구 자동완성을 독립된 스위치 두 개로 나눠서 제공한다 — 그대로 이식.
-// - isBpPreview("타이핑 중 실시간 추천 팝업 표시"): 등록된 단축어의 뒷부분을 치는 동안
-//   커서 근처에 뜨는 후보 팝업 자체를 켜고 끔. 여기서는 snippetSuggestEnabled.
-// - isBpAuto("스페이스바 자동 치환 발동"): 단축어를 끝까지 정확히 치고 스페이스를 누르면
-//   팝업 없이 바로 치환되는 것을 켜고 끔(팝업이 꺼져 있어도 독립적으로 동작 가능). 여기서는
-//   snippetSpaceExpandEnabled.
-// 툴바의 "상용구 삽입"(전체 목록에서 수동으로 고르는 것)은 둘 다와 무관하게 항상 동작함.
-const SNIPPET_SUGGEST_STORAGE_KEY = 'wikidesk-snippet-suggest'
-const SNIPPET_SPACE_EXPAND_STORAGE_KEY = 'wikidesk-snippet-space-expand'
-
-function loadSnippetSuggestEnabled() {
-  try {
-    return localStorage.getItem(SNIPPET_SUGGEST_STORAGE_KEY) !== 'false'
-  } catch {
-    return true
-  }
-}
-
-function loadSnippetSpaceExpandEnabled() {
-  try {
-    return localStorage.getItem(SNIPPET_SPACE_EXPAND_STORAGE_KEY) !== 'false'
-  } catch {
-    return true
-  }
-}
-
-// 상용구 활성 폴더(에디터가 쓰는 폴더 범위, 규칙은 lib/snippetScope.js)와 "모달을 닫으면 '전체'로
-// 자동 복귀" 설정. 복귀 설정이 기본 켜짐이라 설정을 건드리지 않으면 활성 폴더는 모달이 열려 있는
-// 동안에만 의미가 있고(그동안 에디터는 못 쓰니) 동작은 예전과 같음. 복귀를 끈 사람만 닫은 뒤에도
-// 고른 폴더가 남아 에디터 범위를 좁히므로, 그 값은 재시작해도 유지되게 저장한다.
-const SNIPPET_ACTIVE_FOLDER_STORAGE_KEY = 'wikidesk-snippet-active-folder'
-const SNIPPET_RESET_FOLDER_STORAGE_KEY = 'wikidesk-snippet-reset-folder-on-close'
-
-function loadActiveSnippetFolder() {
-  try {
-    return localStorage.getItem(SNIPPET_ACTIVE_FOLDER_STORAGE_KEY) || ALL_FOLDER
-  } catch {
-    return ALL_FOLDER
-  }
-}
-
-// 폴더별 "자동 추천에 쓰기" 체크(규칙은 lib/snippetScope.js). 체크를 푼 폴더 이름의 목록을 저장한다 —
-// 비어 있으면 전부 사용(기본). 이 PC 의 화면 설정이라 활성 폴더처럼 localStorage 에 둔다.
-const SNIPPET_DISABLED_FOLDERS_STORAGE_KEY = 'wikidesk-snippet-disabled-folders'
-
-function loadDisabledSnippetFolders() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(SNIPPET_DISABLED_FOLDERS_STORAGE_KEY) || '[]')
-    return Array.isArray(parsed) ? parsed.filter((name) => typeof name === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-function persistDisabledSnippetFolders(folders) {
-  const next = [...new Set(folders)]
-  try {
-    localStorage.setItem(SNIPPET_DISABLED_FOLDERS_STORAGE_KEY, JSON.stringify(next))
-  } catch {
-    /* localStorage unavailable; 재시작하면 전부 사용으로 돌아갈 뿐 */
-  }
-  return next
-}
-
-// 상용구를 새로 등록하는 폴더가 읽지 않기로 한 폴더이면 다시 켠다 — 안 그러면 방금 만든 상용구가 목록에 안 나온다. 읽기는 뒤따르는 색인 다시 만들기가 한다.
-function enableSnippetFolderQuietly(folder) {
-  const state = useAppStore.getState()
-  if (!state.disabledSnippetFolders.includes(folder)) return
-  useAppStore.setState({ disabledSnippetFolders: persistDisabledSnippetFolders(state.disabledSnippetFolders.filter((name) => name !== folder)) })
-}
-
-// 디스크에 이미 있는, 글이 든 상용구 { path, content }. 없거나 비어 있으면(덮어도 잃을 것이 없다) null. 탭에 열려 있으면 친 글부터 저장하고 본다.
-async function findFilledSnippet(workspacePath, category, title) {
-  const api = getApi()
-  const path = await api.findSnippet(workspacePath, category, title)
-  if (!path) return null
-  if (!(await saving.saveDoc(path))) throw new Error(`열어 둔 "${title}" 상용구를 저장하지 못했습니다.`)
-  const content = await api.readFile(path)
-  return content.trim() ? { path, content } : null
-}
-
-// 가장 최근에 시작한 상용구 불러오기의 번호. 더 새로운 불러오기가 시작되면 옛 불러오기는 다음 chunk 에서 멈춘다(같은 파일을 두 번 읽거나 옛 결과가 새 결과를 덮지 않게).
-let snippetLoadGeneration = 0
-
-// 감시기가 알려 준 상용구 폴더의 변화: 글이 바뀐 파일들과, 만들거나 지운 것이 있었는지.
-let watchSnippetPaths = new Set()
-let watchSnippetsDirty = false
-function noteSnippetChange(eventType, path) {
-  if (eventType === 'change') watchSnippetPaths.add(path)
-  else watchSnippetsDirty = true
-}
-
-// 모아 둔 변화를 처리한다. 이미 아는 상용구의 글만 바뀌었으면 그 파일들만 다시 읽고 false. 전체를 다시 읽어야 하면(만들기·지우기·순서 파일) true.
-async function takeSnippetChanges(api) {
-  const paths = [...watchSnippetPaths]
-  const dirty = watchSnippetsDirty
-  watchSnippetPaths = new Set()
-  watchSnippetsDirty = false
-  if (dirty) return true
-  if (paths.length === 0) return false
-  const known = new Set(Object.values(useAppStore.getState().snippetIndex).map((entry) => entry.path))
-  return !paths.every((path) => known.has(path)) || !(await rereadSnippets(api, paths))
-}
-
-// 전체를 읽는 동안 바뀐 상용구의 새 글(경로 -> 글). 읽기가 끝나면 그 위에 덮어, 먼저 읽어 둔 옛 글로 돌아가지 않게 한다.
-const snippetTextsWhileLoading = new Map()
-
-function withSnippetTexts(index, texts) {
-  const changed = Object.entries(index).filter(([, entry]) => texts.has(entry.path) && texts.get(entry.path) !== entry.content)
-  if (changed.length === 0) return index
-  return { ...index, ...Object.fromEntries(changed.map(([key, entry]) => [key, { ...entry, content: texts.get(entry.path) }])) }
-}
-
-// 색인에 있는 상용구들의 글을 새 글로 바꾼다. texts 는 Map(경로 -> 글)이고, 상용구가 아닌 경로는 무시한다.
-function applySnippetTexts(texts) {
-  for (const [path, text] of texts) if (isSnippetPath(path)) snippetTextsWhileLoading.set(path, text)
-  const { snippetIndex } = useAppStore.getState()
-  const next = withSnippetTexts(snippetIndex, texts)
-  if (next !== snippetIndex) useAppStore.setState({ snippetIndex: next })
-}
-
-// 상용구 파일 몇 개만 다시 읽는다. 하나라도 읽지 못하면(그사이 지워진 경우 등) false.
-async function rereadSnippets(api, paths) {
-  const contents = await readManyOf(api)(paths)
-  applySnippetTexts(new Map(paths.map((path, i) => [path, contents[i]]).filter(([, text]) => typeof text === 'string')))
-  return contents.every((text) => typeof text === 'string')
-}
-
-function isSnippetPath(changedPath) {
-  return typeof changedPath === 'string' && /[\\/]\.wikidesk-snippets([\\/]|$)/.test(changedPath)
-}
-
-// 파일 여러 개를 한 번에 읽는 함수(메인의 files:readMany). 없는 옛 API 면 하나씩 읽는다.
-function readManyOf(api) {
-  if (api.readFiles) return (paths) => api.readFiles(paths)
-  return (paths) => Promise.all(paths.map((filePath) => api.readFile(filePath).catch(() => null)))
-}
-
-// 상용구 파일들을 100개 안팎씩 나눠 읽어 색인을 만든다(lib/snippetLoad.js). 많으면 읽는 동안 헤더에 진행 표시(snippetLoad)를 띄우고, 끝나거나 실패하면 반드시 끈다.
-// 나눌 때마다 한 틱 쉬어서 창이 계속 응답하게 한다. 더 새로운 불러오기가 시작되면 null 을 돌려준다(이 결과는 버려야 한다).
-async function readSnippetsWithProgress(api, items, orderTexts) {
-  const generation = ++snippetLoadGeneration
-  const total = items.length
-  const show = shouldShowSnippetLoad(total)
-  snippetTextsWhileLoading.clear()
-  if (show) useAppStore.setState({ snippetLoad: { done: 0, total } })
-  try {
-    const index = await loadSnippetEntries({
-      readFiles: readManyOf(api),
-      items,
-      orderTexts,
-      onProgress: (done) => {
-        if (show && generation === snippetLoadGeneration) useAppStore.setState({ snippetLoad: { done, total } })
-      },
-      shouldCancel: () => generation !== snippetLoadGeneration,
-      yieldFn: () => new Promise((resolve) => setTimeout(resolve, 0)),
-    })
-    return index && withSnippetTexts(index, snippetTextsWhileLoading)
-  } finally {
-    if (show && generation === snippetLoadGeneration) useAppStore.setState({ snippetLoad: null })
-  }
-}
-
-// 폴더 범위 영어 단어 추천(lib/scopeWords.js): 켜짐/꺼짐(기본 켜짐)과, "전체 문서에서 모으기"를 켠 최상위 폴더 이름
-// 목록(기본 비어 있음 = 모든 폴더에서 두 번째 단계 폴더 안만). 이 PC 의 화면 설정이라 localStorage 에 둔다.
-const SCOPE_WORD_SUGGEST_STORAGE_KEY = 'wikidesk-scope-word-suggest'
-const SCOPE_WORD_WHOLE_TOPS_STORAGE_KEY = 'wikidesk-scope-word-whole-tops'
-
-function loadScopeWordSuggestEnabled() {
-  try {
-    return localStorage.getItem(SCOPE_WORD_SUGGEST_STORAGE_KEY) !== 'false'
-  } catch {
-    return true
-  }
-}
-
-function loadWholeScopeTopFolders() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(SCOPE_WORD_WHOLE_TOPS_STORAGE_KEY) || '[]')
-    return Array.isArray(parsed) ? parsed.filter((name) => typeof name === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-// 편집기 줄 번호 표시(기본 켜짐). 이 PC 의 화면 설정이라 localStorage 에 둔다.
-// 단축키 설정: 사용자가 바꾼 키({ 기능 id: 조합 })만 JSON 으로 저장한다(기본 키는 lib/shortcuts.js). 규칙은 lib/shortcuts.js.
-const SHORTCUTS_STORAGE_KEY = 'wikidesk-shortcuts'
-
-function loadShortcutOverrides() {
-  try {
-    return parseShortcutOverrides(localStorage.getItem(SHORTCUTS_STORAGE_KEY))
-  } catch {
-    return {}
-  }
-}
-
-function saveShortcutOverrides(overrides) {
-  try {
-    localStorage.setItem(SHORTCUTS_STORAGE_KEY, JSON.stringify(overrides))
-  } catch {
-    /* localStorage unavailable; 재시작하면 기본 키로 돌아갈 뿐 */
-  }
-}
-
-const EDITOR_LINE_NUMBERS_STORAGE_KEY = 'wikidesk-editor-line-numbers'
-
-function loadEditorLineNumbers() {
-  try {
-    return localStorage.getItem(EDITOR_LINE_NUMBERS_STORAGE_KEY) !== 'false'
-  } catch {
-    return true
-  }
-}
-
-// 편집기·코드블록 글꼴(고정폭). 빈 글자는 기본(D2Coding). 이 PC 의 화면 설정이라 localStorage 에 둔다. 규칙은 lib/monoFont.js.
-const MONO_FONT_STORAGE_KEY = 'gyeoltarae-mono-font'
-
-function loadMonoFont() {
-  try {
-    return sanitizeFontFamily(localStorage.getItem(MONO_FONT_STORAGE_KEY)) ?? ''
-  } catch {
-    return ''
-  }
-}
-
-function loadSnippetResetFolderOnClose() {
-  try {
-    return localStorage.getItem(SNIPPET_RESET_FOLDER_STORAGE_KEY) !== 'false'
-  } catch {
-    return true
-  }
-}
-
-// Creating a new folder directly inside one of these ("작품" — work —
-// folders) auto-scaffolds a starter structure instead of an empty folder.
-// See createFolder/createWorkFolder below.
-const SCAFFOLD_TRIGGER_NAMES = new Set(['소설', '웹툰', '만화'])
-// 폴더·문서 이름 앞의 번호는 순서용이라 분류 이름에는 넣지 않는다('01 주인공' 폴더의 분류는 '작품명/주인공').
-const WORK_FOLDER_SCAFFOLD = {
-  '01 주인공': ['01 능력', '02 아이템'],
-  '02 등장인물': ['00 주인공', '01 파랑', '02 초록', '03 노랑', '04 빨강'],
-  '03 사전': ['01 설정'],
-  '04 기록': [],
-}
-// 작품 폴더를 새로 만들고 열어 줄 문서(주인공 문서). 작품 이름과 같은 개요 문서는 만들지 않는다.
-const WORK_FOLDER_OPEN_DOC = ['02 등장인물', '00 주인공']
-
-// 작품 폴더 바로 밑 폴더(처음엔 '주인공')의 이름을 바꾸면(예: 유성호로) 같은 작품 폴더 밑
-// '등장인물'의 '00 <이전 이름>' 문서도 같이 따라가서 이름이 바뀜('00 유성호') — see
-// renameFile's cascade below.
-const PROTAGONIST_LINK_SUBFOLDER = '등장인물'
-const PROTAGONIST_DOC_PREFIX = '00 '
-
-// Folders under these ALSO get every document auto-tagged with
-// [[분류:...]] (see findWorkFolderContext) and get rename-cascading
-// category updates, but do NOT get the 작품 스캐폴드 above — for folders
-// organized differently (e.g. a Pokédex) that still want categories to
-// track their structure. SCAFFOLD_TRIGGER_NAMES folders get both.
-const CATEGORY_ONLY_TRIGGER_NAMES = new Set(['포켓몬스터'])
-
-// 디스크의 이름은 못 쓰는 글자가 전각(：／ 등)으로 저장돼 있어서, 사용자가 쓴 원래 글자로 풀어서 쓴다(shared/fileNameChars.js).
-function basename(filePath) {
-  return decodeFileNameChars(filePath.split(/[\\/]/).pop())
-}
-
-function dirnameOf(filePath) {
-  const idx = Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'))
-  return idx === -1 ? '' : filePath.slice(0, idx)
-}
-
-// Walks a directory path to see whether it's a work folder or nested inside
-// one, and returns the work folder's own name plus the path from it down
-// to dirPath (empty string if dirPath IS the work folder root) — or null
-// if dirPath isn't under a recognized work folder at all. Used to auto-tag
-// every document under a work folder with its own [[분류:이름]], and
-// documents in a named subfolder with an additional [[분류:이름/하위폴더]].
-//
-// Two different shapes of "work folder", since SCAFFOLD_TRIGGER_NAMES
-// (소설/웹툰/만화) and CATEGORY_ONLY_TRIGGER_NAMES (포켓몬스터 등) mean
-// different things:
-//  - SCAFFOLD_TRIGGER_NAMES are *containers* holding separate works, each
-//    getting its own category — the work folder is the NEXT segment after
-//    the trigger (e.g. "…/소설/이런 영웅은 싫어" → work folder "이런 영웅은
-//    싫어").
-//  - CATEGORY_ONLY_TRIGGER_NAMES name a single shared category directly —
-//    the trigger IS the work folder (e.g. "…/포켓몬스터/전국도감" → work
-//    folder "포켓몬스터" itself, "전국도감" is just a subfolder under it).
-function findWorkFolderContext(dirPath) {
-  // 폴더 이름이 분류 이름이 되므로 전각만 풀고 슬래시(／)는 둔다 — "/" 는 분류의 계층 구분자라서 풀면 한 이름이 둘로 갈라진다.
-  const segments = dirPath.split(/[\\/]/).map((seg) => decodeFileNameChars(seg, { keepSlash: true }))
-  for (let i = 0; i < segments.length; i += 1) {
-    if (CATEGORY_ONLY_TRIGGER_NAMES.has(segments[i])) {
-      return { workFolderName: segments[i], relSubPath: segments.slice(i + 1).join('/') }
-    }
-  }
-  for (let i = 0; i < segments.length - 1; i += 1) {
-    if (SCAFFOLD_TRIGGER_NAMES.has(segments[i])) {
-      return { workFolderName: segments[i + 1], relSubPath: segments.slice(i + 2).map(stripLeadingNumber).join('/') }
-    }
-  }
-  return null
-}
-
-function buildAutoCategoryNames(dirPath) {
-  const ctx = findWorkFolderContext(dirPath)
-  if (!ctx) return []
-  const names = [ctx.workFolderName]
-  if (ctx.relSubPath) names.push(`${ctx.workFolderName}/${ctx.relSubPath}`)
-  return names
-}
-
-// Fills the blank `[[분류:]]` line the default new-document template ends
-// with (see electron/fileSystem.js's NEW_DOC_TEMPLATE) with the real auto
-// category tags; if that placeholder isn't there (e.g. a 글양식 skeleton
-// replaced the whole body), appends them instead.
-function applyAutoCategoryTags(content, categoryNames) {
-  if (categoryNames.length === 0) return content
-  const tagLines = categoryNames.map((n) => `[[분류:${n}]]`).join('\n')
-  if (content.includes('[[분류:]]')) {
-    return content.replace('[[분류:]]', tagLines)
-  }
-  return `${content.replace(/\s+$/, '')}\n\n${tagLines}\n`
-}
-
-// 폴더의 "자동 분류"(lib/autoCategory.js): 문서를 만드는 폴더에서 위로 올라가 가장 가까운 설정(읽어들일 글자)
-// 을 찾아, 설정 폴더 아래의 폴더 이름들과 문서 이름에서 그 글자를 찾아 비어 있는 [[분류:]] 칸을 채운다.
-// 설정이 없거나 걸리는 글자가 없으면 내용을 그대로 돌려준다.
-async function applyKeywordCategories(api, workspacePath, dirPath, docName, content) {
-  const config = await api.readAutoCategory?.(workspacePath, dirPath)
-  if (!config || config.keywords.length === 0) return content
-  const names = [...relativeSegments(config.folderPath, dirPath), docName]
-  return fillCategoryTags(content, matchKeywords(config.keywords, names))
-}
-
-async function writeAutoCategoryTags(api, filePath, dirPath) {
-  const categoryNames = buildAutoCategoryNames(dirPath)
-  if (categoryNames.length === 0) return
-  const current = await api.readFile(filePath)
-  await api.writeFile(filePath, applyAutoCategoryTags(current, categoryNames))
-}
-
-// 작품의 '등장인물/00 <주인공 이름>' 문서가 가리키는 주인공 분류('작품명/주인공이름'). 그 문서가 아니면 null.
-// 주인공 이름은 폴더 이름과 같이 움직인다(renameFile 참고): 폴더 '주인공' → 문서 '00 주인공' → 분류 '작품명/주인공'.
-function protagonistCategoryName(dirPath, docBaseName) {
-  const ctx = findWorkFolderContext(dirPath)
-  if (!ctx || ctx.relSubPath !== PROTAGONIST_LINK_SUBFOLDER) return null
-  const bare = docBaseName.replace(/\.md$/i, '')
-  if (!bare.startsWith(PROTAGONIST_DOC_PREFIX)) return null
-  const name = bare.slice(PROTAGONIST_DOC_PREFIX.length).trim()
-  return name ? `${ctx.workFolderName}/${name}` : null
-}
-
-// 작품 폴더 스캐폴드가 만든 문서: 분류 태그를 채운 다음 그 아래에 [목차] 와 [clearfix] 를 붙인다(lib/workDocHeader.js).
-async function writeWorkDocStart(api, filePath, dirPath) {
-  await writeAutoCategoryTags(api, filePath, dirPath)
-  // '00 <주인공 이름>' 문서는 작품·등장인물 분류 아래에 주인공 분류('작품명/주인공이름')도 단다.
-  const protagonistCategory = protagonistCategoryName(dirPath, basename(filePath))
-  if (protagonistCategory) {
-    const current = await api.readFile(filePath)
-    await api.writeFile(filePath, addCategoryTag(current, protagonistCategory))
-  }
-  await api.writeFile(filePath, appendTocAndClearfix(await api.readFile(filePath)))
-}
-
 function flattenFiles(nodes, acc = []) {
   for (const node of nodes ?? []) {
     if (node.type === 'file') acc.push(node)
@@ -571,46 +163,6 @@ function collectDocMoves(tree, oldPath, newPath, type) {
   return moves
 }
 
-// The single [[분류:이름]] a folder under a work folder stands for — same
-// name buildAutoCategoryNames would add to a new document placed directly
-// in that folder. Null outside a work folder.
-function categoryNameForPath(folderPath) {
-  const ctx = findWorkFolderContext(folderPath)
-  if (!ctx) return null
-  return ctx.relSubPath ? `${ctx.workFolderName}/${ctx.relSubPath}` : ctx.workFolderName
-}
-
-// 이미 같은 분류 태그가 없을 때만, 마지막 분류 태그 줄 바로 아래에 새 태그 한 줄을 넣는다(분류 태그가 없으면 맨 위).
-function addCategoryTag(content, categoryName) {
-  const tag = `[[분류:${categoryName}]]`
-  if (content.includes(tag)) return content
-  const lines = content.split('\n')
-  let last = -1
-  lines.forEach((line, i) => {
-    if (/^\[\[분류:[^\]]*\]\]\s*$/.test(line)) last = i
-  })
-  lines.splice(last + 1, 0, tag)
-  return lines.join('\n')
-}
-
-const CATEGORY_TAG_RE = /\[\[분류:([^\]|]+)(\|[^\]]*)?\]\]/g
-
-// When a folder under a work folder gets renamed, its own name changes but
-// nothing rewrites the [[분류:...]] tags documents already had pointing at
-// its OLD name — so they'd silently go stale. This swaps oldCategoryName
-// for newCategoryName in every matching tag, preserving any deeper suffix
-// (분류:이름/주인공/세부 → 분류:새이름/주인공/세부 style) and any |출력명
-// override, and leaving unrelated categories untouched.
-function rewriteCategoryPrefix(content, oldCategoryName, newCategoryName) {
-  return content.replace(CATEGORY_TAG_RE, (whole, name, labelSuffix = '') => {
-    if (name === oldCategoryName) return `[[분류:${newCategoryName}${labelSuffix}]]`
-    if (name.startsWith(`${oldCategoryName}/`)) {
-      return `[[분류:${newCategoryName}${name.slice(oldCategoryName.length)}${labelSuffix}]]`
-    }
-    return whole
-  })
-}
-
 // 폴더 이름을 바꾸거나 옮긴 뒤 그 문서들의 분류를 새 이름으로 고친다. 열린 탭의 글도 함께 고친다(안 그러면 그 탭이 저장되면서 옛 분류로 되돌린다).
 // 폴더는 이미 바뀌었으므로, 고치지 못한 문서가 있어도 멈추지 않고 나머지를 마친 뒤 알린다.
 async function retagDocs(paths, oldName, newName) {
@@ -638,7 +190,16 @@ async function retagDocs(paths, oldName, newName) {
 // 시작 복원이 끝나 탭 목록 저장을 시작해도 되는지. 시작 중(initWorkspace)에만 false 로 둔다.
 let tabsPersistReady = true
 
+const { noteSnippetChange, takeSnippetChanges, applySnippetTexts, readSnippetsWithProgress } = createSnippetIndex({
+  get: () => useAppStore.getState(),
+  set: (patch) => useAppStore.setState(patch),
+})
+
 export const useAppStore = create((set, get) => ({
+  ...createSettings(set, get),
+  ...createSnippets(set, get, { saveDoc: (path) => saving.saveDoc(path), readSnippetsWithProgress }),
+  ...createDict(set, get),
+
   workspacePath: null,
   tree: [],
   openPath: null,
@@ -663,7 +224,6 @@ export const useAppStore = create((set, get) => ({
   // ref passed directly between the two sibling panes.
   editorJumpOffset: null,
   saveStatus: 'idle', // 'idle' | 'saving' | 'saved' | 'error'
-  theme: 'system', // 'system' | 'light' | 'dark'
   // { [categoryName]: { members: [{path,name}], parents: [name], pagePath, pageRawText } }
   categoryIndex: {},
   // { [`${type}/${name}`]: { type, name, path, rawText, usedBy: [{path,name}] } }
@@ -690,50 +250,8 @@ export const useAppStore = create((set, get) => ({
   // ([[파일:이름]]), read as a data URL so the viewer can render it with no
   // extra IPC round trip. See rebuildIndexes and importImage/deleteImage.
   imageIndex: {},
-  // { ["카테고리/제목"]: { category, title, path, content } } — 상용구
-  // (텍스트 자동완성). See rebuildIndexes and createSnippetWithContent/deleteSnippet.
-  snippetIndex: {},
-  // 상용구를 불러오는 중이면 { done, total }, 아니면 null. 상용구가 많을 때만 채워진다(lib/snippetLoad.js). 헤더의 "저장됨" 옆 진행 표시가 읽는다.
-  snippetLoad: null,
-  // 작업 폴더에 있는 상용구 폴더 전체의 [{ name, count }](가나다순) — 읽지 않기로 한 폴더도 포함한다. "폴더별 사용" 탭이 읽는다(rebuildIndexes 가 채운다).
-  snippetFolders: [],
   // 이미지 공간의 "문서에 넣기"가 편집창에 글을 넣어 달라고 보내는 요청({ id, text }) 또는 null. 편집창(EditorPane)이 받아 커서 자리에 넣고 지운다(클립보드를 쓰지 않으려는 것).
   editorInsertRequest: null,
-  // 상용구 자동완성 관련 스위치 둘 다 localStorage 저장(테마와 동일 패턴) — 워크스페이스와
-  // 무관한 사용자 UI 설정이라 파일로 저장하지 않음.
-  snippetSuggestEnabled: loadSnippetSuggestEnabled(),
-  snippetSpaceExpandEnabled: loadSnippetSpaceExpandEnabled(),
-  activeSnippetFolder: loadActiveSnippetFolder(),
-  snippetResetFolderOnClose: loadSnippetResetFolderOnClose(),
-  disabledSnippetFolders: loadDisabledSnippetFolders(),
-  // 폴더 범위 영어 단어 추천. scopeWordIndex 는 rebuildIndexes 가 searchIndex 에서 만든다(추천이 꺼져 있으면 null).
-  scopeWordSuggestEnabled: loadScopeWordSuggestEnabled(),
-  wholeScopeTopFolders: loadWholeScopeTopFolders(),
-  scopeWordIndex: null,
-  // 편집기 줄 여백: 줄 번호 표시 여부(저장)와, 문서마다 점을 눌러 강조해 둔 줄 번호(0부터)의 목록 { [경로]: number[] }
-  // — 강조 표시는 앱을 켜 둔 동안만 유지한다(파일에 저장하지 않음). 규칙은 lib/lineMarks.js.
-  editorLineNumbers: loadEditorLineNumbers(),
-  // 단축키: 바꾼 키(shortcutOverrides)와 기본 키를 합친 { 기능 id: 조합 }(shortcuts). 키 처리 코드는 shortcuts 를 보고 판단한다.
-  shortcutOverrides: loadShortcutOverrides(),
-  shortcuts: resolveShortcuts(loadShortcutOverrides()),
-  monoFont: loadMonoFont(),
-  // 정렬 단축키(Ctrl+`, Ctrl+Shift+`)를 이미 오름차순인 글에서 다시 누르면 내림차순으로 뒤집을지. 기본은 꺼짐(항상 오름차순).
-  // 값은 메인의 config.json 에 있고(메뉴 "설정"), 여기에는 그 사본이 있다(initSettings).
-  sortFlip: false,
-  // 타자기 스크롤 구역: 0 = 끔(기본), 1~5 = 편집창을 세로로 5등분했을 때 글 쓰는 줄이 머물 구역(1 맨 위쪽 ~ 5 맨 아래쪽). 메인의 config.json 사본.
-  typewriterZone: 0,
-  // 편집 모드에서 제목 줄(=제목=)에 배경을 얹어 강조할지. 기본 켜짐. 메인의 config.json 사본(메뉴 "설정" > "제목 강조").
-  headingHighlight: true,
-  footnoteColor: true,
-  restoreTabs: true, // 시작할 때 지난번 탭을 되살릴지(메뉴 설정). 실제 복원은 restoreOpenTabs 가 설정을 직접 읽는다
-  // 드래그한 글자의 글자 수를 셀 때 줄바꿈도 1자로 셀지. 기본 꺼짐(줄바꿈을 세지 않는 기본 글자 수). 메인의 config.json 사본(메뉴 "설정" > "줄바꿈 포함 글자 수").
-  countNewlines: false,
-  // 돋보기(마우스 휠 클릭) 크기: small·normal·large·xlarge. 기본 보통. 메인의 config.json 사본(메뉴 "설정" > "돋보기 크기").
-  magnifierSize: 'normal',
-  lineMarks: {},
-  // 고유명사 사전(.wikidesk-dict/사전.txt)을 Alt+H 순환치환용으로 미리 파싱해 둔
-  // Map<원문, 한자[]> — rebuildIndexes·reloadDict 에서 채워짐. 읽기 전용 사본이다.
-  dictMap: new Map(),
   // { title, fields, confirmLabel? } when a PromptModal should be showing —
   // see requestPrompt/resolvePrompt. Electron never implements
   // window.prompt() (alert/confirm work, prompt doesn't), so every
@@ -741,19 +259,6 @@ export const useAppStore = create((set, get) => ({
   promptRequest: null,
   confirmRequest: null,
   notice: null,
-  // 사전(DictModal) 열림 상태 — DictSidebar의 "사전 관리" 버튼과 EditorPane의
-  // Alt+Shift+H 단축키(한자 등록)가 같은 모달을 공유하도록 여기 둠(로컬 state였다면 둘이
-  // 각자 따로 열려서 모달이 두 개 뜰 수 있었음). dictModalPrefillWord는 Alt+Shift+H를 누른
-  // 순간 에디터에서 선택돼 있던 텍스트 — 있으면 "원문" 입력칸에 미리 채워 넣어 줌.
-  dictModalOpen: false,
-  dictModalPrefillWord: '',
-  // 상용구 모달(SnippetModal)도 같은 이유로 여기 둠 — 사이드바 ⚙ 버튼과 에디터의 Alt+T 가 같은
-  // 모달을 공유. snippetModalPrefillContent 는 Alt+T 를 누른 순간 선택돼 있던 글자로, 있으면
-  // 새 상용구의 "본문" 칸에 미리 채워 줌(갈피의 "선택 영역을 템플릿으로 저장"과 같은 동작).
-  snippetModalOpen: false,
-  // 상용구 창을 열 때 처음 보여 줄 탭: 'snippets'(등록·목록) 또는 'folders'(폴더별 사용). 메뉴 "상용구 불러오기…"가 'folders' 로 연다.
-  snippetModalInitialTab: 'snippets',
-  snippetModalPrefillContent: '',
 
   requestPrompt(config) {
     return new Promise((resolve) => {
@@ -797,187 +302,6 @@ export const useAppStore = create((set, get) => ({
     const resolve = promptResolve
     promptResolve = null
     resolve?.(result)
-  },
-
-  openDictModal(prefillWord = '') {
-    set({ dictModalOpen: true, dictModalPrefillWord: prefillWord })
-  },
-
-  closeDictModal() {
-    set({ dictModalOpen: false, dictModalPrefillWord: '' })
-  },
-
-  openSnippetModal(prefillContent = '', tab = 'snippets') {
-    set({ snippetModalOpen: true, snippetModalPrefillContent: prefillContent, snippetModalInitialTab: tab === 'folders' ? 'folders' : 'snippets' })
-  },
-
-  // 닫을 때 "'전체'로 자동 복귀" 설정이 켜져 있으면 활성 폴더를 '전체'로 되돌림(저장값까지) — 사이드바
-  // 버튼, 모달의 X/바깥 클릭, 에디터에서 열기 등 닫는 모든 경로가 이 액션을 지남.
-  closeSnippetModal() {
-    const { activeSnippetFolder, snippetResetFolderOnClose } = get()
-    get().setActiveSnippetFolder(nextFolderAfterClose(activeSnippetFolder, snippetResetFolderOnClose))
-    set({ snippetModalOpen: false, snippetModalPrefillContent: '' })
-  },
-
-  setActiveSnippetFolder(folder) {
-    if (folder === get().activeSnippetFolder) return
-    try {
-      localStorage.setItem(SNIPPET_ACTIVE_FOLDER_STORAGE_KEY, folder)
-    } catch {
-      /* localStorage unavailable; 재시작하면 '전체'로 돌아갈 뿐 */
-    }
-    set({ activeSnippetFolder: folder })
-  },
-
-  // 체크를 푼 폴더 목록을 통째로 바꾼다("모두 선택", "모두 해제", "이것만" 이 쓴다).
-  // 체크를 바꾸면 그에 맞춰 상용구를 바로 정리한다: 새로 끈 폴더는 색인에서 빼고, 새로 켠 폴더는 그 폴더만 읽어 온다(약속을 돌려준다).
-  setDisabledSnippetFolders(folders) {
-    const before = get().disabledSnippetFolders
-    const next = persistDisabledSnippetFolders(folders)
-    set({ disabledSnippetFolders: next })
-    return get().applySnippetFolderChange(before, next)
-  },
-
-  async applySnippetFolderChange(before, after) {
-    const { newlyDisabled, newlyEnabled } = diffDisabledFolders(before, after)
-    if (newlyDisabled.length > 0) {
-      const gone = new Set(newlyDisabled)
-      const kept = {}
-      for (const [key, entry] of Object.entries(get().snippetIndex)) if (!gone.has(entry.category)) kept[key] = entry
-      set({ snippetIndex: kept })
-    }
-    if (newlyEnabled.length > 0) await get().loadSnippetFolders(newlyEnabled)
-  },
-
-  // 다시 켠 폴더(들)의 상용구만 읽어 색인에 더한다. 읽는 동안 다시 꺼진 폴더의 것은 더하지 않는다.
-  async loadSnippetFolders(names) {
-    const api = getApi()
-    const { workspacePath } = get()
-    if (!workspacePath || names.length === 0) return
-    const wanted = new Set(names)
-    const items = (await api.scanSnippets(workspacePath)).filter((item) => wanted.has(item.category))
-    const orderTexts = (await api.readSnippetOrders?.(workspacePath)) ?? {}
-    const loaded = await readSnippetsWithProgress(api, items, orderTexts)
-    if (!loaded) return // 더 새로운 불러오기가 시작돼서 이 결과는 버린다
-    const stillOff = new Set(get().disabledSnippetFolders)
-    const additions = {}
-    for (const [key, entry] of Object.entries(loaded)) if (!stillOff.has(entry.category)) additions[key] = entry
-    set({ snippetIndex: { ...get().snippetIndex, ...additions } })
-  },
-
-  // 켤 때는 지금 색인에서 바로 단어 색인을 만들고, 끄면 비워서 저장할 때마다 드는 계산을 없앤다.
-  setScopeWordSuggestEnabled(enabled) {
-    try {
-      localStorage.setItem(SCOPE_WORD_SUGGEST_STORAGE_KEY, String(enabled))
-    } catch {
-      /* localStorage unavailable; 재시작하면 켜짐으로 돌아갈 뿐 */
-    }
-    const { workspacePath, searchIndex } = get()
-    set({
-      scopeWordSuggestEnabled: enabled,
-      scopeWordIndex: enabled && workspacePath ? buildScopeWordIndex(searchIndex, workspacePath) : null,
-    })
-  },
-
-  // 최상위 폴더 하나의 "전체 문서에서 단어 모으기" 체크를 켜거나 끈다.
-  setWholeScopeTopFolder(name, whole) {
-    const next = withWholeTop(get().wholeScopeTopFolders, name, whole)
-    try {
-      localStorage.setItem(SCOPE_WORD_WHOLE_TOPS_STORAGE_KEY, JSON.stringify(next))
-    } catch {
-      /* localStorage unavailable; 재시작하면 모두 꺼짐으로 돌아갈 뿐 */
-    }
-    set({ wholeScopeTopFolders: next })
-  },
-
-  // 편집기·코드블록 글꼴을 정한다. 검증을 통과하지 못한 이름은 기본(빈 글자)으로 돌아간다. 실제 적용(--mono)은 App 이 한다.
-  setMonoFont(name) {
-    const clean = sanitizeFontFamily(name) ?? ''
-    try {
-      if (clean === '') localStorage.removeItem(MONO_FONT_STORAGE_KEY)
-      else localStorage.setItem(MONO_FONT_STORAGE_KEY, clean)
-    } catch {
-      /* localStorage unavailable; 재시작하면 기본 글꼴로 돌아갈 뿐 */
-    }
-    set({ monoFont: clean })
-  },
-
-  setEditorLineNumbers(enabled) {
-    try {
-      localStorage.setItem(EDITOR_LINE_NUMBERS_STORAGE_KEY, String(enabled))
-    } catch {
-      /* localStorage unavailable; 재시작하면 켜짐으로 돌아갈 뿐 */
-    }
-    set({ editorLineNumbers: enabled })
-  },
-
-  // 지금 열린 문서의 line(0부터)번째 줄의 강조 표시를 켜거나 끈다.
-  toggleLineMark(line) {
-    const { openPath, lineMarks } = get()
-    if (!openPath) return
-    set({ lineMarks: { ...lineMarks, [openPath]: toggleMark(lineMarks[openPath] ?? [], line) } })
-  },
-
-  setSnippetFolderEnabled(folder, enabled) {
-    return get().setDisabledSnippetFolders(withFolderEnabled(get().disabledSnippetFolders, folder, enabled))
-  },
-
-  setSnippetResetFolderOnClose(enabled) {
-    try {
-      localStorage.setItem(SNIPPET_RESET_FOLDER_STORAGE_KEY, String(enabled))
-    } catch {
-      /* localStorage unavailable; setting just won't persist across restarts */
-    }
-    set({ snippetResetFolderOnClose: enabled })
-  },
-
-  initTheme() {
-    const theme = loadStoredTheme()
-    applyTheme(theme)
-    set({ theme })
-  },
-
-  // 메뉴 "설정"의 값을 메인에서 읽어 오고, 메뉴에서 바꿀 때마다 따라간다. 지금은 정렬 단축키의 "다시 누르면 뒤집기"(sortFlip)뿐이다.
-  // 메인 API 가 없는 환경(브라우저 미리보기)이면 기본(꺼짐)으로 둔다. 다시 불러도 구독이 쌓이지 않게 이전 구독을 먼저 푼다.
-  async initSettings() {
-    const api = getApi()
-    const settings = await api.getSettings?.()
-    if (settings) set(settingsPatch(settings))
-    unsubscribeSettings?.()
-    unsubscribeSettings = api.onSettingsChanged?.((next) => set(settingsPatch(next))) ?? null
-  },
-
-  setSnippetSuggestEnabled(enabled) {
-    try {
-      localStorage.setItem(SNIPPET_SUGGEST_STORAGE_KEY, String(enabled))
-    } catch {
-      /* localStorage unavailable; setting just won't persist across restarts */
-    }
-    set({ snippetSuggestEnabled: enabled })
-  },
-
-  // Alt+Shift+T / 툴바 마술봉 버튼 — 타이핑 중 추천 팝업만 뒤집음(스페이스바 자동 치환은 별개).
-  toggleSnippetSuggest() {
-    get().setSnippetSuggestEnabled(!get().snippetSuggestEnabled)
-  },
-
-  setSnippetSpaceExpandEnabled(enabled) {
-    try {
-      localStorage.setItem(SNIPPET_SPACE_EXPAND_STORAGE_KEY, String(enabled))
-    } catch {
-      /* localStorage unavailable; setting just won't persist across restarts */
-    }
-    set({ snippetSpaceExpandEnabled: enabled })
-  },
-
-  setTheme(theme) {
-    applyTheme(theme)
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme)
-    } catch {
-      /* localStorage unavailable; theme just won't persist across restarts */
-    }
-    set({ theme })
   },
 
   async initWorkspace() {
@@ -1360,180 +684,6 @@ export const useAppStore = create((set, get) => ({
     await get().openDataEntry(type, name)
   },
 
-  // Opens a snippet (상용구) for editing — always backed by a real file,
-  // unlike 자료/틀's openDataEntry/openTemplate: there's no "[[상용구:...]]"
-  // -style inline reference syntax that could populate a snippetIndex entry
-  // by reference alone, so every entry here was already made through the
-  // sidebar's own "+" button and has a real path.
-  async openSnippet(category, title) {
-    const api = getApi()
-    const entry = get().snippetIndex[`${category}/${title}`]
-    if (!entry?.path) return
-    await get().flushActiveTabToDisk()
-    const content = await api.readFile(entry.path)
-    get().showInTab({
-      openPath: entry.path,
-      openName: entry.title,
-      rawText: content,
-      isDirty: false,
-      saveStatus: 'idle',
-      viewingCategory: null,
-      viewingData: null,
-      viewingTemplate: null,
-    })
-  },
-
-  // 제목+본문을 한 번에 등록 — Galpi의 BoilerplateForm(단축어 입력칸 + 본문 textarea +
-  // "추가" 버튼, 한 화면 안에서 같이 입력받고 끝남)과 동일한 흐름. SnippetModal에서 사용 —
-  // "만들고 메인 에디터로 열어서 거기서 타이핑"하던 예전 2단계 방식(자료/틀과는 통일되지만
-  // 상용구가 뭘 하는 기능인지 알기 어렵다는 피드백을 받음)은 폐기함. 본문이 길어 툴바 도움이
-  // 필요하면 목록 각 줄의 "에디터에서 열기"로 openSnippet을 거쳐 메인 에디터에서 계속 쓸 수
-  // 있음.
-  // editing: 고치는 중인 상용구(snippetIndex 의 항목). 제목이나 폴더를 바꾸면 새 자리에 쓴 다음에 옛 것을 지운다.
-  // 다른 상용구가 이미 있으면 덮어쓸지 묻는다. 저장했으면 true, 그만두었으면 false.
-  async createSnippetWithContent(category, title, content, { editing = null } = {}) {
-    const api = getApi()
-    const { workspacePath } = get()
-    if (!workspacePath) return false
-    const safeCategory = category?.trim() || '공통'
-    const existing = await findFilledSnippet(workspacePath, safeCategory, title)
-    if (existing && existing.path !== editing?.path) {
-      const overwrite = await get().requestConfirm({
-        title: '같은 제목의 상용구가 있습니다',
-        message: `"${safeCategory}" 폴더에 "${title}" 상용구가 이미 있습니다. 덮어쓸까요?\n\n지금 글: ${existing.content.trim().slice(0, 100)}`,
-        confirmLabel: '덮어쓰기',
-        danger: true,
-        focusCancel: true,
-      })
-      if (!overwrite) return false
-    }
-    enableSnippetFolderQuietly(safeCategory)
-    const filePath = await api.ensureSnippet(workspacePath, safeCategory, title)
-    await api.writeFile(filePath, content)
-    // 그 상용구가 탭에 열려 있으면 글을 맞춘다(안 그러면 그 탭이 저장되면서 옛 글로 되돌린다).
-    set((s) => syncRewrittenDocs(s, new Map([[filePath, content]]), (text) => text))
-    if (editing && editing.path !== filePath && (await get().removeFile(editing.path, editing.title))) get().closeTabsByPath(editing.path)
-    await get().rebuildIndexes({ snippets: 'reload' })
-    return true
-  },
-
-  // 상용구 일괄 등록 — Galpi의 useBoilerplateData.handleBpBulk를 그대로 포팅. 한 줄에
-  // 하나씩, "제목::::본문"(4개의 콜론) 형식 또는 "키(값)" 형식(둘 중 한글이 아닌 쪽을
-  // 자동으로 제목으로 인식 — 한글/한자 어느 순서로 붙여넣어도 됨) 둘 다 지원. 이미 같은
-  // 카테고리/제목이 있으면 건너뜀(덮어쓰지 않음 — Galpi도 동일). 있는지는 화면의 목록이 아니라
-  // 디스크로 본다(꺼 둔 폴더는 목록에 없다). { added, skipped } 개수를 돌려줌.
-  async bulkCreateSnippets(category, rawText) {
-    const api = getApi()
-    const { workspacePath } = get()
-    if (!workspacePath) return { added: 0, skipped: 0 }
-    const safeCategory = category?.trim() || '공통'
-    const lines = rawText.split('\n')
-    let added = 0
-    let skipped = 0
-    for (const rawLine of lines) {
-      const line = rawLine.trim()
-      if (!line) continue
-      let title = ''
-      let content = ''
-      const delimIdx = line.indexOf('::::')
-      if (delimIdx !== -1) {
-        title = line.slice(0, delimIdx).trim()
-        content = line.slice(delimIdx + 4).trim()
-      } else {
-        const match = line.match(/^([^()]+)\(([^()]+)\)$/)
-        if (match) {
-          let k = match[1].trim()
-          let v = match[2].trim()
-          if (/[가-힣]/.test(v) && !/[가-힣]/.test(k)) [k, v] = [v, k]
-          title = k
-          content = `${k}(${v})`
-        }
-      }
-      if (!title || !content) continue
-      if (await findFilledSnippet(workspacePath, safeCategory, title)) {
-        skipped += 1
-        continue
-      }
-      const filePath = await api.ensureSnippet(workspacePath, safeCategory, title)
-      await api.writeFile(filePath, content)
-      added += 1
-    }
-    if (added > 0) {
-      enableSnippetFolderQuietly(safeCategory)
-      await get().rebuildIndexes({ snippets: 'reload' })
-    }
-    return { added, skipped }
-  },
-
-  // Deletes just the snippet's own file (no backlinks to worry about,
-  // unlike deleteDataEntry/deleteTemplate — nothing else references a
-  // snippet by name, it only ever gets pulled in by the editor's own
-  // autocomplete at the moment of insertion).
-  async deleteSnippet(category, title) {
-    const entry = get().snippetIndex[`${category}/${title}`]
-    if (!entry?.path) return false
-    if (!(await get().removeFile(entry.path, title))) return false
-    get().closeTabsByPath(entry.path)
-    await get().rebuildIndexes({ snippets: 'reload' })
-    return true
-  },
-
-  // 사전 일괄 등록 — Galpi의 DictBulkForm/parseBulkDict을 포팅. "원문(한자)" 줄을
-  // 여러 줄 붙여넣으면 파싱해서 기존 사전 파일 끝에 추가함(단일 등록도 한 줄짜리 텍스트로
-  // 이 함수를 그대로 호출). 한글이 아닌 쪽과 한글인 쪽을 자동 판별해서 순서를 바로잡음(예:
-  // "東方(동방)"처럼 한자를 먼저 썼어도 word=동방/translation=東方으로 정정됨). 이미 있는
-  // (원문,한자) 쌍은 건너뜀(중복 등록 방지). 화면의 dictMap 은 아직 비었거나 낡았을 수 있으므로
-  // 저장에는 쓰지 않는다 — 넣을 것만 보내고, 중복 확인과 쓰기는 디스크의 사전을 기준으로 한다(electron/dictStore.js).
-  async bulkAddDictEntries(rawText) {
-    const { workspacePath } = get()
-    if (!workspacePath) return 0
-    const add = []
-    for (const line of rawText.split('\n')) {
-      const match = line.trim().match(/^([^()]+)\(([^()]+)\)$/)
-      if (!match) continue
-      // 한글이 아닌 쪽이 한자/영문 칸이 되도록 순서를 바로잡고, 한자/영문 쪽에 한글이 남으면(`중(중)`) 등록하지 않는다(lib/dictEntry.js).
-      const pair = normalizeDictPair(match[1], match[2])
-      if (pair) add.push(pair)
-    }
-    if (add.length === 0) return 0
-    const { added } = await getApi().updateDict(workspacePath, { add })
-    await get().reloadDict()
-    return added
-  },
-
-  // 사전 항목 하나 삭제 — 같은 (원문,한자) 쌍을 가진 줄을 파일에서 제거. 동음이의어라
-  // 같은 원문에 여러 줄이 있을 수 있으므로 원문만으로는 안 되고 반드시 한자/번역까지 같이
-  // 봐야 그 줄 하나만 정확히 지울 수 있음.
-  async deleteDictEntry(word, translation) {
-    const { workspacePath } = get()
-    if (!workspacePath) return
-    await getApi().updateDict(workspacePath, { remove: { word, translation } })
-    await get().reloadDict()
-  },
-
-  // 사전 항목 하나 고치기 — 지우기와 넣기를 한 번에 보내서, 새 값이 거절되면 원래 항목도 그대로 남는다.
-  // 새 값을 등록할 수 없으면(lib/dictEntry.js) false.
-  async replaceDictEntry(entry, word, translation) {
-    const { workspacePath } = get()
-    const pair = normalizeDictPair(word, translation)
-    if (!workspacePath || !pair) return false
-    await getApi().updateDict(workspacePath, { remove: { word: entry.word, translation: entry.translation }, add: [pair] })
-    await get().reloadDict()
-    return true
-  },
-
-  // 사전만 디스크에서 다시 읽는다(문서·상용구 색인은 사전과 상관없다). 읽는 사이 작업 폴더가 바뀌었으면 버린다.
-  // 저장이 끝난 뒤에 부르므로, 여기서 실패해도 "저장 실패"로 알리지 않는다(화면의 사본만 다음 색인 때까지 옛것이다).
-  async reloadDict() {
-    const { workspacePath } = get()
-    try {
-      const dictMap = parseDictText(await getApi().readDict(workspacePath))
-      if (get().workspacePath === workspacePath) set({ dictMap })
-    } catch (err) {
-      console.error('Failed to reload dictionary', err)
-    }
-  },
-
   // Opens a template (틀): loads it for editing if a real file exists yet,
   // otherwise just switches the viewer into "틀" mode so the "만들기" CTA
   // can show. Mirrors openCategory/openDataEntry.
@@ -1830,44 +980,6 @@ export const useAppStore = create((set, get) => ({
       const tabs = state.tabs.filter((t) => t.id !== id)
       return withViewerIfNeeded(state, resolveTabsAfterRemoval(tabs, state.activeTabId === id, closedIndex))
     })
-  },
-
-  // 기능 id 의 단축키를 combo 로 바꾼다(빈 글이면 단축키를 없앤다). 돌려주는 값: { ok: true } 또는 { ok: false, reason } 또는 { ok: false, conflict: 다른 기능 id }.
-  // 규칙(수식키·예약된 키)에 어긋나면 거절하고, 다른 기능이 같은 키를 쓰고 있으면 거절하면서 그 기능을 알려 준다. force 면 그 기능의 키를 없애고 바꾼다.
-  setShortcut(id, combo, { force = false } = {}) {
-    if (!SHORTCUT_ACTIONS.some((a) => a.id === id)) return { ok: false, reason: '알 수 없는 기능입니다' }
-    const overrides = { ...get().shortcutOverrides }
-    const current = get().shortcuts
-    if (combo !== '') {
-      const check = validateCombo(combo)
-      if (!check.ok) return check
-      const conflict = findConflict(current, id, combo)
-      if (conflict) {
-        if (!force) return { ok: false, conflict }
-        overrides[conflict] = ''
-      }
-    }
-    const action = SHORTCUT_ACTIONS.find((a) => a.id === id)
-    if (combo === action.defaultKey) delete overrides[id]
-    else overrides[id] = combo
-    // 충돌로 해제한 기능이 원래 기본 키가 없어진 것이므로 빈 글로 남긴다(위). 저장은 바뀐 것만.
-    saveShortcutOverrides(overrides)
-    set({ shortcutOverrides: overrides, shortcuts: resolveShortcuts(overrides) })
-    return { ok: true }
-  },
-
-  // 한 기능의 단축키를 기본 키로 되돌린다.
-  resetShortcut(id) {
-    const overrides = { ...get().shortcutOverrides }
-    delete overrides[id]
-    saveShortcutOverrides(overrides)
-    set({ shortcutOverrides: overrides, shortcuts: resolveShortcuts(overrides) })
-  },
-
-  // 모든 단축키를 기본 키로 되돌린다.
-  resetAllShortcuts() {
-    saveShortcutOverrides({})
-    set({ shortcutOverrides: {}, shortcuts: resolveShortcuts({}) })
   },
 
   // 탭을 왼쪽(-1)·오른쪽(+1)으로 한 칸 옮긴다(탭 순서만 바뀌고 활성 탭과 탭 내용은 그대로). 규칙은 lib/tabOrder.js.

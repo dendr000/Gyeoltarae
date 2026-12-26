@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readManyFiles } from '../../electron/fileSystem.js'
 import { SNIPPET_CHUNK_SIZE, loadSnippetEntries } from '../../src/lib/snippetLoad.js'
 import { freshStore } from '../helpers/store.js'
+import { readStoreSource } from '../helpers/storeSource.js'
 
 // 상용구 수천 개를 파일마다 IPC 로 읽으면 메인 프로세스가 계속 바빠 창이 "응답 없음"이 되고, 한꺼번에 읽으면 그동안 통째로 멈춘다 —
 // 화면이 100개 안팎씩 나눠 한 번의 IPC 로 읽고, 나눌 때마다 숨을 쉰다.
@@ -300,7 +301,7 @@ describe('스토어와 연결', () => {
 })
 
 describe('감시기 알림에서 상용구를 다시 읽을지', () => {
-  const store = read('src/store/useAppStore.js')
+  const store = readStoreSource()
 
   it('상용구 폴더(.wikidesk-snippets) 안의 경로만 상용구를 다시 읽게 표시한다(윈도·맥 경로 모두)', () => {
     expect(store).toMatch(/\/\[\\\\\/\]\\\.wikidesk-snippets\(\[\\\\\/\]\|\$\)\//)

@@ -25,7 +25,7 @@
 | 파일 | 역할 |
 |---|---|
 | `electron/fileSystem.js` | `findSnippet`: 디스크에 이미 있는지 보기(만들지 않음) |
-| `src/store/useAppStore.js` | `createSnippetWithContent`, `bulkCreateSnippets` |
+| `src/store/snippets.js` | `createSnippetWithContent`, `bulkCreateSnippets` |
 | `src/components/SnippetModal.jsx` | 상용구 창과 안내 |
 | `tests/store/snippetSafety.test.js`, `tests/electron/snippetCase.test.js` | 시험 |
 

@@ -35,7 +35,7 @@
 | `electron/fileSystem.js` (`readManyFiles`) | 파일 여러 개를 한 번에 읽는다(못 읽은 것은 `null`) |
 | `electron/main.js`, `electron/preload.cjs` | `files:readMany` 채널, `onOpenSnippetLoad`(메뉴) |
 | `src/lib/snippetLoad.js` (`loadSnippetEntries`) | 100개씩 나눠 읽고 사이마다 쉬며, 취소되면 멈춘다 — 순수 함수(읽기 함수를 받는다) |
-| `src/store/useAppStore.js` | 상용구를 마지막에 읽기(`rebuildIndexes`), 번호로 옛 불러오기 버리기, `snippets: 'keep'` 옵션, 감시기 알림에서 상용구 폴더 변화 판별(`isSnippetPath`) |
+| `src/store/useAppStore.js`, `src/store/snippetIndex.js` | 상용구를 마지막에 읽기(`rebuildIndexes`), 번호로 옛 불러오기 버리기, `snippets: 'keep'` 옵션, 감시기 알림에서 상용구 폴더 변화 판별(`isSnippetPath`) |
 | `electron/settingsMenu.js` | 메뉴 "상용구 불러오기…" |
 | `tests/electron/snippetBatch.test.js`, `tests/electron/snippetLoadMenu.test.js` | 위 규칙과 메뉴 연결 시험 |
 

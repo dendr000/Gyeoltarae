@@ -1,6 +1,7 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readStoreSource } from '../helpers/storeSource.js'
 import { hasHangul, normalizeDictPair } from '../../src/lib/dictEntry.js'
 
 describe('normalizeDictPair', () => {
@@ -44,7 +45,7 @@ describe('hasHangul', () => {
 describe('연결', () => {
   const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
   it('일괄·단일 등록이 모두 같은 규칙(normalizeDictPair)을 쓴다', () => {
-    expect(read('src/store/useAppStore.js')).toMatch(/normalizeDictPair\(match\[1\], match\[2\]\)/)
+    expect(readStoreSource()).toMatch(/normalizeDictPair\(match\[1\], match\[2\]\)/)
   })
 
   it('창은 한자/영문 칸에 한글이 있으면 등록하지 않고 안내한다', () => {

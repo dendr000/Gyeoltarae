@@ -48,7 +48,7 @@
 | `shared/typewriterZone.js` | 설정값(0~5) 검증 — 메인과 화면이 함께 씀 |
 | `src/components/EditorPane.jsx` | `recenterCaret`: 글을 쓸 때(onChange)와 방향키 등(keydown 다음 프레임)에 편집창을 스크롤 |
 | `electron/settingsMenu.js`, `electron/main.js` | 메뉴 "설정 > 타자기 스크롤"(선택 항목 6개), 값 저장·알림 |
-| `src/store/useAppStore.js` | `typewriterZone` 상태, `initSettings` 가 읽고 변경을 따라감 |
+| `src/store/settings.js` | `typewriterZone` 상태, `initSettings` 가 읽고 변경을 따라감 |
 | `tests/lib/typewriterScroll.test.js`, `tests/electron/sortSetting.test.js` | 계산·검증·메뉴·스토어·연결 시험 |
 
 ## 용어 설명 (초보자용)

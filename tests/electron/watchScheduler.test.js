@@ -1,6 +1,7 @@
 // Copyright (c) dendr000. MIT License.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readStoreSource } from '../helpers/storeSource.js'
 import { createWatchScheduler } from '../../electron/watchScheduler.js'
 
 // 시작이 15초 걸리던 문제의 회귀 방지. 원인: 시작하자마자 폴더 감시기(chokidar)가 파일 4천여 개를 훑는 동안 화면이
@@ -200,7 +201,7 @@ describe('소스 점검: 시작 경로에서 감시기를 바로 켜지 않는�
   })
 
   it('스토어가 첫 색인이 끝난 뒤에 watchWorkspace 를 부른다', () => {
-    const store = read('src/store/useAppStore.js')
+    const store = readStoreSource()
     const load = store.slice(store.indexOf('async loadWorkspace('), store.indexOf('async refreshTree('))
     const rebuild = load.indexOf('await get().rebuildIndexes(')
     const watch = load.indexOf('api.watchWorkspace')

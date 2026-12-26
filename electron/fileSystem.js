@@ -201,7 +201,7 @@ export function categoriesDirPath(workspacePath) {
 // Every category page that already has a real file, for the sidebar's
 // dedicated 분류 space and for rebuilding the category index. Category
 // names can be hierarchical (e.g. "포켓몬스터/전국도감" — see
-// useAppStore.js's buildAutoCategoryNames), so this has to walk
+// workFolder.js's buildAutoCategoryNames), so this has to walk
 // subdirectories too, not just list the top level — a page's name is
 // reconstructed from its path relative to this root (slashes and all),
 // the same shape buildAutoCategoryNames produces.

@@ -54,7 +54,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/shortcuts.js` | 기능 목록·기본 키, 이벤트 -> 조합 글(`eventToCombo`), 일치 판별(`matchesShortcut`), 규칙 검사(`validateCombo`), 충돌 찾기(`findConflict`), 저장된 글 읽기(`parseShortcutOverrides`), 화면 표기(`comboLabel`) — 순수 함수 |
-| `src/store/useAppStore.js` | `shortcuts`(합친 키)·`shortcutOverrides`(바꾼 키), `setShortcut`·`resetShortcut`·`resetAllShortcuts`, 저장 |
+| `src/store/settings.js` | `shortcuts`(합친 키)·`shortcutOverrides`(바꾼 키), `setShortcut`·`resetShortcut`·`resetAllShortcuts`, 저장 |
 | `src/components/ShortcutSettingsModal.jsx` | 설정 창(키 입력 받기, 안내, 충돌 확인) |
 | `src/App.jsx`, `src/components/EditorPane.jsx` | 키 처리가 `shortcuts` 의 현재 키로 판단 |
 | `src/lib/{lineMove,tabOrder,newDocShortcut,sidebarShortcut,modeShortcut}.js` | 각 기능의 판별 함수(바꾼 키를 인자로 받고, 없으면 기본 키) |

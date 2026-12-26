@@ -1,8 +1,8 @@
 // Copyright (c) dendr000. MIT License.
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_MODE, modeForDocFields } from '../../src/lib/viewMode.js'
 import { ROOT, freshStore } from '../helpers/store.js'
+import { readStoreSource } from '../helpers/storeSource.js'
 
 // 앱을 켰을 때 화면 모드의 기본값은 편집(focus)이다(예전에는 듀얼). 다만 아직 없는 분류·자료·틀을 열었을 때는 "만들기" 단추가 뷰어(오른쪽)에만
 // 있어서, 편집 모드에서는 그 단추가 보이지 않는다. 그때만 자동으로 듀얼로 바꾼다.
@@ -140,7 +140,7 @@ describe('스토어: 페이지 없는 분류·자료·틀을 열면 듀얼로 �
 })
 
 describe('소스 점검', () => {
-  const store = readFileSync(new URL('../../src/store/useAppStore.js', import.meta.url), 'utf8')
+  const store = readStoreSource()
 
   it('스토어의 시작 모드는 DEFAULT_MODE 를 쓴다', () => {
     expect(store).toMatch(/mode: DEFAULT_MODE,/)

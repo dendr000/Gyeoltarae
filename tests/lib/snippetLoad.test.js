@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { freshStore } from '../helpers/store.js'
+import { readStoreSource } from '../helpers/storeSource.js'
 import { SNIPPET_PROGRESS_MIN, SNIPPET_PROGRESS_STEP, isProgressTick, shouldShowSnippetLoad, snippetLoadPercent } from '../../src/lib/snippetLoad.js'
 import { readAppCss } from '../helpers/appCss.js'
 
@@ -124,7 +125,7 @@ describe('스토어의 snippetLoad', () => {
 describe('헤더의 진행 표시 (소스 점검)', () => {
   const header = read('src/components/EditorHeader.jsx')
   const css = readAppCss()
-  const store = read('src/store/useAppStore.js')
+  const store = readStoreSource()
 
   it('"저장됨" 표시 바로 앞에 있고, 불러오는 중일 때만 나온다', () => {
     const load = header.indexOf('{snippetLoad && (')
@@ -157,6 +158,6 @@ describe('헤더의 진행 표시 (소스 점검)', () => {
   })
 
   it('스토어는 불러오기가 실패해도 표시를 끄도록 finally 에서 null 로 돌린다', () => {
-    expect(store).toMatch(/\} finally \{\s*if \(show && generation === snippetLoadGeneration\) useAppStore\.setState\(\{ snippetLoad: null \}\)/)
+    expect(store).toMatch(/\} finally \{\s*if \(show && generation === snippetLoadGeneration\) set\(\{ snippetLoad: null \}\)/)
   })
 })

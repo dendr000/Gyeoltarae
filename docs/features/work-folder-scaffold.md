@@ -62,5 +62,5 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/workDocHeader.js` | 글 끝에 `[목차]`·`[clearfix]` 를 붙이는 함수(이미 있으면 다시 넣지 않음) |
-| `src/store/useAppStore.js` | `createWorkFolder` 가 폴더·문서를 만들고 분류 태그와 위 두 줄을 채움 |
+| `src/store/useAppStore.js`, `src/store/workFolder.js` | `createWorkFolder` 가 폴더·문서를 만들고 분류 태그와 위 두 줄을 채움 |
 | `tests/lib/workDocHeader.test.js`, `tests/store/fileOperations.test.js` | 단위·저장소 시험 |

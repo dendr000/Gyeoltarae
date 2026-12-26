@@ -41,7 +41,7 @@ Windows 가 이름에 허용하지 않는 글자 9개가 전부 들어 있다. �
 |---|---|
 | `shared/fileNameChars.js` | 변환표와 `encodeFileNameChars` / `decodeFileNameChars` (메인 프로세스와 화면이 함께 씀) |
 | `electron/fileSystem.js` | 이름을 저장할 때 변환, 트리·분류·틀·자료·상용구·이미지를 읽을 때 되돌림 |
-| `src/store/useAppStore.js`, `src/lib/autoCategory.js`, `src/App.jsx` | 경로에서 폴더 이름을 뽑아 쓰는 곳(작품 폴더 분류, 자동 분류, 안내 문구)에서 되돌림 |
+| `src/store/workFolder.js`, `src/lib/autoCategory.js`, `src/App.jsx` | 경로에서 폴더 이름을 뽑아 쓰는 곳(작품 폴더 분류, 자동 분류, 안내 문구)에서 되돌림 |
 | `tests/electron/fileNameChars.test.js` | 변환 규칙, 실제 디스크 왕복(문서·폴더·분류·틀·자료·상용구·이미지), 화면 연결 소스 점검 |
 
 ## 용어 설명 (초보자용)

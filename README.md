@@ -306,6 +306,7 @@ MediaWiki 계열 위키에서 템플릿 문서를 `{{subst:틀}}`로 한 번만 
 - `src/lib/codeFence.js` / `codeHighlight.js` / `codeCopy.js` — 코드블록의 ``` 여는·닫는 줄 규칙(에디터 자동 닫기와 공용),
   언어 이름 해석과 색 입히기(highlight.js), 복사 버튼 동작
 - `src/lib/snippetMatch.js` — 에디터가 커서 앞 글자에서 상용구를 찾는 규칙(정확 일치는 대소문자 구분)
+- `src/store/` — 앱 상태 조각: 화면 설정·단축키 `settings`, 작품 폴더 규칙 `workFolder`, 상용구 `snippets`·`snippetIndex`, 사전 `dict`, 저장 `docSaving`, 삭제 `removeFromDisk`. 아래 파일이 합친다
 - `src/store/useAppStore.js` — 앱 상태 (zustand) — `categoryIndex`/`dataIndex`/`templateIndex`/
   `snippetIndex`/`dictMap`도 여기서 관리 — 열린 문서 탭은 `tabs`/`activeTabId`로 관리하고,
   화면에 보이는 `openPath`/`rawText`/... 필드는 항상 활성 탭의 내용을 그대로 반영함(탭 전환

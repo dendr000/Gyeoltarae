@@ -21,7 +21,7 @@
 
 ## 구조
 
-`src/lib/dictEntry.js`(규칙) -> `useAppStore.js` 의 일괄 등록(단일 등록도 같은 함수)과 `DictModal.jsx`(안내). 시험: `tests/lib/dictEntry.test.js`.
+`src/lib/dictEntry.js`(규칙) -> `src/store/dict.js` 의 일괄 등록(단일 등록도 같은 함수)과 `DictModal.jsx`(안내). 시험: `tests/lib/dictEntry.test.js`.
 
 ## 용어 설명 (초보자용)
 
