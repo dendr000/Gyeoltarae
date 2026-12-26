@@ -54,7 +54,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/docLinkRewrite.js` | 링크를 새 이름으로 고치는 규칙(순수 함수) |
-| `src/store/useAppStore.js` | `planDocLinkUpdate`(개수 세기), `applyDocLinkUpdate`(고쳐 저장), `renameFile`·`moveFile` 의 `updateLinks` 옵션 |
+| `src/store/documents.js` | `planDocLinkUpdate`(개수 세기), `applyDocLinkUpdate`(고쳐 저장), `renameFile`·`moveFile` 의 `updateLinks` 옵션 |
 | `src/lib/askLinkUpdate.js` | 확인 창으로 묻고 답을 정하는 규칙 |
 | `src/App.jsx` | 이름 변경·이동 때 위 규칙을 부른다 |
 | `tests/lib/docLinkRewrite.test.js`, `tests/lib/askLinkUpdate.test.js`, `tests/store/docLinkUpdate.test.js`, `tests/electron/docLinkUpdateWiring.test.js` | 시험 |

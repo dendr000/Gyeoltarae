@@ -57,7 +57,7 @@
 | `src/lib/characterFilter.js` | 걸러 보기·정렬·값 집계·위키 표 변환 |
 | `src/lib/characterViewState.js` | 문서별 걸러 보기·정렬 상태 기억(localStorage, 60개 상한) |
 | `src/components/CharacterTableView.jsx` | 표 화면 |
-| `src/components/ViewerPane.jsx`, `EditorHeader.jsx`, `useAppStore.js` | 표 켜고 끄기, 행 이동 연결 |
+| `src/components/ViewerPane.jsx`, `EditorHeader.jsx`, `src/store/tabs.js` | 표 켜고 끄기, 행 이동 연결 |
 | `src/lib/docCheck.js` | 인물 점검 두 가지 |
 
 ## 용어 설명 (초보자용)

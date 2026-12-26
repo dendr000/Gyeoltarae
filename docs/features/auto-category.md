@@ -72,7 +72,7 @@
 
 - `src/lib/autoCategory.js` — 항목 해석(`parseKeywordEntry`), 입력 해석(`parseKeywordInput`)과 한 줄에 하나씩 보여 주기(`formatKeywordLines`), 읽을 이름 구하기(`relativeSegments`), 글자 찾기(`matchKeywords` — 넣을 분류 이름을 돌려줌), 빈 칸 채우기(`fillCategoryTags`).
 - `electron/fileSystem.js` — 설정 파일 읽기/쓰기(`readAutoCategory`: 가장 가까운 윗 폴더 설정 찾기, 워크스페이스 밖은 안 봄 / `writeAutoCategory`). IPC `autocategory:read`·`autocategory:write`(`electron/main.js`, `preload.cjs`), 브라우저 미리보기용 `src/lib/mockApi.js`.
-- `src/store/useAppStore.js` — `createDoc`(적용), `saveAutoCategory`. `src/App.jsx` — 입력 창(`handleAutoCategory`, `PromptModal` 의 여러 줄 칸 `multiline` 사용). `src/components/FileTree.jsx` — 우클릭 메뉴 항목.
+- `src/store/documents.js` — `createDoc`(적용), `saveAutoCategory`. `src/App.jsx` — 입력 창(`handleAutoCategory`, `PromptModal` 의 여러 줄 칸 `multiline` 사용). `src/components/FileTree.jsx` — 우클릭 메뉴 항목.
 - 테스트: `tests/lib/autoCategory.test.js`, `tests/electron/autoCategory.test.js`(실제 디스크), `tests/store/autoCategory.test.js`.
 
 ## 알려진 한계

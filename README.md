@@ -306,7 +306,8 @@ MediaWiki 계열 위키에서 템플릿 문서를 `{{subst:틀}}`로 한 번만 
 - `src/lib/codeFence.js` / `codeHighlight.js` / `codeCopy.js` — 코드블록의 ``` 여는·닫는 줄 규칙(에디터 자동 닫기와 공용),
   언어 이름 해석과 색 입히기(highlight.js), 복사 버튼 동작
 - `src/lib/snippetMatch.js` — 에디터가 커서 앞 글자에서 상용구를 찾는 규칙(정확 일치는 대소문자 구분)
-- `src/store/` — 앱 상태 조각: 화면 설정·단축키 `settings`, 작품 폴더 규칙 `workFolder`, 상용구 `snippets`·`snippetIndex`, 사전 `dict`, 저장 `docSaving`, 삭제 `removeFromDisk`. 아래 파일이 합친다
+- `src/store/` — 앱 상태 조각: 화면 설정·단축키 `settings`, 작품 폴더 규칙 `workFolder`, 상용구 `snippets`·`snippetIndex`, 사전 `dict`, 열린 문서와 탭 `tabs`, 색인 `indexes`, 문서·폴더 만들기·이름·이동 `documents`,
+  분류·자료·틀 `spaces`, 이미지 `images`, 작업 폴더 열기 `workspace`, 확인·알림 창 `dialogs`, 저장 `docSaving`, 삭제 `removeFromDisk`. 아래 파일이 합친다
 - `src/store/useAppStore.js` — 앱 상태 (zustand) — `categoryIndex`/`dataIndex`/`templateIndex`/
   `snippetIndex`/`dictMap`도 여기서 관리 — 열린 문서 탭은 `tabs`/`activeTabId`로 관리하고,
   화면에 보이는 `openPath`/`rawText`/... 필드는 항상 활성 탭의 내용을 그대로 반영함(탭 전환
@@ -319,7 +320,7 @@ MediaWiki 계열 위키에서 템플릿 문서를 `{{subst:틀}}`로 한 번만 
 1차 버전은 문서 트리, 뷰어·듀얼·편집 모드, 표·각주·태그 렌더링, 로컬 자동저장, 제목·내용 검색,
 위키링크(`[[문서명]]`)까지 포함합니다. 역링크(이 문서를 링크한 문서 목록)는 2차로 예정되어 있습니다.
 
-검색·분류/자료/틀/이미지 인덱스는 `useAppStore.js`의 `rebuildIndexes()`가 워크스페이스 전체를 스캔해서
+검색·분류/자료/틀/이미지 인덱스는 `src/store/indexes.js`의 `rebuildIndexes()`가 워크스페이스 전체를 스캔해서
 메모리에 매번 다시 만드는 방식입니다(디스크에 별도로 저장해두지 않음). 예전에 `userData/index.json`에
 따로 저장하는 `electron/metadataIndex.js`가 있었는데, 실제로 어디서도 읽어가는 곳이 없어서(저장만 하고
 아무도 안 씀) 제거했습니다 — 검색용 영속 인덱스가 실제로 필요해지면(워크스페이스가 아주 커져서 매번

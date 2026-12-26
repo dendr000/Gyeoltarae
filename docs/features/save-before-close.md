@@ -28,7 +28,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/store/docSaving.js` | 저장 규칙(이어서 저장, 실패 뒤 다시 저장, 모두 저장) |
-| `src/store/useAppStore.js` | `closeTab`, `prepareToClose`, `chooseWorkspace`, `flushActiveTabToDisk` |
+| `src/store/tabs.js`, `src/store/workspace.js` | `closeTab`, `prepareToClose`, `chooseWorkspace`, `flushActiveTabToDisk` |
 | `electron/closeGuard.js` | 창을 닫기 전에 화면에 묻고 답을 기다리는 규칙 |
 | `electron/main.js`, `electron/preload.cjs`, `src/App.jsx` | 창 닫기·새로고침 연결 |
 | `tests/store/saveSafety.test.js`, `tests/electron/closeGuard.test.js` | 시험 |

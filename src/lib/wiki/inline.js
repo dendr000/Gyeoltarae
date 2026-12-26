@@ -107,7 +107,7 @@ export function applyInline(text, footnotes, docIndex = {}) {
   )
 
   // Wiki links: [[문서명]] resolves against docIndex (built in
-  // useAppStore.js's rebuildIndexes from real doc names, and their
+  // store/indexes.js's rebuildIndexes from real doc names, and their
   // leading-order-number-stripped form — see lib/displayName.js — so
   // [[치고마]] finds a doc really named "0891 치고마" without the link
   // needing to spell out the number). Zero matches renders as a clickable

@@ -38,7 +38,7 @@ import { NO_TEMPLATE } from './lib/defaultTemplate.js'
 import { buildMonoStack } from './lib/monoFont.js'
 import './App.css'
 
-// Pokémon-specific, so kept separate from useAppStore.js's general
+// Pokémon-specific, so kept separate from store/workFolder.js's general
 // CATEGORY_ONLY_TRIGGER_NAMES — a 전국도감 number prefix only makes sense
 // directly under 포켓몬스터/전국도감, not anywhere under 포켓몬스터 (e.g.
 // not for a 기술/특성 notes folder that might live there too).

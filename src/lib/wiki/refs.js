@@ -9,7 +9,7 @@ export const CATEGORY_LINK_RE = /\[\[분류:([^\]|]+)(?:\|([^\]]*))?\]\]/g
 
 // Pulls every [[분류:이름]] tag out of raw source text, wherever it appears.
 // Shared by the renderer (parseWikiText) and the workspace-wide category
-// index (useAppStore.js), so both agree on exactly what counts as a tag.
+// index (store/indexes.js), so both agree on exactly what counts as a tag.
 // Membership/parent-category relationships are always keyed by this real
 // name — [[분류:이름|출력명]]'s display override (see extractCategoryTags)
 // only changes how the badge is labeled, never what it categorizes as.

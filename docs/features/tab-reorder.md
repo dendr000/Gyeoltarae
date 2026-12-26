@@ -44,7 +44,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/tabOrder.js` | 탭을 한 칸 옮기는 규칙(`moveTabById`)과 키 판별(`isTabMoveKey`) — 순수 함수 |
-| `src/store/useAppStore.js` | `moveTab(id, direction)` — 탭 목록의 순서만 바꿈 |
+| `src/store/tabs.js` | `moveTab(id, direction)` — 탭 목록의 순서만 바꿈 |
 | `src/components/TabBar.jsx` | 누른 탭을 기억하고, 눌려 있는 동안 창 전체의 키 처리로 ←/→ 를 받음 |
 | `tests/lib/tabOrder.test.js`, `tests/store/moveTab.test.js`, `tests/components/tabBarMove.test.js` | 규칙·스토어·화면 연결 시험 |
 

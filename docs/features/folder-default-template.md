@@ -60,7 +60,7 @@
 | `src/lib/defaultTemplate.js` | 설정 파일 이름, "틀을 쓰지 않음" 값(`NO_TEMPLATE`), 시작 틀 우선순위(`chooseStartTemplate`) |
 | `electron/fileSystem.js`, `electron/main.js`, `electron/preload.cjs` | 폴더의 숨김 파일 읽기·쓰기(`readDefaultTemplate`, `writeDefaultTemplate`)와 IPC |
 | `src/lib/mockApi.js` | 브라우저 미리보기·시험용 같은 규칙의 가짜 구현 |
-| `src/store/useAppStore.js` | `createDoc` 의 우선순위 적용, `saveDefaultTemplate` |
+| `src/store/documents.js` | `createDoc` 의 우선순위 적용, `saveDefaultTemplate` |
 | `src/App.jsx` | 새 문서 창의 글양식 드롭다운, 우클릭 "기본 틀 설정…" 창 |
 | `src/components/PromptModal.jsx` | 입력 창이 목록 고르기(`options`)를 지원하도록 확장 |
 | `src/components/FileTree.jsx` | 폴더 우클릭 메뉴에 "기본 틀 설정…" 추가 |

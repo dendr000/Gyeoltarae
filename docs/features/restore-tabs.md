@@ -29,6 +29,6 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/tabRestore.js` | 저장 글 만들기·읽기, 남아 있는 문서만 고르기(순수 함수) |
-| `src/store/useAppStore.js` | `restoreOpenTabs`(시작 때 복원), 탭 변화 저장 구독, `initWorkspace` 에서 호출 |
+| `src/store/workspace.js` | `restoreOpenTabs`(시작 때 복원), 탭 변화 저장 구독, `initWorkspace` 에서 호출 |
 | `electron/settingsMenu.js`, `electron/main.js` | 메뉴 체크 상자와 `config.json` 의 `restoreTabs` |
 | `tests/lib/tabRestore.test.js`, `tests/store/tabRestore.test.js`, `tests/electron/restoreTabsMenu.test.js` | 시험 |

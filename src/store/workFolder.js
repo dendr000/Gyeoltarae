@@ -7,7 +7,7 @@ import { decodeFileNameChars } from '../../shared/fileNameChars.js'
 
 // Creating a new folder directly inside one of these ("작품" — work —
 // folders) auto-scaffolds a starter structure instead of an empty folder.
-// See createFolder/createWorkFolder in useAppStore.js.
+// See createFolder/createWorkFolder in documents.js.
 export const SCAFFOLD_TRIGGER_NAMES = new Set(['소설', '웹툰', '만화'])
 
 // 폴더·문서 이름 앞의 번호는 순서용이라 분류 이름에는 넣지 않는다('01 주인공' 폴더의 분류는 '작품명/주인공').
@@ -23,7 +23,7 @@ export const WORK_FOLDER_OPEN_DOC = ['02 등장인물', '00 주인공']
 
 // 작품 폴더 바로 밑 폴더(처음엔 '주인공')의 이름을 바꾸면(예: 유성호로) 같은 작품 폴더 밑
 // '등장인물'의 '00 <이전 이름>' 문서도 같이 따라가서 이름이 바뀜('00 유성호') — see
-// renameFile's cascade in useAppStore.js.
+// renameFile's cascade in documents.js.
 export const PROTAGONIST_LINK_SUBFOLDER = '등장인물'
 
 export const PROTAGONIST_DOC_PREFIX = '00 '

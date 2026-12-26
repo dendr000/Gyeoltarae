@@ -124,7 +124,7 @@ C++·Java·HTML·Python 등 16개 프로그래밍 언어의 키워드와 틀은 
 
 - `scripts/snippet-packs/sql.js` — 키워드 목록과 추천 순서(`SQL_PACK.entries`, `SQL_PACK.order`).
 - `scripts/install-snippet-pack.mjs` — 설치(`installSnippetPack`, `_순서.txt` 쓰기 포함)와 명령줄. 파일 이름 규칙은 앱과 같은 `electron/fileSystem.js` 의 `ensureSnippet` 을 쓴다.
-- `src/lib/snippetOrder.js` — `_순서.txt` 해석(`parseSnippetOrder`). `electron/fileSystem.js`(`readSnippetOrders`) → `electron/main.js`·`preload.cjs`(IPC `snippets:readOrders`) → `src/store/useAppStore.js`(`rebuildIndexes` 가 후보마다 `rank` 를 붙임). 파일이 없는 폴더를 렌더러가 읽으려 하면 IPC 오류가 쌓여서, 존재 확인은 메인이 한다.
+- `src/lib/snippetOrder.js` — `_순서.txt` 해석(`parseSnippetOrder`). `electron/fileSystem.js`(`readSnippetOrders`) → `electron/main.js`·`preload.cjs`(IPC `snippets:readOrders`) → `src/store/indexes.js`(`rebuildIndexes` 가 후보마다 `rank` 를 붙임). 파일이 없는 폴더를 렌더러가 읽으려 하면 IPC 오류가 쌓여서, 존재 확인은 메인이 한다.
 - `src/lib/snippetMatch.js` — 다 친 글자와 같은 후보 빼기, 단어 시작에서만 찾기(`wordStartOnly`), `rank` 정렬, 코드블록 안 Enter 규칙(`enterAcceptsSuggestion`). `src/components/EditorPane.jsx` — 방향키로 고른 표시(`navigated`)와 Enter 처리.
 - 테스트: `tests/scripts/snippetPack.test.js`(데이터·설치·덮어쓰지 않음·미리보기·순서 파일), `tests/lib/snippetMatch.test.js`, `tests/lib/snippetOrder.test.js`, `tests/electron/snippetOrders.test.js`, `tests/store/snippetOrder.test.js`.
 

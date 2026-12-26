@@ -42,7 +42,7 @@ Windows 기본 창은 하나만 남겼다. 화면이 10초 동안 응답하지 �
 | 파일 | 역할 |
 |---|---|
 | `src/components/ConfirmModal.jsx` | 확인 창(Enter·Esc·포커스) |
-| `src/store/useAppStore.js` | `requestConfirm`/`resolveConfirm`(확인 요청), `showNotice`/`clearNotice`(알림) |
+| `src/store/dialogs.js` | `requestConfirm`/`resolveConfirm`(확인 요청), `showNotice`/`clearNotice`(알림) |
 | `src/store/removeFromDisk.js` | 모든 삭제가 함께 쓰는 규칙(남은 글 저장, 완전 삭제 묻기, 실패 알림) |
 | `electron/deletePath.js` | 휴지통으로 보내기, 따로 시킨 때만 완전 삭제 |
 | `src/App.jsx` | 삭제 처리 함수가 `confirmDelete` 를 쓰고 알림·확인 창을 그린다 |

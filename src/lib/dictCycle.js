@@ -3,7 +3,7 @@ import { parseDictLine } from '../../shared/dictText.js'
 // 고유명사 사전 — Alt+H 순환치환 (Galpi 프로젝트의 dictLocalDb.js를 그대로 포팅).
 // Galpi는 사전이 11만 건 이상이라 IndexedDB에 캐싱하고 비동기로 조회했지만, 결타래의
 // 사전은 워크스페이스 하나(개인 세계관 위키) 분량이라 전체를 메모리에 올려두고 동기적으로
-// 찾아도 체감 지연이 없다 — 그래서 여기엔 캐싱 계층이 없고, useAppStore.js의
+// 찾아도 체감 지연이 없다 — 그래서 여기엔 캐싱 계층이 없고, store/indexes.js의
 // rebuildIndexes가 매번 파일을 새로 읽어 parseDictText로 만든 Map을 그대로 쓴다.
 
 // Alt+H 순환치환 대상 원문의 최대 길이 방어선(Galpi와 동일) — 사전 내 원문은 보통 10자

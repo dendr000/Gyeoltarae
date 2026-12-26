@@ -59,14 +59,14 @@ export { groupByChoseong } from './choseong.js'
 //              배지로 모임(진짜 나무위키 방식). 분류 페이지 자체(설명 문서 +
 //              자동 문서 목록)는 워크스페이스 트리가 아니라 별도의
 //              .wikidesk-categories 폴더에 보관되어 사이드바에 "분류"라는
-//              전용 공간으로 따로 표시됨 (useAppStore.js의 categoryIndex,
+//              전용 공간으로 따로 표시됨 (store/indexes.js의 categoryIndex,
 //              electron/fileSystem.js의 scanCategoryPages 참고)
 // Data card  : [[자료:유형/이름]] — 그 줄에 단독으로 적으면 "필드: 값" 형식으로
 //              저장해둔 데이터 문서(예: 기술/번개펀치)를 정보 카드로 불러와
 //              보여줌. 나무위키의 틀(아래 Template 항목) 기능과 달리 결타래 전용 —
 //              데이터 문서 자체는 워크스페이스 트리가 아니라 .wikidesk-data
 //              폴더(유형별 하위 폴더)에 보관되고 사이드바에 "자료" 전용
-//              공간으로 표시됨 (useAppStore.js의 dataIndex 참고)
+//              공간으로 표시됨 (store/indexes.js의 dataIndex 참고)
 // Template   : {{틀:이름}} / {{틀:이름|매개변수=값|매개변수2=값2}} (이름=값 또는
 //              위치 인자 모두 가능) / [include(이름)] / [include(이름, 매개변수=값)]
 //              — 실제 나무위키 틀 문법 그대로. 틀 문서 안에서는 실제 나무위키
@@ -93,7 +93,7 @@ export { groupByChoseong } from './choseong.js'
 //              평가에 실패해서 내용이 숨겨짐(문서 전체가 깨지지 않음).
 //              틀도 워크스페이스 트리가 아니라 .wikidesk-templates
 //              폴더에 보관되고 사이드바에 "틀" 전용 공간으로 표시됨
-//              (useAppStore.js의 templateIndex 참고). [include(...)]는 실제
+//              (store/indexes.js의 templateIndex 참고). [include(...)]는 실제
 //              나무위키와 달리 임의 문서가 아니라 틀 공간만 대상으로 함(문서
 //              전체를 제목으로 찾아 포함하는 기능은 아직 없음)
 // Image      : [[파일:이름]] / [[파일:이름|너비]] — 그 줄에 단독으로 적거나
@@ -103,7 +103,7 @@ export { groupByChoseong } from './choseong.js'
 //              워크스페이스 트리가 아니라 .wikidesk-images 폴더에 보관되고
 //              사이드바에 "이미지" 전용 공간으로 표시됨 — 분류/자료처럼 이름만
 //              미리 적어두는 게 아니라, 사이드바나 에디터 툴바에서 실제 파일을
-//              먼저 가져와 등록해야 함 (useAppStore.js의 imageIndex 참고).
+//              먼저 가져와 등록해야 함 (store/indexes.js의 imageIndex 참고).
 //              |link=문서명 (또는 |link=문서명#제목)을 추가로 붙이면 클릭 시
 //              그 문서로 이동하는 링크가 됨 — [[문서명]] 위키링크와 완전히
 //              같은 missing/ambiguous/앵커 처리(resolveLinkTarget 참고)를

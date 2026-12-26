@@ -44,5 +44,5 @@
 |---|---|
 | `src/lib/folderScaffold.js` | 설정 파일 이름, 입력 글 <-> 이름 목록 변환 |
 | `electron/fileSystem.js` | 설정 파일 읽기·쓰기(`readFolderScaffold`, `writeFolderScaffold`) |
-| `src/store/useAppStore.js` | `createFolder` 가 설정을 읽어 문서를 만들고 첫 문서를 엶 |
+| `src/store/documents.js` | `createFolder` 가 설정을 읽어 문서를 만들고 첫 문서를 엶 |
 | `src/App.jsx`, `src/components/FileTree.jsx` | 우클릭 메뉴와 설정 창 |

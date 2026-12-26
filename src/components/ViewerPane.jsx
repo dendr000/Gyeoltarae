@@ -530,7 +530,7 @@ export function ViewerPane({ text, emptyHint }) {
   const handleViewerScroll = useCallback((e) => setViewerScroll(activeTabId, e.currentTarget.scrollTop), [activeTabId])
 
   // [[문서명]] that doesn't resolve in docIndex (see rebuildIndexes in
-  // useAppStore.js) is missing entirely — clicking it creates a new doc
+  // store/indexes.js) is missing entirely — clicking it creates a new doc
   // named `target`, placed next to whatever document is currently open
   // (falling back to the workspace root if none is, e.g. clicked from a
   // 분류 page). [[문서명]] that resolves to more than one doc (two docs

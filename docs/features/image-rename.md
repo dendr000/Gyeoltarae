@@ -31,7 +31,7 @@
 | 파일 | 역할 |
 |---|---|
 | `src/lib/imageRefs.js` | 글 속 이미지 참조의 이름 바꾸기(`renameImageRefs`: 옵션 보존·코드블록 제외·정확한 이름만), 참조가 있는지 확인(`hasImageRef`) — 순수 함수 |
-| `src/store/useAppStore.js` | `renameImage`(이름 바꾸기 + 참조 갱신, 바뀐 문서 수 반환), `rewriteImageReferences`(문서·틀·자료·분류·상용구·열린 탭 처리), `requestEditorInsert`·`clearEditorInsert`(편집창에 글 넣기 요청) |
+| `src/store/images.js`, `src/store/tabs.js` | `renameImage`(이름 바꾸기 + 참조 갱신, 바뀐 문서 수 반환), `rewriteImageReferences`(문서·틀·자료·분류·상용구·열린 탭 처리), `requestEditorInsert`·`clearEditorInsert`(편집창에 글 넣기 요청) |
 | `src/components/ImageSidebar.jsx` | 우클릭 메뉴, 이름 바꾸기 안내 문구 |
 | `src/components/EditorPane.jsx` | 삽입 요청을 받아 커서 자리에 단독 줄로 넣기 |
 | `tests/lib/imageRefs.test.js`, `tests/store/imageRename.test.js`, `tests/components/imageSidebarMenu.test.js` | 규칙·스토어·연결 시험 |

@@ -64,7 +64,7 @@ plain code block
 
 // Folders created via createFolder but not (yet) holding any doc — tracked
 // separately since sampleDocs alone can't represent an empty directory.
-// Pre-seeded with the useAppStore.js auto-category/작품-스캐폴드 trigger
+// Pre-seeded with the store/workFolder.js auto-category/작품-스캐폴드 trigger
 // folders (소설/웹툰/만화/포켓몬스터) plus 포켓몬스터/전국도감 (도감 번호
 // 입력칸 트리거) so testing those features in the browser preview doesn't
 // need recreating them by hand every reload.

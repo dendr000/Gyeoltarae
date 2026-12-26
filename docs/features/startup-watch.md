@@ -55,7 +55,7 @@
 | `electron/watchIgnore.js` | 감시에서 뺄 경로 규칙(점 파일·node_modules 제외, 분류·사전 등 내용 폴더는 포함) |
 | `electron/main.js` | 스케줄러·감시 프로세스 생성, 창 입력 전달(`input-event`), `workspace:watch` 처리 |
 | `electron/preload.cjs` | 화면에 `watchWorkspace` 노출 |
-| `src/store/useAppStore.js` | `loadWorkspace` 가 첫 색인 뒤에 `watchWorkspace` 를 부름 |
+| `src/store/workspace.js` | `loadWorkspace` 가 첫 색인 뒤에 `watchWorkspace` 를 부름 |
 | `tests/electron/watchScheduler.test.js` | 규칙 시험 11개 + 시작 경로에서 감시기를 직접 켜지 않는지 소스 점검 5개 |
 | `tests/electron/watchProcess.test.js` | 제외 규칙 5개 + 래퍼 10개 + 메인이 chokidar 를 직접 쓰지 않는지 소스 점검 2개 |
 

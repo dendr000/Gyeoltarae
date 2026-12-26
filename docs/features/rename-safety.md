@@ -20,7 +20,7 @@
 | 파일 | 역할 |
 |---|---|
 | `electron/fileSystem.js` | `renamePath`: 바꾸기 직전에 디스크를 확인 |
-| `src/store/useAppStore.js` | `renameFile`: 따라 바뀌는 `00` 문서 처리와 알림 |
+| `src/store/documents.js` | `renameFile`: 따라 바뀌는 `00` 문서 처리와 알림 |
 | `src/lib/errorText.js` | 오류 안내에서 Electron 이 붙인 영어 머리말 떼기 |
 | `tests/electron/fileSystem.test.js`, `tests/store/fileOperations.test.js`, `tests/lib/errorText.test.js` | 시험 |
 
