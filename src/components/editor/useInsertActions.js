@@ -58,8 +58,7 @@ export function useInsertActions({ textareaRef, text, onChange }) {
   // 커서가 재생목록 안이면 그 목록을 고치고, 아니면 새 목록을 커서 자리에 넣는다.
   function openPlaylistEditor() {
     const textarea = textareaRef.current
-    // text 가 아니라 입력 칸의 글에서 찾는다: 줄바꿈이 CRLF 인 문서는 text 의 자리와 커서 자리가 어긋난다.
-    if (textarea) setPlaylistModal(findPlaylistBlock(textarea.value, textarea.selectionStart) ?? {})
+    if (textarea) setPlaylistModal(findPlaylistBlock(text, textarea.selectionStart) ?? {})
   }
 
   function cancelPlaylist() {

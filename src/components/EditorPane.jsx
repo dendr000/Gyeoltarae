@@ -22,9 +22,12 @@ import { useFootnoteBox } from './editor/useFootnoteBox.js'
 import { useInsertActions } from './editor/useInsertActions.js'
 import { createKeyDown } from './editor/editorKeyDown.js'
 import { EditorToolbar } from './editor/EditorToolbar.jsx'
+import { toEditorOffset, toEditorText } from '../lib/editorText.js'
 import { FileSuggestMenu, SnippetSuggestMenu } from './editor/SuggestMenus.jsx'
 
-export function EditorPane({ text, onChange, disabled }) {
+export function EditorPane({ text: rawText, onChange, disabled }) {
+  // 아래에서는 모두 편집창과 자리가 같은 이 글을 쓴다. 원문을 그대로 쓰면 줄바꿈이 CRLF 인 문서에서 엉뚱한 자리를 고친다.
+  const text = useMemo(() => toEditorText(rawText), [rawText])
   const textareaRef = useRef(null)
   const backdropRef = useRef(null)
   // 툴바 위에서 마우스 휠을 굴리면 좌우로 스크롤(스크롤바를 잡지 않아도 됨).
@@ -255,14 +258,14 @@ export function EditorPane({ text, onChange, disabled }) {
     if (editorJumpOffset == null) return
     const textarea = textareaRef.current
     if (!textarea) return
-    const offset = Math.min(editorJumpOffset, textarea.value.length)
+    const offset = Math.min(toEditorOffset(rawText, editorJumpOffset), textarea.value.length)
     const contentTop = getContentTopOffset(textarea, offset)
     textarea.scrollTop = Math.max(0, contentTop - textarea.clientHeight / 3)
     if (backdropRef.current) backdropRef.current.scrollTop = textarea.scrollTop
     textarea.focus()
     textarea.setSelectionRange(offset, offset)
     clearEditorJump()
-  }, [editorJumpOffset, clearEditorJump])
+  }, [editorJumpOffset, clearEditorJump, rawText])
 
   // 타자기 스크롤 — 커서 줄의 가운데가 편집창의 고른 구역(typewriterZone)에 오도록 편집창을 스크롤한다. 끔(0)이면 아무것도 하지 않는다.
   // 글을 쓸 때는 onChange 에서 바로(브라우저가 스크롤을 맞춘 직후, 그려지기 전에) 부르고, 커서를 옮기는 키는 다음 프레임에(키의 기본

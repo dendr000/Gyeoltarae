@@ -259,6 +259,11 @@ export const CASES = [
   c('표: 편집기를 취소', '||가¦||', [click('표'), click('적용하지 않고')]),
   c('표: 커서가 표 밖', '||가||\n\n글¦', [click('표')]),
 
+  // 줄바꿈이 CRLF 인 문서(메모장 등에서 만든 것): 입력 칸은 줄바꿈을 한 글자로 센다
+  c('CRLF 문서: 표를 고쳐도 앞뒤 글이 그대로다', '앞\r\n\r\n||가¦||나||\r\n뒤', [click('표'), click('적용')]),
+  c('CRLF 문서: 뷰어의 [편집] 이 제자리로 간다', '가\r\n나\r\n=다=\r\n라¦', [{ store: ['requestEditorJump', 6] }]),
+  c('CRLF 문서: 찾은 글을 칠한다', '가\r\n나\r\n다¦', ['Ctrl+F', type('x'), 'Backspace', { paste: '다' }], { record: ['찾은글'] }),
+
   // 재생목록 창
   c('재생목록: 새로 만들기(누른 순서대로, 제목과 반복)', '앞¦', [click('재생목록'), type('ab'), click('밤'), click('가을'), click('넣기'), type('z')], music),
   c('재생목록: 찾기 칸에서 Enter 로 넣고 제목 칸에서 Enter 로 마치기', '¦', [click('재생목록'), 'Tab', 'Tab', { paste: '바다' }, 'Enter', { paste: '밤' }, 'Enter', 'Shift+Tab', 'Shift+Tab', 'Enter'], music),
