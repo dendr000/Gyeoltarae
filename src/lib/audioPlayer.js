@@ -2,7 +2,8 @@
 
 // 문서 속 음악([[파일:이름]], mp3)의 재생. 재생 막대의 HTML 은 wiki/refs.js(renderAudioBlock)가 만들고, 소리는 화면 밖의 재생기 하나가 낸다.
 // 그래서 글을 쓰는 동안 미리보기가 새로 그려져도 끊기지 않고, 새로 생긴 막대에는 지금 상태를 다시 그려 준다.
-// 한 번에 하나만 재생하고, 재생 중인 음악의 막대가 화면에서 없어지면(다른 문서로 이동, 줄 삭제, 편집 모드) 멈춘다. 멈출 단추가 없는 소리가 남지 않게 하기 위해서다.
+// 한 번에 하나만 재생한다. 문서의 막대가 화면에서 없어져도(다른 탭, 편집 모드) 이어지고, 맨 아래 줄의 막대(NowPlayingBar.jsx)로 멈춘다.
+// 언제 완전히 끌지(탭 닫기 등)는 components/useAudioPlayer.js 가 정한다.
 // 시험: tests/lib/audioPlayer.test.js
 
 export function formatTime(seconds) {
@@ -19,8 +20,17 @@ const MESSAGES = {
   blocked: '한 번 더 누르세요', // 폰 브라우저는 누른 뒤 오래 지나면 소리를 막는다(큰 파일을 받는 동안). 다시 누르면 받아 둔 것을 바로 재생한다.
 }
 
+// 음악을 누른 탭(id)을 탭 목록이 바뀐 뒤에도 따라간다. 닫혔으면 null.
+// 문서 이름을 바꾸거나 옮기면 탭 수와 자리는 그대로인데 id(경로)만 바뀌므로, 같은 자리의 탭으로 본다.
+export function followTab(before, after, id) {
+  if (after.some((t) => t.id === id)) return id
+  const index = before.findIndex((t) => t.id === id)
+  return after.length === before.length ? (after[index]?.id ?? null) : null
+}
+
+// onChange(이름 또는 null): 문서에서 재생을 눌렀거나(이름) 완전히 껐을 때(null)
 // audio: <audio> 요소, readAudio(이름): 파일 내용(Uint8Array), makeUrl/dropUrl: 내용을 재생할 주소로 바꾸고 버리기
-export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl }) {
+export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl, onChange = () => {} }) {
   const players = doc.getElementsByClassName('wiki-audio') // 문서가 바뀌면 저절로 바뀌는 목록
   let current = null
   let status = 'idle' // idle | loading | ready | blocked | error
@@ -54,7 +64,7 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl }) {
     for (const el of players) paintOne(el)
   }
 
-  function stop() {
+  function reset() {
     if (current === null) return
     turn += 1
     current = null
@@ -64,7 +74,13 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl }) {
     audio.load()
     if (url) dropUrl(url)
     url = null
+  }
+
+  function stop() {
+    if (current === null) return
+    reset()
     paint()
+    onChange(null)
   }
 
   async function play(myTurn) {
@@ -79,7 +95,7 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl }) {
   }
 
   async function start(name) {
-    stop()
+    reset()
     turn += 1
     const myTurn = turn
     current = name
@@ -100,16 +116,25 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl }) {
     await play(myTurn)
   }
 
-  function toggle(name) {
-    if (name !== current || status === 'error') return start(name)
-    if (status === 'loading') return stop()
-    if (status === 'ready' && !audio.paused) return audio.pause()
-    return play(turn)
+  // fromDoc: 문서 속 막대를 누른 것. 그 탭이 음악의 주인이 된다(맨 아래 막대나 단축키로 이어 틀 때는 주인이 그대로다).
+  function toggle(name, fromDoc = true) {
+    const same = name === current
+    if (same && status === 'loading') return stop()
+    if (same && status === 'ready' && !audio.paused) return audio.pause()
+    const done = same && status !== 'error' ? play(turn) : start(name)
+    if (fromDoc) onChange(name)
+    return done
+  }
+
+  function toggleCurrent() {
+    if (current !== null) return toggle(current, false)
   }
 
   function onClick(e) {
     const button = e.target.closest?.('.wiki-audio-toggle')
-    if (button) toggle(button.closest('.wiki-audio').dataset.audioName)
+    if (!button) return
+    const bar = button.closest('.wiki-audio')
+    toggle(bar.dataset.audioName, !bar.classList.contains('now-playing'))
   }
 
   function onInput(e) {
@@ -119,11 +144,9 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl }) {
     paint()
   }
 
-  // 화면이 새로 그려진 뒤: 재생 중인 음악의 막대가 남아 있으면 상태를 다시 그리고, 없으면 멈춘다.
+  // 화면이 새로 그려진 뒤, 새로 생긴 막대에 지금 상태를 다시 그린다.
   function refresh() {
-    if (current === null) return
-    if ([...players].some((el) => el.dataset.audioName === current)) paint()
-    else stop()
+    if (current !== null) paint()
   }
 
   // 재생 도중 깨진 곳을 만난 경우
@@ -152,5 +175,5 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl }) {
     }
   }
 
-  return { attach, stop, toggle, refresh, onInput }
+  return { attach, stop, toggle, toggleCurrent, refresh, onInput }
 }

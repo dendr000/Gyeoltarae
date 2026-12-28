@@ -24,9 +24,10 @@ function readSelectedText() {
   return selection.toString()
 }
 
-export function CharCountBar({ text }) {
+// text 가 null 이면(문서 파일이 없는 화면) 글자 수 없이 children(재생 막대)만 보인다.
+export function CharCountBar({ text, children }) {
   const countNewlines = useAppStore((s) => s.countNewlines)
-  const total = countChars(text)
+  const total = countChars(text ?? '')
   const [selectedText, setSelectedText] = useState('')
   // 설정을 바꾸면 고른 글은 그대로 두고 센 값만 바로 바뀐다.
   const selected = countChars(selectedText, { includeNewlines: countNewlines })
@@ -57,14 +58,17 @@ export function CharCountBar({ text }) {
 
   return (
     <div className="char-count-bar">
+      {children}
       {selected > 0 && (
         <span className="char-count-selected" title={SELECTED_TOOLTIP}>
           선택 <strong>{formatCount(selected)}</strong>자
         </span>
       )}
-      <span className="char-count-total" title={TOTAL_TOOLTIP}>
-        글자 수 <strong>{formatCount(total)}</strong>자
-      </span>
+      {text !== null && (
+        <span className="char-count-total" title={TOTAL_TOOLTIP}>
+          글자 수 <strong>{formatCount(total)}</strong>자
+        </span>
+      )}
     </div>
   )
 }

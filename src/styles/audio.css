@@ -126,3 +126,82 @@
   background: currentColor;
   mask: url('../assets/icons/music.svg') center / contain no-repeat;
 }
+
+/* 맨 아래 줄(글자 수 줄)의 재생 막대: 재생 중일 때만 왼쪽에 보인다. */
+.now-playing {
+  flex: 0 1 460px;
+  gap: 8px;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0 auto 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+}
+
+.now-playing .wiki-audio-toggle {
+  width: 26px;
+  height: 26px;
+}
+
+.now-playing .wiki-audio-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.now-playing .wiki-audio-name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.now-playing .wiki-audio-name:hover {
+  color: var(--accent);
+}
+
+.now-playing-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.now-playing-close:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.now-playing-close-icon {
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  mask: url('../assets/icons/close.svg') center / contain no-repeat;
+}
+
+/* 폰처럼 좁으면 재생하는 동안 글자 수를 감추고, 누르기 쉽게 단추를 키운다. */
+@media (max-width: 640px) {
+  .char-count-bar:has(.now-playing) .char-count-total {
+    display: none;
+  }
+
+  .now-playing {
+    flex: 1 1 auto;
+  }
+
+  .now-playing .wiki-audio-toggle,
+  .now-playing-close {
+    width: 36px;
+    height: 36px;
+  }
+}

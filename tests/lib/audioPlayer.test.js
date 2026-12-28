@@ -1,6 +1,6 @@
 // Copyright (c) dendr000. MIT License.
 import { describe, expect, it, vi } from 'vitest'
-import { createAudioPlayer, formatTime } from '../../src/lib/audioPlayer.js'
+import { createAudioPlayer, followTab, formatTime } from '../../src/lib/audioPlayer.js'
 
 // 화면 대신 쓰는 가짜 재생 막대와 가짜 재생기. 진짜 소리 재생은 숨긴 앱 창에서 따로 확인했다(docs/features/audio.md).
 function bar(name) {
@@ -24,8 +24,9 @@ function setup(names, { readAudio = async (name) => name, playError = null } = {
     load: () => {},
   }
   const dropUrl = vi.fn()
-  const player = createAudioPlayer({ doc: { getElementsByClassName: () => bars }, audio, readAudio, makeUrl: (b) => `blob:${b}`, dropUrl })
-  return { bars, audio, player, dropUrl }
+  const onChange = vi.fn()
+  const player = createAudioPlayer({ doc: { getElementsByClassName: () => bars }, audio, readAudio, makeUrl: (b) => `blob:${b}`, dropUrl, onChange })
+  return { bars, audio, player, dropUrl, onChange }
 }
 
 describe('formatTime', () => {
@@ -34,6 +35,22 @@ describe('formatTime', () => {
   })
   it('길이를 모르면 0:00', () => {
     expect([NaN, Infinity, undefined, -1].map(formatTime)).toEqual(['0:00', '0:00', '0:00', '0:00'])
+  })
+})
+
+describe('followTab: 음악을 누른 탭 따라가기', () => {
+  const tabs = (...ids) => ids.map((id) => ({ id }))
+  it('다른 탭이 열리거나 닫히거나 순서가 바뀌어도 그대로다', () => {
+    expect(followTab(tabs('가', '나'), tabs('가', '나', '다'), '나')).toBe('나')
+    expect(followTab(tabs('가', '나'), tabs('나'), '나')).toBe('나')
+    expect(followTab(tabs('가', '나'), tabs('나', '가'), '나')).toBe('나')
+  })
+  it('그 탭을 닫으면 null', () => {
+    expect(followTab(tabs('가', '나'), tabs('가'), '나')).toBeNull()
+    expect(followTab(tabs('나'), [], '나')).toBeNull()
+  })
+  it('문서 이름을 바꿔 탭 id 가 바뀌면 새 id 로 따라간다', () => {
+    expect(followTab(tabs('가', '나'), tabs('가', '새이름'), '나')).toBe('새이름')
   })
 })
 
@@ -92,13 +109,45 @@ describe('문서 속 음악 재생', () => {
     expect(bars[0].time()).toBe('1:01 / 2:05')
   })
 
-  it('막대가 화면에서 없어지면 멈춘다', async () => {
+  it('막대가 화면에서 없어져도(다른 탭, 편집 모드) 이어진다', async () => {
     const { bars, audio, player } = setup(['가'])
     await player.toggle('가')
-    bars[0] = bar('나')
+    bars.length = 0
     player.refresh()
+    expect(audio.paused).toBe(false)
+    expect(audio.src).toBe('blob:가')
+  })
+
+  it('완전히 끄면 소리와 파일을 버리고 꺼졌다고 알린다', async () => {
+    const { bars, audio, player, dropUrl, onChange } = setup(['가'])
+    await player.toggle('가')
+    player.stop()
+    expect([audio.paused, audio.src, bars[0].dataset.state]).toEqual([true, '', 'idle'])
+    expect(dropUrl).toHaveBeenCalledWith('blob:가')
+    expect(onChange.mock.calls).toEqual([['가'], [null]])
+  })
+
+  it('문서에서 재생을 누를 때만 주인 탭을 새로 정하고, 단축키·아래 막대로 이어 틀 때는 그대로 둔다', async () => {
+    const { audio, player, onChange } = setup(['가'])
+    await player.toggleCurrent()
+    expect(audio.play).not.toHaveBeenCalled()
+    await player.toggle('가')
+    await player.toggleCurrent()
     expect(audio.paused).toBe(true)
-    expect(audio.src).toBe('')
+    await player.toggleCurrent()
+    expect(audio.paused).toBe(false)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    await player.toggle('가')
+    expect(onChange).toHaveBeenCalledTimes(1)
+    await player.toggle('가')
+    expect(onChange).toHaveBeenCalledTimes(2)
+  })
+
+  it('다른 음악으로 바꿀 때는 꺼졌다고 알리지 않는다(아래 막대가 깜빡이지 않게)', async () => {
+    const { player, onChange } = setup(['가', '나'])
+    await player.toggle('가')
+    await player.toggle('나')
+    expect(onChange.mock.calls).toEqual([['가'], ['나']])
   })
 
   it('파일을 못 읽거나 재생할 수 없으면 알려 주고, 다시 누르면 다시 시도한다', async () => {

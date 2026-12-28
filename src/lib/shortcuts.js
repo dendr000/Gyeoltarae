@@ -20,6 +20,7 @@ export const SHORTCUT_ACTIONS = [
   { id: 'mode.viewer', label: '뷰어 모드로', group: '화면', defaultKey: 'Ctrl+1' },
   { id: 'mode.dual', label: '듀얼 모드로', group: '화면', defaultKey: 'Ctrl+2' },
   { id: 'mode.editor', label: '편집 모드로', group: '화면', defaultKey: 'Ctrl+3' },
+  { id: 'audio.toggle', label: '음악 재생/일시정지', group: '음악', defaultKey: 'Ctrl+Alt+P' },
 ]
 
 const ACTION_IDS = new Set(SHORTCUT_ACTIONS.map((a) => a.id))

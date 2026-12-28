@@ -11,7 +11,7 @@ const css = readAppCss()
 describe('CharCountBar', () => {
   it('문서 전체 글자 수는 설정과 상관없이 기본 글자 수(줄바꿈 제외)로 센다', () => {
     expect(bar).toContain("from '../lib/charCount.js'")
-    expect(bar).toMatch(/const total = countChars\(text\)/)
+    expect(bar).toMatch(/const total = countChars\(text \?\? ''\)/)
     expect(bar).not.toMatch(/countChars\(text, \{/)
   })
 
@@ -62,7 +62,7 @@ describe('CharCountBar', () => {
 describe('App 연결', () => {
   it('열린 문서의 글(rawText)을 받아 편집·뷰어 아래에 표시줄을 그린다', () => {
     expect(app).toContain("from './components/CharCountBar.jsx'")
-    expect(app).toMatch(/<CharCountBar text=\{rawText\} \/>/)
+    expect(app).toMatch(/<CharCountBar text=\{openPath \? rawText : null\}>/)
   })
 
   it('표시줄에 CSS 가 있다', () => {

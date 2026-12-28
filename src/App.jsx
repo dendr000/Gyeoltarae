@@ -6,6 +6,7 @@ import { useAppStore } from './store/useAppStore.js'
 import { isSidebarToggleKey } from './lib/sidebarShortcut.js'
 import { decodeFileNameChars } from '../shared/fileNameChars.js'
 import { modeShortcutTarget } from './lib/modeShortcut.js'
+import { matchesShortcut } from './lib/shortcuts.js'
 import { isNewDocKey, newDocTargetDir } from './lib/newDocShortcut.js'
 import { activeTabMoveKey } from './lib/tabOrder.js'
 import { getApi } from './lib/api.js'
@@ -30,6 +31,7 @@ import { LinkCheckModal } from './components/LinkCheckModal.jsx'
 import { MobileAccessModal } from './components/MobileAccessModal.jsx'
 import { isMobileMode } from './lib/mobileMode.js'
 import { CharCountBar } from './components/CharCountBar.jsx'
+import { NowPlayingBar } from './components/NowPlayingBar.jsx'
 import { useAudioPlayer } from './components/useAudioPlayer.js'
 import { Magnifier } from './components/Magnifier.jsx'
 import { stripLeadingNumber } from './lib/displayName.js'
@@ -51,7 +53,7 @@ function isUnderPokedexFolder(dirPath) {
 export default function App() {
   // 폰(읽기 전용) 모드에서는 목록이 화면을 덮는 서랍이라 처음엔 닫아 두고, 문서를 고르면 닫는다.
   const mobile = isMobileMode()
-  useAudioPlayer()
+  const { playing, toggleAudio, stopAudio } = useAudioPlayer()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(mobile)
   // Ctrl+N 이 부르는 "새 문서 만들기"(사이드바 단추와 같은 handleCreateDoc). 키 처리는 한 번만 등록해 두고, 항상 최신 함수를 부르도록 ref 로 넘긴다.
   const createDocRef = useRef(null)
@@ -259,6 +261,12 @@ export default function App() {
         e.preventDefault()
         setSidebarCollapsed((v) => !v)
       }
+      // Ctrl+Alt+P — 재생 중이거나 멈춰 둔 음악을 멈추거나 이어서 재생한다. 창이 떠 있어도 된다.
+      if (playing && matchesShortcut(e, shortcuts['audio.toggle'])) {
+        e.preventDefault()
+        toggleAudio()
+        return
+      }
       // Ctrl+1/2/3 뷰어·듀얼·편집으로 이동, Ctrl+E 뷰어 <-> 편집(듀얼 제외). 규칙은 lib/modeShortcut.js.
       // 모달(표 편집기 등)이 떠 있으면 무시한다 — 뷰어로 바뀌면 편집 창이 사라져서 모달 안의 작업이 날아간다.
       if (!document.querySelector('.modal-backdrop')) {
@@ -284,7 +292,7 @@ export default function App() {
     }
     window.addEventListener('keydown', handleGlobalKeyDown)
     return () => window.removeEventListener('keydown', handleGlobalKeyDown)
-  }, [activeTabId, closeTab, moveTab, promptRequest, mode, setMode, openPath, workspacePath, shortcuts])
+  }, [activeTabId, closeTab, moveTab, promptRequest, mode, setMode, openPath, workspacePath, shortcuts, playing, toggleAudio])
 
   // 메인이 알리는 경고(앱 설치 폴더를 작업 폴더로 고른 경우 등).
   useEffect(() => getApi().onAppWarning?.(({ title, message }) => requestConfirm({ title, message, cancelLabel: null })), [requestConfirm])
@@ -620,7 +628,9 @@ export default function App() {
             <EditorPane text={rawText} onChange={updateText} disabled={!openPath} />
           )}
         </div>
-        {openPath && <CharCountBar text={rawText} />}
+        {(openPath || playing) && (
+          <CharCountBar text={openPath ? rawText : null}>{playing && <NowPlayingBar playing={playing} onStop={stopAudio} />}</CharCountBar>
+        )}
       </main>
       <Magnifier />
       {shortcutModalOpen && <ShortcutSettingsModal onClose={() => setShortcutModalOpen(false)} />}
