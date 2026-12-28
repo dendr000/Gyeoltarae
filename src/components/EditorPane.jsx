@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { PlaylistModal } from './PlaylistModal.jsx'
 import { TableEditorModal } from './TableEditorModal.jsx'
 import { GradientEditorModal } from './GradientEditorModal.jsx'
 import { FindReplaceBar } from './FindReplaceBar.jsx'
@@ -125,6 +126,10 @@ export function EditorPane({ text, onChange, disabled }) {
     setGradientModal,
     openTableEditor,
     confirmTableEditor,
+    playlistModal,
+    cancelPlaylist,
+    openPlaylistEditor,
+    confirmPlaylist,
     handleColorPicked,
     wrap,
     linePrefix,
@@ -141,6 +146,7 @@ export function EditorPane({ text, onChange, disabled }) {
       표: openTableEditor,
       그라데이션: () => setGradientModal({ mode: 'text' }),
       이미지: insertImageRef,
+      재생목록: openPlaylistEditor,
       자료: insertDataRef,
       틀: insertTemplateCall,
       분류: insertCategory,
@@ -354,6 +360,7 @@ export function EditorPane({ text, onChange, disabled }) {
           insertDataRef={insertDataRef}
           insertTemplateCall={insertTemplateCall}
           insertImageRef={insertImageRef}
+          openPlaylistEditor={openPlaylistEditor}
           openSnippetBrowser={openSnippetBrowser}
           openSnippetModalWithSelection={openSnippetModalWithSelection}
           snippetSuggestEnabled={snippetSuggestEnabled}
@@ -486,6 +493,7 @@ export function EditorPane({ text, onChange, disabled }) {
           onConfirm={confirmTableEditor}
         />
       )}
+      {playlistModal && <PlaylistModal initial={playlistModal} onCancel={cancelPlaylist} onConfirm={confirmPlaylist} />}
       {gradientModal && (
         <GradientEditorModal
           initialMode={gradientModal.mode}

@@ -7,6 +7,7 @@ import { applySmartQuotes } from './smartQuotes.js'
 import { preserveSpaces } from './preserveSpaces.js'
 import { extractMath, restoreMath, restoreRawMath } from './mathRender.js'
 import { wrapSections } from './sectionFold.js'
+import { parsePlaylistHeader } from './playlistBlock.js'
 import { footnoteRegExp } from './footnoteSyntax.js'
 import { escapeHtml } from './wiki/htmlEscape.js'
 import { sanitizeStyleString, sanitizeGlobalStyleBlock, parseWikiAttrs, ALLOWED_WIKI_TAGS, LANG_CODE_RE, CLASS_NAME_RE, contrastTextColor } from './wiki/style.js'
@@ -14,7 +15,7 @@ import { applyInline, headingLabel } from './wiki/inline.js'
 import { TOC_PLACEHOLDER, TAG_LINE_RE, TAG_TOKEN_RE, HEADING_EQ_RE, HR_RE, TABLE_CAPTION_RE, LIST_RE, OLIST_RE, QUOTE_RE, BLOCK_OPEN_RE, renderCodeBlock, findMultilineBlockEnd, findUnclosedBlockOpen, slugifyHeading, createRawHeadingOffsetFinder } from './wiki/blocks.js'
 import { mergeMultilineTableRows, parseTableRow } from './wiki/tableRows.js'
 import { listDepthByIndent, buildNestedList, buildNestedQuote } from './wiki/lists.js'
-import { CATEGORY_LINK_RE, extractCategories, extractCategoryTags, ALIAS_TAG_RE, DATA_REF_LINE_RE, renderDataCard, FILE_REF_LINE_RE, renderImageBlock } from './wiki/refs.js'
+import { CATEGORY_LINK_RE, extractCategories, extractCategoryTags, ALIAS_TAG_RE, DATA_REF_LINE_RE, renderDataCard, FILE_REF_LINE_RE, renderImageBlock, renderPlaylist } from './wiki/refs.js'
 import { renderMissingTemplate, expandTemplates } from './wiki/templates.js'
 
 // 다른 파일은 이 파일에서만 가져다 쓴다. 조각은 lib/wiki/ 에 있다.
@@ -46,7 +47,8 @@ export { groupByChoseong } from './choseong.js'
 //              셀만 그라데이션 등으로 렌더링됨 (실제 나무위키와 동일한 구조)
 // Block      : {{{ 코드 }}} (plain code), {{{#!folding 제목 \n 내용 \n }}} (접기),
 //              {{{#!wiki style="..." \n 내용 \n }}} (그라데이션/그림자/테두리 등,
-//              안전한 CSS 속성만 허용 — url()/포지션 고정/외부 리소스는 차단)
+//              안전한 CSS 속성만 허용 — url()/포지션 고정/외부 리소스는 차단),
+//              {{{#!재생목록 제목 | 반복 \n [[파일:음악]] 줄들 \n }}} (음악 묶음, lib/playlistBlock.js)
 // Misc       : ---- (4~7개 대시, 굵기 4단계 구분선), [목차] (접을 수 있는 자동 목차,
 //              제목 앞에 1./2.1. 같은 자동 번호도 항상 붙음 — 뷰어 우측에는 이와
 //              별개로 호버 시 펼쳐지는 플로팅 목차가 항상 표시됨), [clearfix]
@@ -374,6 +376,7 @@ export function parseWikiText(
       }
       const body = bodyLines.join('\n')
       const foldingMatch = header.match(/^#!folding\s+(.+)$/)
+      const playlist = parsePlaylistHeader(header)
       const isWikiStyleBlock = /^#!wiki\b/.test(header)
       const isStyleDecl = /^#!style\b/.test(header)
       const syntaxMatch = header.match(/^#!syntax\s+(\S+)/)
@@ -383,6 +386,9 @@ export function parseWikiText(
         htmlParts.push(
           `<details class="wiki-folding"><summary>${escapeHtml(foldingMatch[1])}</summary>${inner.html}</details>`,
         )
+      } else if (playlist) {
+        flush()
+        htmlParts.push(renderPlaylist(playlist, parseWikiText(body, { dataIndex, templateIndex, docIndex, imageIndex }).html))
       } else if (isWikiStyleBlock) {
         flush()
         // header still has the leading "#!wiki" token, but parseWikiAttrs

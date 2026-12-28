@@ -8,6 +8,9 @@ const sql = (inside) => `글\n\`\`\`sql\n${inside}\n\`\`\`\n끝`
 const yml = (inside) => `\`\`\`yml\n${inside}\n\`\`\``
 const long = Array.from({ length: 80 }, (_, i) => `줄 ${i + 1}`).join('\n')
 
+const music = { state: { imageIndex: Object.fromEntries(['밤', '가을', '바다', '밤바다'].map((name) => [name, { name, kind: 'audio' }])) } }
+const list = (caret) => `{{{#!재생목록 여름 | 반복\n[[파일:밤]]\n[[파일:바${caret}다|반복]]\n[[파일:옛 노래]]\n}}}`
+
 export const CASES = [
   // 글 쓰기와 되돌리기
   c('글자와 줄바꿈을 친다', '가¦나', [type('ab'), 'Enter', type('c')]),
@@ -255,6 +258,15 @@ export const CASES = [
   c('표: 칸 수가 다른 줄과 왼쪽 정렬', '||<(>가¦||나||다||\n||라||\n||마||바||', [click('표'), click('적용')]),
   c('표: 편집기를 취소', '||가¦||', [click('표'), click('적용하지 않고')]),
   c('표: 커서가 표 밖', '||가||\n\n글¦', [click('표')]),
+
+  // 재생목록 창
+  c('재생목록: 새로 만들기(누른 순서대로, 제목과 반복)', '앞¦', [click('재생목록'), type('ab'), click('밤'), click('가을'), click('넣기'), type('z')], music),
+  c('재생목록: 찾기 칸에서 Enter 로 넣고 제목 칸에서 Enter 로 마치기', '¦', [click('재생목록'), 'Tab', 'Tab', { paste: '바다' }, 'Enter', { paste: '밤' }, 'Enter', 'Shift+Tab', 'Shift+Tab', 'Enter'], music),
+  c('재생목록: 커서가 안에 있으면 그 목록을 고친다', `앞\n${list('¦')}\n뒤`, [click('재생목록'), click('아래로'), click('적용')], music),
+  c('재생목록: 줄바꿈이 CRLF 인 문서에서도 제자리를 고친다', `앞\r\n\r\n${list('¦')}\r\n뒤`, [click('재생목록'), click('아래로'), click('적용')], music),
+  c('재생목록: 빼기, 그리고 되돌리기', `앞\n${list('¦')}\n뒤`, [click('재생목록'), click('목록에서 빼기'), click('적용'), 'Ctrl+Z'], music),
+  c('재생목록: 취소하면 그대로', list('¦'), [click('재생목록'), click('목록에서 빼기'), 'Escape'], music),
+  c('재생목록: 곡이 없으면 넣을 수 없다', '¦', [click('재생목록'), type('a'), 'Enter'], music),
 
   // 줄 강조와 줄 번호
   c('줄 여백을 누르면 줄이 강조된다', '가\n나\n다¦', [{ at: [20, 125] }]),

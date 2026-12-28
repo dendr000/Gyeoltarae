@@ -4,23 +4,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getApi } from '../lib/api.js'
 import { createAudioPlayer, followTab } from '../lib/audioPlayer.js'
-import { loadAudioMode, saveAudioMode } from '../lib/audioQueue.js'
+import { loadAudioMode, pickList, saveAudioMode } from '../lib/audioQueue.js'
 import { base64ToBytes } from '../lib/fileEncoding.js'
 import { parseWikiText } from '../lib/wikiParser.js'
 import { useAppStore } from '../store/useAppStore.js'
 
-// 탭의 문서에 적힌 음악 이름들(보이는 순서). 틀 안의 음악까지 화면과 똑같이 세려고 문서를 한 번 그려 본다. 곡을 넘길 때만 부른다.
-function audioNamesInTab(tabId) {
+const namesIn = (root) => [...root.querySelectorAll('.wiki-audio')].map((el) => el.dataset.audioName)
+
+// 탭의 문서(list 가 있으면 그 재생목록)에 적힌 음악 이름들(보이는 순서). 틀 안의 음악까지 화면과 똑같이 세려고 문서를 한 번 그려 본다. 곡을 넘길 때만 부른다.
+function audioNamesInTab(tabId, list, current) {
   const s = useAppStore.getState()
   const text = tabId === s.activeTabId ? s.rawText : s.tabs.find((t) => t.id === tabId)?.rawText
   const { html } = parseWikiText(text ?? '', { dataIndex: s.dataIndex, templateIndex: s.templateIndex, docIndex: s.docIndex, imageIndex: s.imageIndex })
   const page = new DOMParser().parseFromString(html, 'text/html')
-  return [...page.querySelectorAll('.wiki-audio')].map((el) => el.dataset.audioName)
+  if (!list) return namesIn(page)
+  return pickList([...page.querySelectorAll('.wiki-playlist')].map((el) => ({ title: el.dataset.title, names: namesIn(el) })), list, current)
 }
 
 export function useAudioPlayer() {
   const playerRef = useRef(null)
-  const [playing, setPlaying] = useState(null) // { name, tabId } 또는 null
+  const [playing, setPlaying] = useState(null) // { name, tabId, list } 또는 null. list 는 재생목록에서 틀었을 때만
   const [mode, setMode] = useState(loadAudioMode)
 
   useEffect(() => {
@@ -35,11 +38,11 @@ export function useAudioPlayer() {
       readAudio: async (name) => base64ToBytes(await getApi().readAudio(useAppStore.getState().workspacePath, name)),
       makeUrl: (bytes) => URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })),
       dropUrl: (url) => URL.revokeObjectURL(url),
-      getNames: () => (now === null ? [] : audioNamesInTab(now.tabId)),
+      getNames: (list, current) => (now === null ? [] : audioNamesInTab(now.tabId, list, current)),
       mode: loadAudioMode(),
       onMode: setMode,
       onAdvance: (name) => update({ ...now, name }),
-      onChange: (name) => update(name === null ? null : { name, tabId: useAppStore.getState().activeTabId }),
+      onChange: (name, list) => update(name === null ? null : { name, list, tabId: useAppStore.getState().activeTabId }),
     })
     playerRef.current = player
     const detach = player.attach()

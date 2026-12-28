@@ -14,6 +14,7 @@ import {
   Quote,
   Minus,
   ListTree,
+  ListMusic,
   ChevronDown,
   Sparkles,
   Table2,
@@ -52,6 +53,7 @@ export function EditorToolbar({
   insertDataRef,
   insertTemplateCall,
   insertImageRef,
+  openPlaylistEditor,
   openSnippetBrowser,
   openSnippetModalWithSelection,
   snippetSuggestEnabled,
@@ -126,6 +128,12 @@ export function EditorToolbar({
           label="이미지"
           title="이미지·음악(mp3) 가져오기 ([[파일:이름]] — 파일 선택 후 바로 삽입, 그 줄에 단독으로 있어야 그림이나 재생 막대로 보임)"
           onClick={insertImageRef}
+        />
+        <ToolbarButton
+          icon={ListMusic}
+          label="재생목록"
+          title="음악 재생목록 만들기 — 커서를 재생목록 안에 두고 누르면 그 목록을 고칩니다"
+          onClick={openPlaylistEditor}
         />
         <ToolbarButton
           icon={Zap}

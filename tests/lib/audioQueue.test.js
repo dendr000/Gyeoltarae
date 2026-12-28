@@ -1,6 +1,6 @@
 // Copyright (c) dendr000. MIT License.
 import { describe, expect, it } from 'vitest'
-import { AUDIO_MODES, loadAudioMode, nextMode, pickNext, saveAudioMode } from '../../src/lib/audioQueue.js'
+import { AUDIO_MODES, loadAudioMode, modeInfo, nextMode, pickList, pickNext, saveAudioMode } from '../../src/lib/audioQueue.js'
 
 describe('pickNext: 다음 곡 고르기', () => {
   it('적힌 순서로 가고, 끝에서는 되풀이할 때만 처음으로 간다', () => {
@@ -21,7 +21,22 @@ describe('pickNext: 다음 곡 고르기', () => {
   })
 })
 
+describe('pickList: 재생을 누른 재생목록 다시 찾기', () => {
+  const lists = [{ title: '여름', names: ['가'] }, { title: '겨울', names: ['나', '다'] }, { title: '여름', names: ['라'] }]
+  it('제목이 같은 목록이 여럿이면 몇 번째인지로 가린다', () => {
+    expect(pickList(lists, { title: '여름', nth: 0 }, '가')).toEqual(['가'])
+    expect(pickList(lists, { title: '여름', nth: 1 }, '라')).toEqual(['라'])
+  })
+  it('제목을 고쳤으면 지금 곡이 든 목록으로 보고, 목록이 없어졌으면 빈 목록', () => {
+    expect(pickList(lists, { title: '옛 제목', nth: 0 }, '다')).toEqual(['나', '다'])
+    expect(pickList(lists, { title: '옛 제목', nth: 0 }, '모름')).toEqual([])
+  })
+})
+
 describe('재생 방식', () => {
+  it('재생목록에서는 문서 대신 목록이라고 보여 준다', () => {
+    expect([modeInfo('doc', false).label, modeInfo('doc', true).label, modeInfo('all', true).label, modeInfo('one', true).label]).toEqual(['문서 연속', '목록 연속', '목록 반복', '한 곡 반복'])
+  })
   it('단추를 누를 때마다 한 번만 → 한 곡 반복 → 문서 연속 → 전체 반복 → 한 번만', () => {
     const seen = ['once']
     for (let i = 0; i < AUDIO_MODES.length; i += 1) seen.push(nextMode(seen.at(-1)))

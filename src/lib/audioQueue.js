@@ -9,6 +9,17 @@ export const AUDIO_MODES = [
   { id: 'all', label: '전체 반복', hint: '같은 문서에 적힌 음악을 차례로 재생하고, 끝나면 처음부터 되풀이합니다' },
 ]
 
+// 재생목록에서 틀었을 때는 문서 대신 그 목록 안에서 움직이므로 이름과 설명을 바꿔 보여 준다.
+const LIST_WORDS = {
+  doc: { label: '목록 연속', hint: '재생목록을 끝까지 차례로 재생합니다' },
+  all: { label: '목록 반복', hint: '재생목록을 차례로 재생하고, 끝나면 처음부터 되풀이합니다' },
+}
+
+export function modeInfo(id, inList) {
+  const info = AUDIO_MODES.find((m) => m.id === id)
+  return inList ? { ...info, ...LIST_WORDS[id] } : info
+}
+
 const STORAGE_KEY = 'wikidesk-audio-mode'
 
 export function nextMode(id) {
@@ -31,6 +42,13 @@ export function saveAudioMode(id, storage = globalThis.localStorage) {
   } catch {
     // 저장하지 못해도 이번 실행에서는 그대로 쓴다
   }
+}
+
+// 재생을 누른 재생목록의 곡 이름들. lists: 지금 문서의 목록들 [{ title, names }] (적힌 순서).
+// target: { title, nth } — 제목이 같은 목록이 여럿이면 그중 nth 번째(0부터). 제목을 고쳤으면 지금 곡이 든 첫 목록으로 본다.
+export function pickList(lists, target, current) {
+  const found = lists.filter((l) => l.title === target.title)[target.nth] ?? lists.find((l) => l.names.includes(current))
+  return found?.names ?? []
 }
 
 // names: 문서에 적힌 순서의 이름들. 같은 곡이 여러 번 적혀 있으면 처음 것만 센다.

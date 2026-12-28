@@ -176,6 +176,7 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/lib/wikiParserParts.test.js` | 나눈 문법 조각(`src/lib/wiki`)이 서로 물리지 않고 함께 동작하는지 | 순수 함수·소스 점검 |
 | `tests/store/storeParts.test.js` | 나눈 앱 상태 조각(`src/store`)이 서로 물리거나 같은 이름을 덮어쓰지 않고, 다시 커지지 않는지 | 소스 점검 |
 | `tests/lib/audioPlayer.test.js`, `tests/lib/audioQueue.test.js`, `tests/lib/audioBlock.test.js` | 음악 재생 막대: 하나만 재생, 다른 탭에서도 이어짐, 재생을 누른 탭 따라가기, 재생 방식과 다음 곡, 오류 안내, 문법 | 가짜 재생기 |
+| `tests/lib/playlistBlock.test.js` | 재생목록 문법 읽기·쓰기, 커서가 있는 목록 찾기, 화면 상자 | 없음 |
 | `tests/electron/audioFiles.test.js` | 음악 저장·겹치는 이름·읽기, 폴더 밖 파일 거부, 폰 요청 검사 | 임시 폴더 |
 | `tests/components/editorParts.test.js` | 나눈 편집창 조각(`src/components/editor`)이 서로 물리지 않고, 다시 커지지 않는지 | 소스 점검 |
 | `tests/editor/editorKeys.test.js` | 편집창에서 키·단추·한글 조합·추천·각주 상자·찾기·표 편집기를 실제로 눌렀을 때의 결과 230가지(목록 `cases.js`, 기대 결과 `expected.json`). 약 15초 | 보이지 않는 Electron 창(임시 폴더·가짜 데이터) |

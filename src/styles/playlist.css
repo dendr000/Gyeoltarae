@@ -1,0 +1,232 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 음악 재생목록({{{#!재생목록 }}}): 문서 속 상자와 수정 창 */
+.wiki-playlist {
+  box-sizing: border-box;
+  max-width: 480px;
+  margin: 12px 0;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-header);
+}
+
+.wiki-playlist-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+}
+
+.wiki-playlist-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-h);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wiki-playlist-repeat {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.wiki-playlist-play {
+  flex: none;
+  margin-left: auto;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wiki-playlist-play:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 목록 안의 곡은 상자 없이 한 줄씩 */
+.wiki-playlist .wiki-audio {
+  max-width: none;
+  margin: 0;
+  padding: 5px 4px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.wiki-playlist .wiki-audio[data-state='playing'] .wiki-audio-name {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.wiki-playlist .wiki-audio-toggle {
+  width: 30px;
+  height: 30px;
+}
+
+.wiki-playlist .wiki-audio-icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* 목록 안에서는 곡마다 적은 |반복 을 쓰지 않는다 */
+.wiki-playlist .wiki-audio-repeat {
+  display: none;
+}
+
+/* --- 수정 창 --- */
+.playlist-modal-panel {
+  box-sizing: border-box;
+  width: min(480px, 94vw);
+}
+
+.playlist-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 13px;
+}
+
+.playlist-repeat-row {
+  margin: 10px 0 14px;
+}
+
+.playlist-section-label {
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.playlist-rows {
+  max-height: 26vh;
+  margin: 0 0 14px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  list-style: none;
+}
+
+.playlist-input + .playlist-rows {
+  margin-top: 6px;
+}
+
+.playlist-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 34px;
+  padding: 2px 4px 2px 8px;
+  border-radius: 6px;
+  color: var(--text-h);
+  font-size: 13px;
+}
+
+.playlist-choice {
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.playlist-choice:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.playlist-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playlist-row-note {
+  flex: none;
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.playlist-row-note.missing {
+  color: var(--danger);
+}
+
+.playlist-row-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.playlist-row-button:hover:not(:disabled) {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.playlist-row-button:disabled,
+.playlist-modal-panel .modal-confirm-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.playlist-empty {
+  padding: 8px;
+  color: var(--text);
+  font-size: 13px;
+  word-break: keep-all;
+}
+
+.playlist-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.playlist-icon-up {
+  --icon: url('../assets/icons/arrow-up.svg');
+}
+
+.playlist-icon-down {
+  --icon: url('../assets/icons/arrow-down.svg');
+}
+
+.playlist-icon-close {
+  --icon: url('../assets/icons/close.svg');
+}
+
+.playlist-icon-plus {
+  --icon: url('../assets/icons/plus.svg');
+}

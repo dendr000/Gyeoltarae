@@ -1,14 +1,16 @@
 // Copyright (c) dendr000. MIT License.
-// 도구 모음과 상용구 동작이 쓰는 삽입: 꾸미기, 표·그라데이션 창, 분류·별칭·자료·틀·이미지.
+// 도구 모음과 상용구 동작이 쓰는 삽입: 꾸미기, 표·그라데이션·재생목록 창, 분류·별칭·자료·틀·이미지.
 import { useState } from 'react'
 import { useAppStore } from '../../store/useAppStore.js'
 import { replaceRange, wrapSelection } from '../../lib/textareaEdit.js'
 import { insertLinePrefix, insertBlockText } from './insertText.js'
+import { buildPlaylist, findPlaylistBlock } from '../../lib/playlistBlock.js'
 import { findTableBlock } from './tableBlock.js'
 
 export function useInsertActions({ textareaRef, text, onChange }) {
   const [tableModal, setTableModal] = useState(null)
   const [gradientModal, setGradientModal] = useState(null)
+  const [playlistModal, setPlaylistModal] = useState(null) // 고치는 목록(findPlaylistBlock) 또는 새 목록이면 {}
   const requestPrompt = useAppStore((s) => s.requestPrompt)
   const importImage = useAppStore((s) => s.importImage)
 
@@ -50,6 +52,31 @@ export function useInsertActions({ textareaRef, text, onChange }) {
       textarea.focus()
       const pos = start + markup.length
       textarea.setSelectionRange(pos, pos)
+    })
+  }
+
+  // 커서가 재생목록 안이면 그 목록을 고치고, 아니면 새 목록을 커서 자리에 넣는다.
+  function openPlaylistEditor() {
+    const textarea = textareaRef.current
+    // text 가 아니라 입력 칸의 글에서 찾는다: 줄바꿈이 CRLF 인 문서는 text 의 자리와 커서 자리가 어긋난다.
+    if (textarea) setPlaylistModal(findPlaylistBlock(textarea.value, textarea.selectionStart) ?? {})
+  }
+
+  function cancelPlaylist() {
+    setPlaylistModal(null)
+    textareaRef.current?.focus()
+  }
+
+  function confirmPlaylist(playlist) {
+    const { start, end } = playlistModal
+    const markup = buildPlaylist(playlist)
+    setPlaylistModal(null)
+    if (start === undefined) return blockInsert(markup)
+    const textarea = textareaRef.current
+    replaceRange(textarea, start, end, markup, onChange)
+    requestAnimationFrame(() => {
+      textarea.focus()
+      textarea.setSelectionRange(start + markup.length, start + markup.length)
     })
   }
 
@@ -127,6 +154,10 @@ export function useInsertActions({ textareaRef, text, onChange }) {
     setGradientModal,
     openTableEditor,
     confirmTableEditor,
+    playlistModal,
+    cancelPlaylist,
+    openPlaylistEditor,
+    confirmPlaylist,
     handleColorPicked,
     wrap,
     linePrefix,

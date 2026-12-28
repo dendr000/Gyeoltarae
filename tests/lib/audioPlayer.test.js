@@ -27,7 +27,7 @@ function setup(names, { readAudio = async (name) => name, playError = null, mode
   const onChange = vi.fn()
   const onAdvance = vi.fn()
   const onMode = vi.fn()
-  const player = createAudioPlayer({ doc: { getElementsByClassName: () => bars }, audio, readAudio, makeUrl: (b) => `blob:${b}`, dropUrl, onChange, onAdvance, onMode, mode, getNames: () => docNames })
+  const player = createAudioPlayer({ doc: { getElementsByClassName: () => bars }, audio, readAudio, makeUrl: (b) => `blob:${b}`, dropUrl, onChange, onAdvance, onMode, mode, getNames: (list) => list?.names ?? docNames })
   return { bars, audio, player, dropUrl, onChange, onAdvance, onMode }
 }
 
@@ -126,7 +126,7 @@ describe('문서 속 음악 재생', () => {
     player.stop()
     expect([audio.paused, audio.src, bars[0].dataset.state]).toEqual([true, '', 'idle'])
     expect(dropUrl).toHaveBeenCalledWith('blob:가')
-    expect(onChange.mock.calls).toEqual([['가'], [null]])
+    expect(onChange.mock.calls).toEqual([['가', null], [null, null]])
   })
 
   it('문서에서 재생을 누를 때만 주인 탭을 새로 정하고, 단축키·아래 막대로 이어 틀 때는 그대로 둔다', async () => {
@@ -149,7 +149,7 @@ describe('문서 속 음악 재생', () => {
     const { player, onChange } = setup(['가', '나'])
     await player.toggle('가')
     await player.toggle('나')
-    expect(onChange.mock.calls).toEqual([['가'], ['나']])
+    expect(onChange.mock.calls).toEqual([['가', null], ['나', null]])
   })
 
   it('파일을 못 읽거나 재생할 수 없으면 알려 주고, 다시 누르면 다시 시도한다', async () => {
@@ -203,7 +203,7 @@ describe('재생 방식과 다음 곡', () => {
     await end(t)
     expect([t.audio.src, t.audio.paused]).toEqual(['blob:나', true])
     expect(played(t)).toEqual(['나'])
-    expect(t.onChange.mock.calls).toEqual([['가']])
+    expect(t.onChange.mock.calls).toEqual([['가', null]])
   })
 
   it('전체 반복: 끝나면 처음으로 가고, 한 곡뿐이면 파일을 다시 읽지 않고 되풀이한다', async () => {
@@ -290,5 +290,75 @@ describe('재생 방식과 다음 곡', () => {
     expect([t.audio.src, t.audio.currentTime]).toEqual(['blob:나', 0])
     await t.player.skip(-1)
     expect(t.audio.src).toBe('blob:가')
+  })
+})
+
+describe('재생목록 안에서 재생', () => {
+  const end = (t) => {
+    t.audio.paused = true
+    return t.player.advance()
+  }
+  // 문서에는 가 나 다 라, 목록에는 나 라 만 있다. names 는 가짜 getNames 가 쓴다.
+  const docNames = ['가', '나', '다', '라']
+  const listed = (repeat = false) => ({ title: '여름', nth: 0, repeat, names: ['나', '라'] })
+
+  it('고른 방식이 한 번만이어도 목록 안의 다음 곡으로만 가고, 끝에서 멈춘다', async () => {
+    const t = setup(docNames, { mode: 'once' })
+    const list = listed()
+    await t.player.toggle('나', true, false, list)
+    expect(t.onChange).toHaveBeenLastCalledWith('나', list)
+    await end(t)
+    expect(t.audio.src).toBe('blob:라')
+    await end(t)
+    expect([t.audio.src, t.audio.paused]).toEqual(['blob:라', true])
+  })
+
+  it('반복 목록은 끝나면 목록의 처음으로 가고, 이전·다음 단추도 목록 안에서 돈다', async () => {
+    const t = setup(docNames)
+    await t.player.toggle('라', true, false, listed(true))
+    await end(t)
+    expect(t.audio.src).toBe('blob:나')
+    await t.player.skip(-1)
+    expect(t.audio.src).toBe('blob:라')
+    expect(t.onMode).toHaveBeenLastCalledWith('all')
+  })
+
+  it('목록 안에서는 곡에 적은 |반복 을 쓰지 않는다', async () => {
+    const t = setup(docNames)
+    await t.player.toggle('나', true, true, listed())
+    expect(t.audio.loop).toBe(false)
+  })
+
+  it('목록을 듣는 동안 바꾼 방식은 저장하는 방식을 건드리지 않고, 목록 밖의 곡에서는 원래대로 돌아온다', async () => {
+    const t = setup(docNames, { mode: 'doc' })
+    await t.player.toggle('나', true, false, listed(true))
+    expect(t.player.cycleMode()).toBe('doc')
+    expect(t.onMode).toHaveBeenLastCalledWith('once')
+    await end(t)
+    expect(t.audio.src).toBe('blob:나')
+    await t.player.toggle('다')
+    expect(t.onMode).toHaveBeenLastCalledWith('doc')
+    await end(t)
+    expect(t.audio.src).toBe('blob:라')
+  })
+
+  it('처음부터 단추는 듣던 중이어도 첫 곡을 처음부터 재생한다', async () => {
+    const t = setup(docNames)
+    const list = listed()
+    await t.player.toggle('가')
+    await t.player.playList(list, '나')
+    expect([t.audio.src, t.audio.paused]).toEqual(['blob:나', false])
+    expect(t.onChange).toHaveBeenLastCalledWith('나', list)
+  })
+
+  it('목록 밖에서 듣다 멈춘 곡을 목록에서 누르면 이어지고, 그다음은 목록을 따른다', async () => {
+    const t = setup(docNames)
+    await t.player.toggle('나')
+    await t.player.toggle('나')
+    t.audio.currentTime = 30
+    await t.player.toggle('나', true, false, listed())
+    expect([t.audio.currentTime, t.audio.paused]).toEqual([30, false])
+    await end(t)
+    expect(t.audio.src).toBe('blob:라')
   })
 })

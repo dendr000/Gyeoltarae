@@ -149,6 +149,18 @@ function renderAudioBlock(safeName, paramsRaw) {
   )
 }
 
+// {{{#!재생목록 제목 | 반복 }}} 의 상자. 안의 음악 줄은 보통 재생 막대이고, 이 상자 안에서 누르면 목록 순서로 이어진다(lib/audioPlayer.js).
+export function renderPlaylist({ title, repeat }, bodyHtml) {
+  const safeTitle = escapeHtml(title)
+  return (
+    `<div class="wiki-playlist" data-title="${safeTitle}"${repeat ? ' data-repeat="all"' : ''}>` +
+    `<div class="wiki-playlist-head"><span class="wiki-playlist-title" title="${safeTitle}">${safeTitle || '재생목록'}</span>` +
+    (repeat ? '<span class="wiki-playlist-repeat">반복</span>' : '') +
+    '<button type="button" class="wiki-playlist-play" title="이 목록의 첫 곡부터 재생">처음부터</button></div>' +
+    `${bodyHtml}</div>`
+  )
+}
+
 // `|link=문서명` (또는 `|link=문서명#제목`)이 있으면 resolveLinkTarget/
 // renderResolvedLink로 감싸 [[문서명]] 위키링크와 완전히 같은 방식으로
 // 클릭 이동/앵커 이동/missing-ambiguous 표시를 재사용함 — 이미지 전용

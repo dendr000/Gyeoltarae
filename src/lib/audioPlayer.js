@@ -31,15 +31,28 @@ export function followTab(before, after, id) {
 
 const RESTART_AFTER_SECONDS = 3 // 이보다 더 들었으면 "이전 곡"이 이 곡의 처음으로 간다
 
-// onChange(이름 또는 null): 문서에서 재생을 눌렀거나(이름) 완전히 껐을 때(null)
+// 막대가 들어 있는 재생목록({{{#!재생목록 }}}): { title, nth, repeat }. 목록 밖이면 null.
+// nth 는 같은 문서에서 제목이 같은 목록 중 몇 번째인지(0부터). 글을 고쳐 화면이 새로 그려져도 같은 목록을 다시 찾는 데 쓴다.
+function listOf(bar) {
+  const box = bar.closest('.wiki-playlist')
+  if (!box) return null
+  const title = box.dataset.title
+  const same = [...(box.closest('.wiki-rendered') ?? box.ownerDocument).querySelectorAll('.wiki-playlist')].filter((el) => el.dataset.title === title)
+  return { title, nth: same.indexOf(box), repeat: box.dataset.repeat === 'all' }
+}
+
+const sameList = (a, b) => a?.title === b?.title && a?.nth === b?.nth
+
+// onChange(이름 또는 null, 목록 또는 null): 문서에서 재생을 눌렀거나(이름) 완전히 껐을 때(null)
 // onAdvance(이름): 같은 문서의 다른 곡으로 넘어갈 때(연속 재생, 이전·다음 곡), onMode(방식): 지금 방식이 바뀌었을 때
-// getNames(): 재생을 누른 문서에 적힌 음악 이름들(적힌 순서), mode: 처음 방식(lib/audioQueue.js)
+// getNames(목록, 지금 곡): 재생을 누른 문서에(목록에서 눌렀으면 그 목록에) 적힌 음악 이름들(적힌 순서), mode: 처음 방식(lib/audioQueue.js)
 // audio: <audio> 요소, readAudio(이름): 파일 내용(Uint8Array), makeUrl/dropUrl: 내용을 재생할 주소로 바꾸고 버리기
 export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl, getNames = () => [], mode: savedMode = 'once', onChange = () => {}, onAdvance = () => {}, onMode = () => {} }) {
   const players = doc.getElementsByClassName('wiki-audio') // 문서가 바뀌면 저절로 바뀌는 목록
   let current = null
   let status = 'idle' // idle | loading | ready | blocked | error
-  let repeatThis = false // [[파일:이름|반복]] 으로 적은 곡을 눌렀다: 고른 방식은 그대로 두고 이 곡만 반복한다
+  let override = null // 고른 방식(savedMode) 대신 지금만 쓰는 방식: |반복 을 적은 곡이면 'one', 재생목록이면 'doc' 또는 'all'
+  let list = null // 재생목록에서 눌렀으면 그 목록. 다음 곡을 이 안에서 고른다
   let url = null
   let turn = 0 // 불러오는 사이에 멈추거나 다른 것을 누르면 바뀐다(늦게 온 결과를 버린다)
 
@@ -86,7 +99,7 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl, get
     if (current === null) return
     reset()
     paint()
-    onChange(null)
+    onChange(null, null)
   }
 
   async function play(myTurn) {
@@ -100,18 +113,26 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl, get
     paint()
   }
 
-  const mode = () => (repeatThis ? 'one' : savedMode)
+  const mode = () => override ?? savedMode
 
-  function setMode(id, repeat) {
-    savedMode = id
-    repeatThis = repeat
+  function setOverride(id) {
+    override = id
     audio.loop = mode() === 'one'
     onMode(mode())
   }
 
-  // 사용자가 방식 단추를 누름. 고른 방식을 돌려준다(저장은 부르는 쪽).
+  // 문서에서 고른 곡의 주인(목록 또는 문서 전체)과 방식을 정한다. 목록 안에서는 곡마다 적은 |반복 을 쓰지 않는다.
+  function setScope(newList, repeat) {
+    list = newList
+    if (list) setOverride(list.repeat ? 'all' : 'doc')
+    else setOverride(repeat ? 'one' : null)
+  }
+
+  // 사용자가 방식 단추를 누름. 고른 방식을 돌려준다(저장은 부르는 쪽). 재생목록을 듣는 중이면 그동안만 바뀌고 고른 방식은 그대로다.
   function cycleMode() {
-    setMode(nextMode(mode()), false)
+    const next = nextMode(mode())
+    if (!list) savedMode = next
+    setOverride(list ? next : null)
     return savedMode
   }
 
@@ -147,7 +168,7 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl, get
   // 곡이 끝났거나 도중에 깨졌을 때 다음 곡으로. 재생할 수 없는 곡은 건너뛰되, 모두 안 되면 한 바퀴만 돌고 멈춘다.
   async function advance() {
     if (mode() !== 'doc' && mode() !== 'all') return
-    const names = getNames()
+    const names = getNames(list, current)
     for (let i = 0; i < names.length; i += 1) {
       const next = pickNext(names, current, 1, mode() === 'all')
       if (next === null) return
@@ -157,28 +178,36 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl, get
     }
   }
 
-  // 이전(-1)·다음(1) 곡 단추. 방식과 상관없이 문서의 끝에서는 반대쪽 끝으로 간다.
+  // 이전(-1)·다음(1) 곡 단추. 방식과 상관없이 문서(재생목록)의 끝에서는 반대쪽 끝으로 간다.
   function skip(step) {
     if (current === null) return
-    const names = getNames()
+    const names = getNames(list, current)
     const next = pickNext(names, current, step, true) ?? names[0] ?? current
     const rewind = step < 0 && audio.currentTime > RESTART_AFTER_SECONDS
     if (status === 'ready' && (rewind || next === current)) return restart()
     if (next !== current) {
-      if (repeatThis) setMode(savedMode, false)
+      if (!list) setOverride(null)
       onAdvance(next)
     }
     return start(next)
   }
 
-  // fromDoc: 문서 속 막대를 누른 것. 그 탭이 음악의 주인이 된다(맨 아래 막대나 단축키로 이어 틀 때는 주인이 그대로다). repeat: |반복 을 적은 막대.
-  function toggle(name, fromDoc = true, repeat = false) {
+  // fromDoc: 문서 속 막대를 누른 것. 그 탭이 음악의 주인이 된다(맨 아래 막대나 단축키로 이어 틀 때는 주인이 그대로다). repeat: |반복 을 적은 막대, inList: 막대가 든 재생목록.
+  function toggle(name, fromDoc = true, repeat = false, inList = null) {
     const same = name === current
-    if (fromDoc && !same) setMode(savedMode, repeat)
     if (same && status === 'loading') return stop()
     if (same && status === 'ready' && !audio.paused) return audio.pause()
+    if (fromDoc && (!same || !sameList(list, inList))) setScope(inList, repeat)
     const done = same && status !== 'error' ? play(turn) : start(name)
-    if (fromDoc) onChange(name)
+    if (fromDoc) onChange(name, list)
+    return done
+  }
+
+  // 재생목록의 "처음부터" 단추
+  function playList(inList, name) {
+    setScope(inList, false)
+    const done = start(name)
+    onChange(name, list)
     return done
   }
 
@@ -187,10 +216,16 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl, get
   }
 
   function onClick(e) {
+    const listButton = e.target.closest?.('.wiki-playlist-play')
+    if (listButton) {
+      const first = listButton.closest('.wiki-playlist').querySelector('.wiki-audio')
+      if (first) playList(listOf(first), first.dataset.audioName)
+      return
+    }
     const button = e.target.closest?.('.wiki-audio-toggle')
     if (!button) return
     const bar = button.closest('.wiki-audio')
-    toggle(bar.dataset.audioName, !bar.classList.contains('now-playing'), bar.dataset.repeat === 'one')
+    toggle(bar.dataset.audioName, !bar.classList.contains('now-playing'), bar.dataset.repeat === 'one', listOf(bar))
   }
 
   function onInput(e) {
@@ -234,5 +269,5 @@ export function createAudioPlayer({ doc, audio, readAudio, makeUrl, dropUrl, get
     }
   }
 
-  return { attach, stop, toggle, toggleCurrent, skip, cycleMode, advance, refresh, onInput }
+  return { attach, stop, toggle, playList, toggleCurrent, skip, cycleMode, advance, refresh, onInput }
 }
