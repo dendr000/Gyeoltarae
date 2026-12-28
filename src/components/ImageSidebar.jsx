@@ -1,4 +1,6 @@
-// 이미지(와 mp3 음악) 전용 공간 — 분류/자료/틀 사이드바와 같은 자리에 나란히 표시됨.
+// 이미지 공간과 음악(mp3) 공간 — kind 로 어느 쪽을 보여 줄지 고른다. 파일은 같은 폴더(.wikidesk-images)에 있고 쓰는 법도 같으며,
+// 목록 모양만 다르다(이미지는 그림 격자, 음악은 한 줄씩). 어느 쪽에 끌어다 놓아도 파일 종류에 맞는 공간에 나타난다.
+// 분류/자료/틀 사이드바와 같은 자리에 나란히 표시됨.
 // 다른 세 공간과 달리 이름만 미리 적어두는 개념이 없음(실제 파일이 있어야
 // 뭔가 존재하므로): "+"를 누르면 바로 네이티브 파일 선택 창이 뜨고, 고른
 // 파일이 즉시 .wikidesk-images로 복사되어 등록됨(electron/main.js의
@@ -19,8 +21,16 @@ import { ContextMenu } from './ContextMenu.jsx'
 import { useAppStore } from '../store/useAppStore.js'
 import { errorText } from '../lib/errorText.js'
 
-export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteImage, onRenameImage }) {
-  const names = Object.keys(imageIndex).sort((a, b) => a.localeCompare(b, 'ko'))
+const KINDS = {
+  image: { title: '이미지', importTitle: '이미지 가져오기', empty: '등록된 이미지가 없습니다. (끌어다 놓아도 됩니다)' },
+  audio: { title: '음악', importTitle: '음악(mp3) 가져오기', empty: '등록된 음악이 없습니다. (mp3 를 끌어다 놓아도 됩니다)' },
+}
+
+export function ImageSidebar({ kind = 'image', imageIndex, onImport, onImportImages, onDeleteImage, onRenameImage }) {
+  const texts = KINDS[kind]
+  const names = Object.keys(imageIndex)
+    .filter((name) => (imageIndex[name].kind === 'audio') === (kind === 'audio'))
+    .sort((a, b) => a.localeCompare(b, 'ko'))
   const [copiedName, setCopiedName] = useState(null)
   const [renamingName, setRenamingName] = useState(null)
   const [draft, setDraft] = useState('')
@@ -110,19 +120,19 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
       onDrop={handleDrop}
     >
       <SidebarSection
-        id="image"
-        title="이미지"
+        id={kind}
+        title={texts.title}
         actions={
-          <button type="button" className="image-sidebar-add-btn" title="이미지·음악(mp3) 가져오기" onClick={onImport}>
+          <button type="button" className="image-sidebar-add-btn" title={texts.importTitle} onClick={onImport}>
             +
           </button>
         }
       >
         {dragOver && <div className="image-sidebar-drop-hint">여기에 놓으면 등록됩니다</div>}
         {names.length === 0 ? (
-          <p className="category-empty-hint image-sidebar-empty">등록된 이미지·음악이 없습니다. (끌어다 놓아도 됩니다)</p>
+          <p className="category-empty-hint image-sidebar-empty">{texts.empty}</p>
         ) : (
-          <div className="image-sidebar-grid">
+          <div className={kind === 'audio' ? 'audio-sidebar-list' : 'image-sidebar-grid'}>
             {names.map((name) => {
               const entry = imageIndex[name]
               const isRenaming = renamingName === name
@@ -130,7 +140,7 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
                 <div
                   key={name}
                   className="image-sidebar-item"
-                  title={isRenaming ? undefined : '클릭: [[파일:이름]] 문법 복사 · 더블클릭: 이름 바꾸기 · 우클릭: 메뉴'}
+                  title={isRenaming ? undefined : `${name}\n클릭: [[파일:이름]] 문법 복사 · 더블클릭: 이름 바꾸기 · 우클릭: 메뉴`}
                   onClick={() => !isRenaming && handleCopy(name)}
                   onContextMenu={(e) => !isRenaming && openImageMenu(e, name)}
                   onDoubleClick={(e) => {

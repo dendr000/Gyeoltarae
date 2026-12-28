@@ -10,6 +10,18 @@ const sidebar = read('src/components/ImageSidebar.jsx')
 const editor = readEditorSource()
 const css = readAppCss()
 
+describe('이미지 공간과 음악 공간', () => {
+  const app = read('src/App.jsx')
+  it('음악은 이미지 바로 아래 따로 있는 공간이고, 서로의 파일은 보이지 않는다', () => {
+    expect(app).toMatch(/onImport=\{\(\) => importImage\('image'\)\}[\s\S]*?<ImageSidebar\s+kind="audio"[\s\S]*?onImport=\{\(\) => importImage\('audio'\)\}/)
+    expect(sidebar).toMatch(/\.filter\(\(name\) => \(imageIndex\[name\]\.kind === 'audio'\) === \(kind === 'audio'\)\)/)
+  })
+
+  it('접은 상태를 따로 기억한다', () => {
+    expect(sidebar).toMatch(/<SidebarSection\s+id=\{kind\}/)
+  })
+})
+
 describe('이미지 우클릭 메뉴', () => {
   it('이미지 항목을 우클릭하면 메뉴를 연다(이름을 바꾸는 중에는 열지 않는다)', () => {
     expect(sidebar).toMatch(/onContextMenu=\{\(e\) => !isRenaming && openImageMenu\(e, name\)\}/)

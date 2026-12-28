@@ -502,11 +502,11 @@ export function createMockApi() {
       if (entry?.kind !== 'audio') throw new Error(`음악 파일을 찾을 수 없습니다: ${name}`)
       return entry.base64
     },
-    async importImage(workspacePath) {
+    async importImage(workspacePath, kind) {
       return new Promise((resolve) => {
         const input = document.createElement('input')
         input.type = 'file'
-        input.accept = 'image/*,.mp3'
+        input.accept = kind === 'audio' ? '.mp3' : kind === 'image' ? 'image/*' : 'image/*,.mp3'
         input.onchange = () => {
           const file = input.files?.[0]
           if (!file) {

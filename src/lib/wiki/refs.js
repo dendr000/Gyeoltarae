@@ -158,7 +158,7 @@ export function renderImageBlock(name, paramsRaw, imageIndex, docIndex) {
   const style = width ? ` style="width:${width}"` : ''
   const imgHtml = entry?.dataUrl
     ? `<img class="wiki-image" src="${entry.dataUrl}" alt="${safeName}"${style} />`
-    : `<div class="wiki-image-missing">[파일: ${safeName}] 없음 — "이미지" 공간에서 먼저 등록하세요</div>`
+    : `<div class="wiki-image-missing">[파일: ${safeName}] 없음 — "이미지"나 "음악" 공간에서 먼저 등록하세요</div>`
   if (!link) return imgHtml
   return renderResolvedLink(resolveLinkTarget(link.trim(), docIndex), imgHtml)
 }

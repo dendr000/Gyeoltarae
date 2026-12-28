@@ -11,11 +11,12 @@ export function createImages(set, get, { applySnippetTexts }) {
     // Returns the registered name (for callers that want to insert
     // [[파일:이름]] right away, e.g. the editor toolbar), or null if the user
     // canceled the picker.
-    async importImage() {
+    // kind('image' | 'audio')를 주면 고르는 창에 그 종류만 보인다. 없으면(편집창 도구 모음) 둘 다.
+    async importImage(kind) {
       const api = getApi()
       const { workspacePath } = get()
       if (!workspacePath) return null
-      const imported = await api.importImage(workspacePath)
+      const imported = await api.importImage(workspacePath, kind)
       if (!imported) return null
       await get().rebuildIndexes()
       return imported.name

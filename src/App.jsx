@@ -559,7 +559,15 @@ export default function App() {
           />
           <ImageSidebar
             imageIndex={imageIndex}
-            onImport={importImage}
+            onImport={() => importImage('image')}
+            onImportImages={importImageFiles}
+            onDeleteImage={handleDeleteImage}
+            onRenameImage={renameImage}
+          />
+          <ImageSidebar
+            kind="audio"
+            imageIndex={imageIndex}
+            onImport={() => importImage('audio')}
             onImportImages={importImageFiles}
             onDeleteImage={handleDeleteImage}
             onRenameImage={renameImage}

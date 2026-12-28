@@ -807,11 +807,13 @@ ipcMain.handle('images:scan', (_event, workspacePath) => {
 // renderer <input type="file">, so the actual bytes never need to cross the
 // IPC boundary — the dialog hands back a real path, and importImage just
 // copies straight from it to .wikidesk-images on disk.
-ipcMain.handle('images:import', async (event, workspacePath) => {
+ipcMain.handle('images:import', async (event, workspacePath, kind) => {
   const ctx = ctxOf(event)
+  const [name, exts] =
+    kind === 'audio' ? ['음악', AUDIO_EXTENSIONS] : kind === 'image' ? ['이미지', IMAGE_EXTENSIONS] : ['이미지·음악', [...IMAGE_EXTENSIONS, ...AUDIO_EXTENSIONS]]
   const result = await dialog.showOpenDialog(ctx?.win ?? undefined, {
     properties: ['openFile'],
-    filters: [{ name: '이미지·음악', extensions: [...IMAGE_EXTENSIONS, ...AUDIO_EXTENSIONS].map((ext) => ext.slice(1)) }],
+    filters: [{ name, extensions: exts.map((ext) => ext.slice(1)) }],
   })
   refocusMainWindow(ctx)
   if (result.canceled || result.filePaths.length === 0) return null

@@ -312,7 +312,7 @@ export function FileTree({
     >
       {dragOver && (
         <div className="file-tree-drop-hint">
-          여기에 놓으면 .md/.txt는 새 문서로, 이미지는 "이미지" 공간으로 불러옵니다
+          여기에 놓으면 .md/.txt는 새 문서로, 이미지·음악은 각 공간으로 불러옵니다
         </div>
       )}
       {tree.length === 0 && (
