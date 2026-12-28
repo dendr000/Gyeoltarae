@@ -1,0 +1,97 @@
+/* Copyright (c) dendr000. MIT License. */
+/* 문서 속 음악([[파일:이름]], mp3) 재생 막대. 상태(data-state)는 lib/audioPlayer.js 가 바꾼다. */
+.wiki-audio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  margin: 12px 0;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-header);
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+}
+
+.wiki-audio-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.wiki-audio-toggle:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.wiki-audio-icon {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url('../assets/icons/play.svg') center / contain no-repeat;
+}
+
+.wiki-audio[data-state='playing'] .wiki-audio-icon {
+  mask-image: url('../assets/icons/pause.svg');
+}
+
+.wiki-audio-name {
+  flex: 0 1 auto;
+  min-width: 48px;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--text-h);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wiki-audio-seek {
+  flex: 1 1 60px;
+  min-width: 40px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.wiki-audio-seek:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.wiki-audio-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wiki-audio[data-state='error'] .wiki-audio-time {
+  color: var(--danger);
+}
+
+/* 이미지 목록·이름 추천에서 그림 대신 보이는 음표 */
+.audio-thumb {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.audio-thumb::before {
+  content: '';
+  width: 50%;
+  height: 50%;
+  background: currentColor;
+  mask: url('../assets/icons/music.svg') center / contain no-repeat;
+}

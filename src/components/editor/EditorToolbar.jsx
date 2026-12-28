@@ -124,7 +124,7 @@ export function EditorToolbar({
         <ToolbarButton
           icon={ImageIcon}
           label="이미지"
-          title="이미지 가져오기 ([[파일:이름]] — 파일 선택 후 바로 삽입, 그 줄에 단독으로 있어야 그림으로 보임)"
+          title="이미지·음악(mp3) 가져오기 ([[파일:이름]] — 파일 선택 후 바로 삽입, 그 줄에 단독으로 있어야 그림이나 재생 막대로 보임)"
           onClick={insertImageRef}
         />
         <ToolbarButton

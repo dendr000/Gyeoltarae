@@ -30,6 +30,7 @@ import { LinkCheckModal } from './components/LinkCheckModal.jsx'
 import { MobileAccessModal } from './components/MobileAccessModal.jsx'
 import { isMobileMode } from './lib/mobileMode.js'
 import { CharCountBar } from './components/CharCountBar.jsx'
+import { useAudioPlayer } from './components/useAudioPlayer.js'
 import { Magnifier } from './components/Magnifier.jsx'
 import { stripLeadingNumber } from './lib/displayName.js'
 import { formatKeywordLines, parseKeywordInput } from './lib/autoCategory.js'
@@ -50,6 +51,7 @@ function isUnderPokedexFolder(dirPath) {
 export default function App() {
   // 폰(읽기 전용) 모드에서는 목록이 화면을 덮는 서랍이라 처음엔 닫아 두고, 문서를 고르면 닫는다.
   const mobile = isMobileMode()
+  useAudioPlayer()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(mobile)
   // Ctrl+N 이 부르는 "새 문서 만들기"(사이드바 단추와 같은 handleCreateDoc). 키 처리는 한 번만 등록해 두고, 항상 최신 함수를 부르도록 ref 로 넘긴다.
   const createDocRef = useRef(null)
@@ -486,7 +488,7 @@ export default function App() {
   }
 
   const handleDeleteImage = async (name) => {
-    if (await confirmDelete(`"${name}" 이미지를 휴지통으로 이동할까요?`)) {
+    if (await confirmDelete(`"${name}" ${imageIndex[name]?.kind === 'audio' ? '음악을' : '이미지를'} 휴지통으로 이동할까요?`)) {
       await deleteImage(name)
     }
   }

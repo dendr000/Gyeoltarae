@@ -5,7 +5,7 @@ export function FileSuggestMenu({ fileSuggest, imageIndex, selectFileSuggestItem
   return (
     <div className="file-suggest-menu" style={{ top: fileSuggest.top, left: fileSuggest.left }}>
       {fileSuggest.items.length === 0 ? (
-        <div className="file-suggest-empty">일치하는 이미지가 없습니다.</div>
+        <div className="file-suggest-empty">일치하는 이미지·음악이 없습니다.</div>
       ) : (
         fileSuggest.items.map((name, i) => (
           <div
@@ -16,7 +16,11 @@ export function FileSuggestMenu({ fileSuggest, imageIndex, selectFileSuggestItem
               selectFileSuggestItem(name)
             }}
           >
-            <img className="file-suggest-thumb" src={imageIndex[name].dataUrl} alt="" />
+            {imageIndex[name].kind === 'audio' ? (
+              <span className="file-suggest-thumb audio-thumb" />
+            ) : (
+              <img className="file-suggest-thumb" src={imageIndex[name].dataUrl} alt="" />
+            )}
             <span>{name}</span>
           </div>
         ))

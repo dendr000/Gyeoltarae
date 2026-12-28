@@ -39,7 +39,7 @@ describe('이미지 우클릭 메뉴', () => {
 
   it('이름을 바꾼 뒤 문서 링크가 바뀐 개수를 알려 준다', () => {
     expect(sidebar).toMatch(/const changed = await onRenameImage\(name, trimmed\)/)
-    expect(sidebar).toMatch(/if \(changed > 0\) \{[\s\S]*?문서 \$\{changed\}개의 이미지 링크도 함께 바꿨습니다/)
+    expect(sidebar).toMatch(/if \(changed > 0\) \{[\s\S]*?문서 \$\{changed\}개의 \[\[파일:이름\]\] 링크도 함께 바꿨습니다/)
     expect(css).toMatch(/\.image-sidebar-notice\s*\{[^}]*var\(--accent\)/)
   })
 

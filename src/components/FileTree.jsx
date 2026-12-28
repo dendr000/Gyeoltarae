@@ -277,7 +277,7 @@ export function FileTree({
     const skipped = allFiles.length - docFiles.length - imageFiles.length
 
     if (docFiles.length === 0 && imageFiles.length === 0) {
-      showNotice('.md / .txt 텍스트 파일이나 이미지 파일만 불러올 수 있습니다. (.hwp, .docx 등은 지원하지 않습니다)')
+      showNotice('.md / .txt 텍스트 파일이나 이미지·음악(mp3) 파일만 불러올 수 있습니다. (.hwp, .docx 등은 지원하지 않습니다)')
       return
     }
     if (imageFiles.length > 0) {

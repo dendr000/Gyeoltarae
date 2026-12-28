@@ -175,6 +175,8 @@ npm run test:changed  # 지금 바뀐 파일과 관련된 테스트만 돌림 (�
 | `tests/lib/appCss.test.js` | 나눈 모양 파일(`src/styles`)을 `App.css` 가 빠짐없이 불러오는지 | 소스 점검 |
 | `tests/lib/wikiParserParts.test.js` | 나눈 문법 조각(`src/lib/wiki`)이 서로 물리지 않고 함께 동작하는지 | 순수 함수·소스 점검 |
 | `tests/store/storeParts.test.js` | 나눈 앱 상태 조각(`src/store`)이 서로 물리거나 같은 이름을 덮어쓰지 않고, 다시 커지지 않는지 | 소스 점검 |
+| `tests/lib/audioPlayer.test.js`, `tests/lib/audioBlock.test.js` | 음악 재생 막대: 하나만 재생, 글을 쓰는 동안 이어짐, 막대가 없어지면 멈춤, 오류 안내, 문법 | 가짜 재생기 |
+| `tests/electron/audioFiles.test.js` | 음악 저장·겹치는 이름·읽기, 폴더 밖 파일 거부, 폰 요청 검사 | 임시 폴더 |
 | `tests/components/editorParts.test.js` | 나눈 편집창 조각(`src/components/editor`)이 서로 물리지 않고, 다시 커지지 않는지 | 소스 점검 |
 | `tests/editor/editorKeys.test.js` | 편집창에서 키·단추·한글 조합·추천·각주 상자·찾기·표 편집기를 실제로 눌렀을 때의 결과 230가지(목록 `cases.js`, 기대 결과 `expected.json`). 약 15초 | 보이지 않는 Electron 창(임시 폴더·가짜 데이터) |
 | `tests/scripts/asarModule.test.js` | 포장 점검이 설치된 진짜 asar 로도 되는지 | 실제 파일(임시 폴더) |

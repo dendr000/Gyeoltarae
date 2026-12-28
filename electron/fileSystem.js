@@ -75,6 +75,12 @@ const IMAGE_MIME_TYPES = {
 
 export const IMAGE_EXTENSIONS = Object.keys(IMAGE_MIME_TYPES)
 
+// 음악도 이미지와 같은 공간에 두고 같은 문법([[파일:이름]])으로 쓴다. 이미지와 달리 목록에는 내용을 싣지 않고, 재생할 때 그 파일만 읽는다(readAudio).
+export const AUDIO_EXTENSIONS = ['.mp3']
+
+const isAudioExt = (ext) => AUDIO_EXTENSIONS.includes(ext.toLowerCase())
+const isMediaFile = (entry) => entry.isFile() && [...IMAGE_EXTENSIONS, ...AUDIO_EXTENSIONS].includes(path.extname(entry.name).toLowerCase())
+
 function isDocFile(name) {
   return name.toLowerCase().endsWith(DOC_EXT)
 }
@@ -620,6 +626,13 @@ function toDataUrl(filePath) {
   return `data:${imageMimeType(path.extname(filePath))};base64,${buffer.toString('base64')}`
 }
 
+// 등록된 파일 하나를 화면에 넘기는 모양: 이미지는 내용(dataUrl)까지, 음악은 kind: 'audio' 표시만.
+function mediaEntry(filePath) {
+  const ext = path.extname(filePath)
+  const entry = { name: decodeFileNameChars(path.basename(filePath, ext)), ext, path: filePath }
+  return isAudioExt(ext) ? { ...entry, kind: 'audio' } : { ...entry, dataUrl: toDataUrl(filePath) }
+}
+
 // Every registered image, read eagerly as a data URL so [[파일:이름]] can be
 // resolved synchronously anywhere it's used across the workspace — same
 // "index built once, reused everywhere" approach as docIndex/dataIndex, just
@@ -631,23 +644,35 @@ export function scanImages(workspacePath) {
   if (!fs.existsSync(dir)) return []
   return fs
     .readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && IMAGE_EXTENSIONS.includes(path.extname(entry.name).toLowerCase()))
-    .map((entry) => {
-      const filePath = path.join(dir, entry.name)
-      const ext = path.extname(entry.name)
-      return { name: decodeFileNameChars(entry.name.slice(0, -ext.length)), ext, path: filePath, dataUrl: toDataUrl(filePath) }
-    })
+    .filter(isMediaFile)
+    .map((entry) => mediaEntry(path.join(dir, entry.name)))
     .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+}
+
+// 등록된 음악 하나의 내용(base64). 이름으로만 찾으므로 이미지 공간 밖의 파일은 읽을 수 없다. 앱 창과 폰이 같이 쓴다.
+export async function readAudio(workspacePath, name) {
+  const dir = imagesDirPath(workspacePath)
+  const entries = await fs.promises.readdir(dir, { withFileTypes: true })
+  const match = entries.find((entry) => entry.isFile() && isAudioExt(path.extname(entry.name)) && decodeFileNameChars(path.basename(entry.name, path.extname(entry.name))) === name)
+  if (!match) throw new Error(`음악 파일을 찾을 수 없습니다: ${name}`)
+  return (await fs.promises.readFile(path.join(dir, match.name))).toString('base64')
 }
 
 // Shared "no (1) duplicates unless the name's actually taken" numbering —
 // used everywhere a new image filename needs to be picked (import, drag &
 // drop, rename). `keepPath`, when given, is excluded from the collision
 // check since renaming a file to its own current name isn't a collision.
+// [[파일:이름]] 에는 확장자가 없으므로 확장자가 달라도(노래.png 와 노래.mp3) 이름이 같으면 겹친 것으로 본다.
 function nextAvailableImagePath(dir, baseName, ext, keepPath) {
+  const taken = new Set(
+    fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => isMediaFile(entry) && path.join(dir, entry.name) !== keepPath)
+      .map((entry) => path.basename(entry.name, path.extname(entry.name)).toLowerCase()),
+  )
   let destPath = path.join(dir, `${baseName}${ext}`)
   let counter = 1
-  while (destPath !== keepPath && fs.existsSync(destPath)) {
+  while (destPath !== keepPath && (taken.has(path.basename(destPath, ext).toLowerCase()) || fs.existsSync(destPath))) {
     destPath = path.join(dir, `${baseName} (${counter})${ext}`)
     counter += 1
   }
@@ -663,7 +688,7 @@ export function importImage(workspacePath, sourcePath) {
   const baseName = path.basename(sourcePath, ext) || '이미지'
   const destPath = nextAvailableImagePath(dir, baseName, ext)
   fs.copyFileSync(sourcePath, destPath)
-  return { name: decodeFileNameChars(path.basename(destPath, ext)), ext, path: destPath, dataUrl: toDataUrl(destPath) }
+  return mediaEntry(destPath)
 }
 
 // Same as importImage, but for bytes handed over from the renderer (drag &
@@ -677,7 +702,7 @@ export function importImageData(workspacePath, fileName, buffer) {
   const baseName = path.basename(fileName, ext) || '이미지'
   const destPath = nextAvailableImagePath(dir, baseName, ext)
   fs.writeFileSync(destPath, buffer)
-  return { name: decodeFileNameChars(path.basename(destPath, ext)), ext, path: destPath, dataUrl: toDataUrl(destPath) }
+  return mediaEntry(destPath)
 }
 
 // Renames just the registered image's own file, keeping its original
@@ -691,8 +716,7 @@ export function renameImage(workspacePath, oldName, newName) {
     .readdirSync(dir, { withFileTypes: true })
     .find(
       (entry) =>
-        entry.isFile() &&
-        IMAGE_EXTENSIONS.includes(path.extname(entry.name).toLowerCase()) &&
+        isMediaFile(entry) &&
         decodeFileNameChars(entry.name.slice(0, -path.extname(entry.name).length)) === oldName,
     )
   if (!match) throw new Error(`이미지를 찾을 수 없습니다: ${oldName}`)
@@ -701,5 +725,5 @@ export function renameImage(workspacePath, oldName, newName) {
   const safeName = sanitizeFileName(newName, oldName)
   const destPath = nextAvailableImagePath(dir, safeName, ext, oldPath)
   fs.renameSync(oldPath, destPath)
-  return { name: decodeFileNameChars(path.basename(destPath, ext)), ext, path: destPath, dataUrl: toDataUrl(destPath) }
+  return mediaEntry(destPath)
 }

@@ -163,6 +163,13 @@ const IMAGE_MIME_TYPES = {
   '.bmp': 'image/bmp',
 }
 
+// 음악(mp3)은 실제 앱처럼 목록에 dataUrl 을 싣지 않고 readAudio 로 읽는다(base64 는 이 가짜 API 안에서만 쓰는 보관용).
+function mockMediaEntry(workspacePath, name, ext, base64) {
+  const entry = { name, ext, path: `${workspacePath}/${IMAGES_DIR_NAME}/${name}${ext}` }
+  if (ext.toLowerCase() === '.mp3') return { ...entry, kind: 'audio', base64 }
+  return { ...entry, dataUrl: `data:${IMAGE_MIME_TYPES[ext.toLowerCase()] ?? 'application/octet-stream'};base64,${base64}` }
+}
+
 // 문서 이력(가짜): 문서 경로 -> [{ id, content }] (오래된 것 먼저). 규칙은 실제 앱과 같은 shared/docHistory.js 를 쓴다.
 const sampleHistory = new Map()
 
@@ -490,11 +497,16 @@ export function createMockApi() {
     async scanImages() {
       return [...sampleImages.values()]
     },
+    async readAudio(_workspacePath, name) {
+      const entry = sampleImages.get(name)
+      if (entry?.kind !== 'audio') throw new Error(`음악 파일을 찾을 수 없습니다: ${name}`)
+      return entry.base64
+    },
     async importImage(workspacePath) {
       return new Promise((resolve) => {
         const input = document.createElement('input')
         input.type = 'file'
-        input.accept = 'image/*'
+        input.accept = 'image/*,.mp3'
         input.onchange = () => {
           const file = input.files?.[0]
           if (!file) {
@@ -512,7 +524,7 @@ export function createMockApi() {
               name = `${baseName} (${counter})`
               counter += 1
             }
-            const entry = { name, ext, path: `${workspacePath}/${IMAGES_DIR_NAME}/${name}${ext}`, dataUrl: reader.result }
+            const entry = mockMediaEntry(workspacePath, name, ext, reader.result.split(',')[1])
             sampleImages.set(name, entry)
             resolve(entry)
           }
@@ -531,8 +543,7 @@ export function createMockApi() {
         name = `${baseName} (${counter})`
         counter += 1
       }
-      const mime = IMAGE_MIME_TYPES[ext.toLowerCase()] ?? 'application/octet-stream'
-      const entry = { name, ext, path: `${workspacePath}/${IMAGES_DIR_NAME}/${name}${ext}`, dataUrl: `data:${mime};base64,${base64Data}` }
+      const entry = mockMediaEntry(workspacePath, name, ext, base64Data)
       sampleImages.set(name, entry)
       return entry
     },

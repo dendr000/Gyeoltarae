@@ -14,6 +14,7 @@ const READ_CHANNEL_OF = {
   scanSnippets: 'snippets:scan',
   scanTemplates: 'templates:scan',
   scanImages: 'images:scan',
+  readAudio: 'audio:read',
   readFiles: 'files:readMany',
   readSnippetOrders: 'snippets:readOrders',
   readAutoCategory: 'autocategory:read',

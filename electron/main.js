@@ -53,6 +53,8 @@ import {
   ensureTemplate,
   IMAGES_DIR_NAME,
   IMAGE_EXTENSIONS,
+  AUDIO_EXTENSIONS,
+  readAudio,
   scanImages,
   importImage,
   importImageData,
@@ -809,11 +811,16 @@ ipcMain.handle('images:import', async (event, workspacePath) => {
   const ctx = ctxOf(event)
   const result = await dialog.showOpenDialog(ctx?.win ?? undefined, {
     properties: ['openFile'],
-    filters: [{ name: '이미지', extensions: IMAGE_EXTENSIONS.map((ext) => ext.slice(1)) }],
+    filters: [{ name: '이미지·음악', extensions: [...IMAGE_EXTENSIONS, ...AUDIO_EXTENSIONS].map((ext) => ext.slice(1)) }],
   })
   refocusMainWindow(ctx)
   if (result.canceled || result.filePaths.length === 0) return null
   return importImage(workspacePath, result.filePaths[0])
+})
+
+// 음악(mp3)은 목록에 내용을 싣지 않고 재생할 때 하나만 읽는다.
+ipcMain.handle('audio:read', (_event, workspacePath, name) => {
+  return readAudio(workspacePath, name)
 })
 
 ipcMain.handle('images:rename', (_event, workspacePath, oldName, newName) => {

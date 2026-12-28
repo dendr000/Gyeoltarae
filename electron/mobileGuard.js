@@ -101,6 +101,7 @@ const CHANNEL_ARGS = {
   'snippets:readOrders': workspaceOnly,
   'templates:scan': workspaceOnly,
   'images:scan': workspaceOnly,
+  'audio:read': (args, workspace) => (typeof args[1] === 'string' && args[1] !== '' ? [workspace, args[1]] : null), // 이름으로만 찾는다(경로를 받지 않음)
   'dict:read': workspaceOnly,
   'settings:get': () => [],
   'workspace:getLast': () => [],

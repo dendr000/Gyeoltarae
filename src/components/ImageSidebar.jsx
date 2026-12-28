@@ -1,4 +1,4 @@
-// 이미지 전용 공간 — 분류/자료/틀 사이드바와 같은 자리에 나란히 표시됨.
+// 이미지(와 mp3 음악) 전용 공간 — 분류/자료/틀 사이드바와 같은 자리에 나란히 표시됨.
 // 다른 세 공간과 달리 이름만 미리 적어두는 개념이 없음(실제 파일이 있어야
 // 뭔가 존재하므로): "+"를 누르면 바로 네이티브 파일 선택 창이 뜨고, 고른
 // 파일이 즉시 .wikidesk-images로 복사되어 등록됨(electron/main.js의
@@ -38,7 +38,7 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
     const allFiles = [...e.dataTransfer.files]
     const imageFiles = allFiles.filter((f) => IMPORTABLE_IMAGE_EXT.test(f.name))
     if (imageFiles.length === 0) {
-      showNotice('이미지 파일만 여기에 등록할 수 있습니다. (.png/.jpg/.gif/.webp/.svg/.bmp)')
+      showNotice('이미지와 음악 파일만 여기에 등록할 수 있습니다. (.png/.jpg/.gif/.webp/.svg/.bmp/.mp3)')
       return
     }
     const encoded = await Promise.all(
@@ -47,7 +47,7 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
     await onImportImages(encoded)
     const skipped = allFiles.length - imageFiles.length
     if (skipped > 0) {
-      showNotice(`이미지가 아니라서 ${skipped}개는 건너뛰었습니다.`)
+      showNotice(`이미지나 음악(mp3)이 아니라서 ${skipped}개는 건너뛰었습니다.`)
     }
   }
 
@@ -78,7 +78,7 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
       const changed = await onRenameImage(name, trimmed)
       // 문서 속 참조도 같이 바뀐 개수를 잠깐 알려 준다.
       if (changed > 0) {
-        setRenameNotice(`문서 ${changed}개의 이미지 링크도 함께 바꿨습니다`)
+        setRenameNotice(`문서 ${changed}개의 [[파일:이름]] 링크도 함께 바꿨습니다`)
         setTimeout(() => setRenameNotice(''), 3500)
       }
     } catch (err) {
@@ -113,14 +113,14 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
         id="image"
         title="이미지"
         actions={
-          <button type="button" className="image-sidebar-add-btn" title="이미지 가져오기" onClick={onImport}>
+          <button type="button" className="image-sidebar-add-btn" title="이미지·음악(mp3) 가져오기" onClick={onImport}>
             +
           </button>
         }
       >
-        {dragOver && <div className="image-sidebar-drop-hint">여기에 놓으면 이미지로 등록됩니다</div>}
+        {dragOver && <div className="image-sidebar-drop-hint">여기에 놓으면 등록됩니다</div>}
         {names.length === 0 ? (
-          <p className="category-empty-hint image-sidebar-empty">등록된 이미지가 없습니다. (끌어다 놓아도 됩니다)</p>
+          <p className="category-empty-hint image-sidebar-empty">등록된 이미지·음악이 없습니다. (끌어다 놓아도 됩니다)</p>
         ) : (
           <div className="image-sidebar-grid">
             {names.map((name) => {
@@ -138,7 +138,11 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
                     if (!isRenaming) beginRename(name)
                   }}
                 >
-                  <img className="image-sidebar-thumb" src={entry.dataUrl} alt={name} />
+                  {entry.kind === 'audio' ? (
+                    <span className="image-sidebar-thumb audio-thumb" />
+                  ) : (
+                    <img className="image-sidebar-thumb" src={entry.dataUrl} alt={name} />
+                  )}
                   {isRenaming ? (
                     <input
                       className="image-sidebar-rename-input"
@@ -161,7 +165,7 @@ export function ImageSidebar({ imageIndex, onImport, onImportImages, onDeleteIma
                   <button
                     type="button"
                     className="image-sidebar-delete-btn"
-                    title="이미지 삭제 (휴지통으로 이동)"
+                    title="삭제 (휴지통으로 이동)"
                     onClick={(e) => {
                       e.stopPropagation()
                       onDeleteImage(name)

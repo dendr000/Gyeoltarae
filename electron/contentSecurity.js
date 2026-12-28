@@ -14,6 +14,7 @@ export const CONTENT_SECURITY_POLICY = [
   `script-src 'self' 'sha256-${mobileFlagHash}'`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
+  "media-src blob:", // 문서 속 음악: 앱이 직접 읽은 파일만(lib/audioPlayer.js). 인터넷 주소의 소리는 막힌다
   "font-src 'self' data:",
   "object-src 'none'",
   "frame-src 'none'",

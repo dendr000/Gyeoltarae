@@ -59,6 +59,7 @@ contextBridge.exposeInMainWorld('api', {
   ensureTemplate: (workspacePath, name) => ipcRenderer.invoke('templates:ensure', workspacePath, name),
 
   scanImages: (workspacePath) => ipcRenderer.invoke('images:scan', workspacePath),
+  readAudio: (workspacePath, name) => ipcRenderer.invoke('audio:read', workspacePath, name),
   importImage: (workspacePath) => ipcRenderer.invoke('images:import', workspacePath),
   renameImage: (workspacePath, oldName, newName) => ipcRenderer.invoke('images:rename', workspacePath, oldName, newName),
   importImageData: (workspacePath, fileName, base64Data) =>

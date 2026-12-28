@@ -182,6 +182,7 @@ MediaWiki 계열 위키에서 템플릿 문서를 `{{subst:틀}}`로 한 번만 
 - **설정 메뉴**: 창 맨 위 메뉴의 "설정"에서 "정렬 뒤집기"를 켜고 끔(기본 꺼짐 = 항상 오름차순)과 "타자기 스크롤"을 고름. [`docs/features/settings-menu.md`](docs/features/settings-menu.md)
 - **Ctrl+Shift+` (묶음 정렬)**: 선택한 줄들을 묶음(맨 윗줄 + 딸린 들여쓴 줄) 단위로 이름순 정렬. `* 항목`·`1. 항목`·들여쓰기·빈 줄로 묶음을 나누고, 번호 목록은 번호를 제자리에 둠. [`docs/features/block-sort.md`](docs/features/block-sort.md)
 - **이름에 못 쓰는 글자**: 문서·폴더 이름에 `:` `/` `?` 등을 써도 결타래 안에서는 쓴 그대로 보임(디스크에는 `：` `／` `？` 같은 전각 글자로 저장, 예전에는 `_` 로 바뀜). [`docs/features/file-name-chars.md`](docs/features/file-name-chars.md)
+- **음악(mp3) 재생**: 이미지 공간에 mp3 를 넣고 `[[파일:이름]]` 이라고 적으면 재생 막대가 나옴. 글을 쓰는 동안 끊기지 않고 폰에서도 재생됨. [`docs/features/audio.md`](docs/features/audio.md)
 - **이미지 이름 바꾸기·우클릭 메뉴**: 이미지 영역의 이미지를 우클릭하면 문서에 넣기(클립보드 없이 커서 자리에)·문법 복사·이름 바꾸기·삭제 메뉴가 뜸. 이름을 바꾸면 문서에 이미 쓴 `[[파일:옛이름]]` 도 같이 바뀜. [`docs/features/image-rename.md`](docs/features/image-rename.md)
 - **수식 표시**: 모든 문서에서 `\(\sigma ^{2}\)`·`\(x_{i}\)` 처럼 쓰면 뷰어에서 진짜 수식으로 그려짐(`\[ \]`·`$$ $$` 는 큰 수식, 코드블록 안은 제외, 인터넷 불필요). [`docs/features/math-formula.md`](docs/features/math-formula.md)
 - **새 폴더 구성**: 폴더 우클릭 "새 폴더 구성 설정…"에서 문서 이름 목록을 정해 두면 그 폴더 안에 하위 폴더를 만들 때 그 문서들이 자동으로 만들어짐. [`docs/features/folder-scaffold.md`](docs/features/folder-scaffold.md)

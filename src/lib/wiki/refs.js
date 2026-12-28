@@ -135,6 +135,17 @@ function parseFileRefParams(paramsRaw) {
   return { width, link }
 }
 
+// 음악(mp3)의 재생 막대. 재생·시간 표시는 lib/audioPlayer.js 가 맡는다. 너비·link 옵션은 쓰지 않는다.
+function renderAudioBlock(safeName) {
+  return (
+    `<div class="wiki-audio" data-audio-name="${safeName}" data-state="idle">` +
+    '<button type="button" class="wiki-audio-toggle" aria-label="재생"><span class="wiki-audio-icon"></span></button>' +
+    `<span class="wiki-audio-name" title="${safeName}">${safeName}</span>` +
+    `<input type="range" class="wiki-audio-seek" aria-label="재생 위치" min="0" max="100" step="any" value="0" disabled />` +
+    '<span class="wiki-audio-time">0:00</span></div>'
+  )
+}
+
 // `|link=문서명` (또는 `|link=문서명#제목`)이 있으면 resolveLinkTarget/
 // renderResolvedLink로 감싸 [[문서명]] 위키링크와 완전히 같은 방식으로
 // 클릭 이동/앵커 이동/missing-ambiguous 표시를 재사용함 — 이미지 전용
@@ -142,6 +153,7 @@ function parseFileRefParams(paramsRaw) {
 export function renderImageBlock(name, paramsRaw, imageIndex, docIndex) {
   const safeName = escapeHtml(name)
   const entry = imageIndex?.[name]
+  if (entry?.kind === 'audio') return renderAudioBlock(safeName)
   const { width, link } = parseFileRefParams(paramsRaw)
   const style = width ? ` style="width:${width}"` : ''
   const imgHtml = entry?.dataUrl

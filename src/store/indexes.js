@@ -28,7 +28,7 @@ export function createIndexes(set, get, { readSnippetsWithProgress }) {
     // { [name or stripLeadingNumber(name)]: [{path, name}, ...] } — how
     // [[문서명]] wikilinks resolve to a real document. See rebuildIndexes.
     docIndex: {},
-    // { [name]: { name, ext, path, dataUrl } } — every registered image
+    // { [name]: { name, ext, path, dataUrl } }(음악은 dataUrl 대신 kind: 'audio') — every registered image
     // ([[파일:이름]]), read as a data URL so the viewer can render it with no
     // extra IPC round trip. See rebuildIndexes and importImage/deleteImage.
     imageIndex: {},
