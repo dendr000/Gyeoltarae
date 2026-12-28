@@ -129,7 +129,7 @@
 
 /* 맨 아래 줄(글자 수 줄)의 재생 막대: 재생 중일 때만 왼쪽에 보인다. */
 .now-playing {
-  flex: 0 1 460px;
+  flex: 0 1 620px;
   gap: 8px;
   width: auto;
   min-width: 0;
@@ -163,44 +163,110 @@
   color: var(--accent);
 }
 
-.now-playing-close {
-  display: grid;
-  place-items: center;
+.now-playing-button,
+.now-playing-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   flex: none;
-  width: 24px;
   height: 24px;
   padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--text);
+  font: inherit;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.now-playing-close:hover {
+.now-playing-button {
+  width: 24px;
+}
+
+/* 방식이 바뀌어도 옆 단추가 움직이지 않게 너비를 고정한다. */
+.now-playing-mode {
+  width: 88px;
+}
+
+.now-playing-button:hover,
+.now-playing-mode:hover {
   background: var(--accent-bg);
   color: var(--accent);
 }
 
-.now-playing-close-icon {
+.now-playing-icon,
+.wiki-audio-repeat {
+  flex: none;
   width: 14px;
   height: 14px;
   background: currentColor;
-  mask: url('../assets/icons/close.svg') center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
 }
 
-/* 폰처럼 좁으면 재생하는 동안 글자 수를 감추고, 누르기 쉽게 단추를 키운다. */
+.now-playing-icon-previous {
+  --icon: url('../assets/icons/previous.svg');
+}
+
+.now-playing-icon-next {
+  --icon: url('../assets/icons/next.svg');
+}
+
+.now-playing-icon-close {
+  --icon: url('../assets/icons/close.svg');
+}
+
+.now-playing-icon-once {
+  --icon: url('../assets/icons/play-once.svg');
+}
+
+.now-playing-icon-one,
+.wiki-audio-repeat {
+  --icon: url('../assets/icons/repeat-one.svg');
+}
+
+.now-playing-icon-doc {
+  --icon: url('../assets/icons/play-list.svg');
+}
+
+.now-playing-icon-all {
+  --icon: url('../assets/icons/repeat.svg');
+}
+
+/* 문서에 [[파일:이름|반복]] 으로 적은 음악의 표시 */
+.wiki-audio-repeat {
+  color: var(--accent);
+}
+
+/* 폰처럼 좁으면 재생하는 동안 글자 수를 감추고, 위치 막대를 둘째 줄로 내리고, 누르기 쉽게 단추를 키운다. */
 @media (max-width: 640px) {
-  .char-count-bar:has(.now-playing) .char-count-total {
+  .char-count-bar:has(.now-playing) .char-count-total,
+  .now-playing-mode-label {
     display: none;
   }
 
   .now-playing {
     flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+  }
+
+  .now-playing .wiki-audio-name {
+    flex: 1 1 0;
+    max-width: none;
+    text-align: left;
+  }
+
+  .now-playing .wiki-audio-seek {
+    order: 1;
+    flex-basis: 100%;
+    height: 24px;
   }
 
   .now-playing .wiki-audio-toggle,
-  .now-playing-close {
+  .now-playing-button,
+  .now-playing-mode {
     width: 36px;
     height: 36px;
   }

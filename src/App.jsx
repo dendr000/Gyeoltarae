@@ -53,7 +53,7 @@ function isUnderPokedexFolder(dirPath) {
 export default function App() {
   // 폰(읽기 전용) 모드에서는 목록이 화면을 덮는 서랍이라 처음엔 닫아 두고, 문서를 고르면 닫는다.
   const mobile = isMobileMode()
-  const { playing, toggleAudio, stopAudio } = useAudioPlayer()
+  const { playing, mode: audioMode, toggleAudio, stopAudio, skipAudio, cycleAudioMode } = useAudioPlayer()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(mobile)
   // Ctrl+N 이 부르는 "새 문서 만들기"(사이드바 단추와 같은 handleCreateDoc). 키 처리는 한 번만 등록해 두고, 항상 최신 함수를 부르도록 ref 로 넘긴다.
   const createDocRef = useRef(null)
@@ -629,7 +629,9 @@ export default function App() {
           )}
         </div>
         {(openPath || playing) && (
-          <CharCountBar text={openPath ? rawText : null}>{playing && <NowPlayingBar playing={playing} onStop={stopAudio} />}</CharCountBar>
+          <CharCountBar text={openPath ? rawText : null}>
+            {playing && <NowPlayingBar playing={playing} mode={audioMode} onSkip={skipAudio} onCycleMode={cycleAudioMode} onStop={stopAudio} />}
+          </CharCountBar>
         )}
       </main>
       <Magnifier />

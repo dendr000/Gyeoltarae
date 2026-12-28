@@ -11,7 +11,7 @@ function bar(name) {
   return Object.assign(el, { seek: parts['.wiki-audio-seek'], time: () => parts['.wiki-audio-time'].firstChild.nodeValue, label: () => attrs['aria-label'] })
 }
 
-function setup(names, { readAudio = async (name) => name, playError = null } = {}) {
+function setup(names, { readAudio = async (name) => name, playError = null, mode = 'once', docNames = names } = {}) {
   const bars = names.map(bar)
   const audio = {
     paused: true, currentTime: 0, duration: 125, src: '',
@@ -25,8 +25,10 @@ function setup(names, { readAudio = async (name) => name, playError = null } = {
   }
   const dropUrl = vi.fn()
   const onChange = vi.fn()
-  const player = createAudioPlayer({ doc: { getElementsByClassName: () => bars }, audio, readAudio, makeUrl: (b) => `blob:${b}`, dropUrl, onChange })
-  return { bars, audio, player, dropUrl, onChange }
+  const onAdvance = vi.fn()
+  const onMode = vi.fn()
+  const player = createAudioPlayer({ doc: { getElementsByClassName: () => bars }, audio, readAudio, makeUrl: (b) => `blob:${b}`, dropUrl, onChange, onAdvance, onMode, mode, getNames: () => docNames })
+  return { bars, audio, player, dropUrl, onChange, onAdvance, onMode }
 }
 
 describe('formatTime', () => {
@@ -176,5 +178,117 @@ describe('문서 속 음악 재생', () => {
     expect(audio.currentTime).toBe(0)
     drag(bars[0], '90')
     expect(audio.currentTime).toBe(90)
+  })
+})
+
+describe('재생 방식과 다음 곡', () => {
+  const end = (t) => {
+    t.audio.paused = true
+    return t.player.advance()
+  }
+  const played = (t) => t.onAdvance.mock.calls.flat()
+
+  it('한 번만: 곡이 끝나면 멈춰 있다', async () => {
+    const t = setup(['가', '나'])
+    await t.player.toggle('가')
+    await end(t)
+    expect([t.audio.src, t.audio.paused, t.audio.loop]).toEqual(['blob:가', true, false])
+  })
+
+  it('문서 연속: 차례로 재생하고 마지막 곡에서 멈춘다. 주인 탭은 그대로다', async () => {
+    const t = setup(['가', '나'], { mode: 'doc' })
+    await t.player.toggle('가')
+    await end(t)
+    expect([t.audio.src, t.audio.paused]).toEqual(['blob:나', false])
+    await end(t)
+    expect([t.audio.src, t.audio.paused]).toEqual(['blob:나', true])
+    expect(played(t)).toEqual(['나'])
+    expect(t.onChange.mock.calls).toEqual([['가']])
+  })
+
+  it('전체 반복: 끝나면 처음으로 가고, 한 곡뿐이면 파일을 다시 읽지 않고 되풀이한다', async () => {
+    const t = setup(['가', '나'], { mode: 'all' })
+    await t.player.toggle('나')
+    await end(t)
+    expect(t.audio.src).toBe('blob:가')
+    const readAudio = vi.fn(async () => 'x')
+    const one = setup(['가'], { mode: 'all', readAudio })
+    await one.player.toggle('가')
+    one.audio.currentTime = 125
+    await end(one)
+    expect([one.audio.currentTime, one.audio.paused]).toEqual([0, false])
+    expect(readAudio).toHaveBeenCalledTimes(1)
+  })
+
+  it('재생할 수 없는 곡은 건너뛰고, 모두 안 되면 한 바퀴만 돌고 멈춘다', async () => {
+    const broken = new Set(['나'])
+    const readAudio = vi.fn(async (name) => {
+      if (broken.has(name)) throw new Error('없음')
+      return name
+    })
+    const t = setup(['가', '나', '다'], { mode: 'all', readAudio })
+    await t.player.toggle('가')
+    await end(t)
+    expect(t.audio.src).toBe('blob:다')
+    for (const name of ['가', '다']) broken.add(name)
+    readAudio.mockClear()
+    await end(t)
+    expect(readAudio).toHaveBeenCalledTimes(3)
+    expect(t.audio.paused).toBe(true)
+  })
+
+  it('다음 곡을 읽는 사이에 끄면 되살아나지 않는다', async () => {
+    let finish
+    const readAudio = (name) => (name === '나' ? new Promise((done) => { finish = () => done(name) }) : Promise.resolve(name))
+    const t = setup(['가', '나'], { mode: 'doc', readAudio })
+    await t.player.toggle('가')
+    const moving = end(t)
+    t.player.stop()
+    finish()
+    await moving
+    expect([t.audio.src, t.audio.paused]).toEqual(['', true])
+  })
+
+  it('재생 중인 곡을 문서에서 지웠으면 그 곡까지만 재생한다', async () => {
+    const t = setup(['가'], { mode: 'all', docNames: ['나'] })
+    await t.player.toggle('가')
+    await end(t)
+    expect(t.audio.src).toBe('blob:가')
+  })
+
+  it('|반복 을 적은 곡은 그 곡만 반복하고, 다른 곡에서는 고른 방식으로 돌아온다', async () => {
+    const t = setup(['가', '나'], { mode: 'doc' })
+    await t.player.toggle('가', true, true)
+    expect(t.audio.loop).toBe(true)
+    expect(t.onMode).toHaveBeenLastCalledWith('one')
+    await t.player.toggle('나')
+    expect(t.audio.loop).toBe(false)
+    expect(t.onMode).toHaveBeenLastCalledWith('doc')
+    await t.player.toggle('가', true, true)
+    await t.player.skip(1)
+    expect([t.audio.src, t.audio.loop]).toEqual(['blob:나', false])
+  })
+
+  it('방식 단추는 지금 보이는 방식의 다음으로 바꾼다', async () => {
+    const t = setup(['가'], { mode: 'once' })
+    await t.player.toggle('가')
+    expect(t.player.cycleMode()).toBe('one')
+    expect(t.audio.loop).toBe(true)
+    expect(t.player.cycleMode()).toBe('doc')
+    expect(t.audio.loop).toBe(false)
+  })
+
+  it('이전·다음 곡: 3초 넘게 들었으면 이전은 이 곡의 처음으로 간다', async () => {
+    const t = setup(['가', '나'])
+    await t.player.skip(1)
+    expect(t.audio.play).not.toHaveBeenCalled()
+    await t.player.toggle('가')
+    await t.player.skip(1)
+    expect(t.audio.src).toBe('blob:나')
+    t.audio.currentTime = 10
+    await t.player.skip(-1)
+    expect([t.audio.src, t.audio.currentTime]).toEqual(['blob:나', 0])
+    await t.player.skip(-1)
+    expect(t.audio.src).toBe('blob:가')
   })
 })

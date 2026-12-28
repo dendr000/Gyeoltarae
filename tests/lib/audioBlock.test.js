@@ -11,6 +11,12 @@ describe('[[파일:음악]]', () => {
     expect(html('[[파일:그림]]')).toMatch(/<img class="wiki-image"/)
     expect(html('[[파일:그림]]')).not.toMatch(/wiki-audio/)
   })
+  it('|반복 을 적으면 반복 표시가 붙고, 다른 옵션에는 붙지 않는다', () => {
+    expect(html('[[파일:노래|반복]]')).toMatch(/data-repeat="one".*wiki-audio-repeat/)
+    expect(html('[[파일:노래|300px| 반복 ]]')).toMatch(/data-repeat="one"/)
+    expect(html('[[파일:노래]][[파일:노래|300px]]')).not.toMatch(/repeat/)
+    expect(html('|| 제목 || [[파일:노래|반복]] ||')).toMatch(/data-repeat="one"/)
+  })
   it('표 칸 안에서도 된다', () => {
     expect(html('|| 제목 || [[파일:노래]] ||')).toMatch(/wiki-audio/)
   })

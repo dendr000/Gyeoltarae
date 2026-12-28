@@ -136,10 +136,13 @@ function parseFileRefParams(paramsRaw) {
 }
 
 // 음악(mp3)의 재생 막대. 재생·시간 표시는 lib/audioPlayer.js 가 맡는다. 너비·link 옵션은 쓰지 않는다.
-function renderAudioBlock(safeName) {
+// [[파일:이름|반복]] 이면 이 막대로 재생할 때 그 곡만 반복한다(이름 앞에 반복 표시가 붙는다).
+function renderAudioBlock(safeName, paramsRaw) {
+  const repeat = (paramsRaw ?? '').split('|').some((part) => part.trim() === '반복')
   return (
-    `<div class="wiki-audio" data-audio-name="${safeName}" data-state="idle">` +
+    `<div class="wiki-audio" data-audio-name="${safeName}" data-state="idle"${repeat ? ' data-repeat="one"' : ''}>` +
     '<button type="button" class="wiki-audio-toggle" aria-label="재생"><span class="wiki-audio-icon"></span></button>' +
+    (repeat ? '<span class="wiki-audio-repeat" title="한 곡 반복"></span>' : '') +
     `<span class="wiki-audio-name" title="${safeName}">${safeName}</span>` +
     `<input type="range" class="wiki-audio-seek" aria-label="재생 위치" min="0" max="100" step="any" value="0" disabled />` +
     '<span class="wiki-audio-time">0:00</span></div>'
@@ -153,7 +156,7 @@ function renderAudioBlock(safeName) {
 export function renderImageBlock(name, paramsRaw, imageIndex, docIndex) {
   const safeName = escapeHtml(name)
   const entry = imageIndex?.[name]
-  if (entry?.kind === 'audio') return renderAudioBlock(safeName)
+  if (entry?.kind === 'audio') return renderAudioBlock(safeName, paramsRaw)
   const { width, link } = parseFileRefParams(paramsRaw)
   const style = width ? ` style="width:${width}"` : ''
   const imgHtml = entry?.dataUrl
