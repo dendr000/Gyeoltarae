@@ -631,6 +631,8 @@ ipcMain.handle('clipboard:writeText', (_event, text) => {
   if (typeof text !== 'string' || text.length > 100000) throw new Error('복사할 수 없는 값입니다')
   clipboard.writeText(text)
 })
+// 우클릭 붙여넣기용 읽기. 앱 창에서만 쓰며 폰 허용 목록에는 없다.
+ipcMain.handle('clipboard:readText', () => clipboard.readText())
 
 // 화면이 시작할 때 읽는 설정(메뉴 "설정"에서 바꾼 값). 아직 저장된 것이 없으면 꺼짐(false)이다.
 ipcMain.handle('settings:get', () => readSettings())

@@ -108,6 +108,7 @@ contextBridge.exposeInMainWorld('api', {
   getMobileToken: () => ipcRenderer.invoke('mobile:getToken'),
   newMobileToken: () => ipcRenderer.invoke('mobile:newToken'),
   copyText: (text) => ipcRenderer.invoke('clipboard:writeText', text),
+  readClipboardText: () => ipcRenderer.invoke('clipboard:readText'),
   onMenuOpenMobileAccess: (callback) => {
     const listener = () => callback()
     ipcRenderer.on('menu:open-mobile-access', listener)
