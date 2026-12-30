@@ -11,6 +11,7 @@ import {
   TableCellsMerge,
   TableCellsSplit,
 } from 'lucide-react'
+import { useAppStore } from '../store/useAppStore.js'
 import { ColorPicker } from './ColorPicker.jsx'
 import { parseWikiText } from '../lib/wikiParser.js'
 import { arrowTarget, enterTarget, shiftTabTarget, tabTarget } from '../lib/tableNav.js'
@@ -145,6 +146,7 @@ function normalizeRange(a, b) {
 }
 
 export function TableEditorModal({ initialRows, initialHeaderRow, onCancel, onConfirm }) {
+  const rightClickPaste = useAppStore((s) => s.rightClickPaste)
   // 격자와 헤더 설정은 되돌리기·다시 실행 기록과 함께 든다(규칙은 lib/gridHistory.js, 훅은 useGridHistory.js).
   const [seed] = useState(() => ({ grid: initialRows ?? emptyGrid(2, 2), headerRow: initialHeaderRow ?? true }))
   const { grid, headerRow, setGrid, setHeaderRow, setGridAndHeader, undo, redo, canUndo, canRedo } = useGridHistory(seed.grid, seed.headerRow)
@@ -782,13 +784,13 @@ export function TableEditorModal({ initialRows, initialHeaderRow, onCancel, onCo
                           if (e.shiftKey) {
                             e.preventDefault()
                             selectCell(r, c, true)
-                          } else if (e.button === 2 && isMultiCell && inRange(r, c)) {
+                          } else if (rightClickPaste && e.button === 2 && isMultiCell && inRange(r, c)) {
                             e.preventDefault() // 칸에 포커스가 가면 고른 범위가 풀린다
                           }
                         }}
                         // 고른 범위 안의 우클릭은 Ctrl+V 처럼 여러 칸에 나눠 붙인다. 그 밖의 칸은 lib/rightClickPaste.js 가 붙인다.
                         onContextMenu={(e) => {
-                          if (e.button !== 2 || e.shiftKey || !isMultiCell || !inRange(r, c)) return
+                          if (!rightClickPaste || e.button !== 2 || e.shiftKey || !isMultiCell || !inRange(r, c)) return
                           e.preventDefault()
                           handlePaste()
                         }}

@@ -4,6 +4,7 @@ import { getApi } from '../lib/api.js'
 import { buildScopeWordIndex, withWholeTop } from '../lib/scopeWords.js'
 import { toggleMark } from '../lib/lineMarks.js'
 import { sanitizeFontFamily } from '../lib/monoFont.js'
+import { normalizeDragCopy } from '../../shared/dragCopy.js'
 import { normalizeMagnifierSize } from '../../shared/magnifier.js'
 import { normalizeTypewriterZone } from '../../shared/typewriterZone.js'
 import { SHORTCUT_ACTIONS, findConflict, parseShortcutOverrides, resolveShortcuts, validateCombo } from '../lib/shortcuts.js'
@@ -20,6 +21,8 @@ function settingsPatch(settings) {
     countNewlines: settings?.countNewlines === true, // 기본 꺼짐 — 값이 없으면 꺼짐
     magnifierSize: normalizeMagnifierSize(settings?.magnifierSize), // 기본 보통 — 값이 없거나 이상하면 보통
     restoreTabs: settings?.restoreTabs !== false, // 기본 켜짐 — 값이 없으면 켜짐
+    rightClickPaste: settings?.rightClickPaste !== false, // 기본 켜짐 — 값이 없으면 켜짐
+    dragCopy: normalizeDragCopy(settings?.dragCopy), // 기본 읽기 화면만 — 값이 없거나 이상하면 읽기 화면만
   }
 }
 
@@ -135,6 +138,9 @@ export function createSettings(set, get) {
     countNewlines: false,
     // 돋보기(마우스 휠 클릭) 크기: small·normal·large·xlarge. 기본 보통. 메인의 config.json 사본(메뉴 "설정" > "돋보기 크기").
     magnifierSize: 'normal',
+    // 글 입력칸 우클릭 붙여넣기(켜짐/꺼짐)와 드래그 복사(off·viewer·all). 메인의 config.json 사본(메뉴 "설정").
+    rightClickPaste: true,
+    dragCopy: 'viewer',
 
     initTheme() {
       const theme = loadStoredTheme()

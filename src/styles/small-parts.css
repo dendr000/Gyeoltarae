@@ -45,6 +45,21 @@
   opacity: 0.8;
 }
 
+/* 드래그 복사 뒤 마우스 옆에 잠깐 보이는 안내. 마우스를 가로채지 않는다. src/components/DragCopy.jsx */
+.drag-copy-notice {
+  position: fixed;
+  z-index: 230;
+  padding: 3px 9px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg-pane);
+  color: var(--text-h);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* 돋보기(마우스 휠 클릭): 마우스를 따라다니는 둥근 창. 마우스 입력은 받지 않고(진짜 화면이 받는다), 안쪽은 앱 화면의 복제본이다. src/components/Magnifier.jsx */
 .magnifier-host {
   position: fixed;

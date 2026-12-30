@@ -1,4 +1,5 @@
 // Copyright (c) dendr000. MIT License.
+import { normalizeDragCopy } from '../shared/dragCopy.js'
 import { normalizeMagnifierSize } from '../shared/magnifier.js'
 import { normalizeTypewriterZone } from '../shared/typewriterZone.js'
 
@@ -26,6 +27,13 @@ const MAGNIFIER_CHOICES = [
   { size: 'xlarge', label: '아주 크게' },
 ]
 
+// 4. 드래그 복사: 마우스로 글을 고르면 바로 복사한다(기본 읽기 화면만). 규칙은 src/lib/dragCopy.js.
+const DRAG_COPY_CHOICES = [
+  { mode: 'off', label: '끔' },
+  { mode: 'viewer', label: '읽기 화면만' },
+  { mode: 'all', label: '편집창까지' },
+]
+
 export function createSettingsMenu({
   getSortFlip,
   onSortFlipChange,
@@ -41,6 +49,10 @@ export function createSettingsMenu({
   onMagnifierSizeChange = () => {},
   getCountNewlines = () => false,
   onCountNewlinesChange = () => {},
+  getRightClickPaste = () => true,
+  onRightClickPasteChange = () => {},
+  getDragCopy = () => 'viewer',
+  onDragCopyChange = () => {},
   onOpenShortcuts = () => {},
   onOpenSnippetLoad = () => {},
   onOpenMobileAccess = () => {},
@@ -83,7 +95,24 @@ export function createSettingsMenu({
         checked: getRestoreTabs() !== false,
         click: (menuItem) => onRestoreTabsChange(menuItem.checked === true),
       },
+      {
+        // 글 입력칸에서 우클릭하면 바로 붙여넣을지(기본 켜짐). 끄면 입력칸의 우클릭은 아무 일도 하지 않는다. 규칙은 src/lib/rightClickPaste.js.
+        label: '우클릭 붙여넣기',
+        type: 'checkbox',
+        checked: getRightClickPaste() !== false,
+        click: (menuItem) => onRightClickPasteChange(menuItem.checked === true),
+      },
       { type: 'separator' },
+      {
+        label: '드래그 복사',
+        // 저장된 값이 이상하면 읽기 화면만으로 본다.
+        submenu: DRAG_COPY_CHOICES.map(({ mode, label }) => ({
+          label,
+          type: 'radio',
+          checked: normalizeDragCopy(getDragCopy()) === mode,
+          click: () => onDragCopyChange(mode),
+        })),
+      },
       {
         label: '타자기 스크롤',
         // 같은 묶음 안의 radio 항목은 하나만 체크된다. 저장된 값이 이상하면 끔으로 본다.

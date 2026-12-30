@@ -30,6 +30,7 @@ import { DocHistoryModal } from './components/DocHistoryModal.jsx'
 import { LinkCheckModal } from './components/LinkCheckModal.jsx'
 import { MobileAccessModal } from './components/MobileAccessModal.jsx'
 import { isMobileMode } from './lib/mobileMode.js'
+import { DragCopy } from './components/DragCopy.jsx'
 import { CharCountBar } from './components/CharCountBar.jsx'
 import { NowPlayingBar } from './components/NowPlayingBar.jsx'
 import { useAudioPlayer } from './components/useAudioPlayer.js'
@@ -635,6 +636,7 @@ export default function App() {
         )}
       </main>
       <Magnifier />
+      {!mobile && <DragCopy />}
       {shortcutModalOpen && <ShortcutSettingsModal onClose={() => setShortcutModalOpen(false)} />}
       {docCheckOpen && <DocCheckModal onClose={() => setDocCheckOpen(false)} />}
       {docHistoryOpen && <DocHistoryModal onClose={() => setDocHistoryOpen(false)} />}

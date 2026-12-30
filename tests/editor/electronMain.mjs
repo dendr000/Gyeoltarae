@@ -79,6 +79,19 @@ app.whenReady().then(async () => {
     await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at })
   }
 
+  // 왼쪽 단추를 누른 채 끌어서 놓는다.
+  async function drag(x1, y1, x2, y2) {
+    const at = { button: 'left', clickCount: 1 }
+    await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x1, y: y1 })
+    await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: x1, y: y1, ...at })
+    await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x2, y: y2, button: 'left', buttons: 1 })
+    await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x2, y: y2, ...at })
+  }
+
+  async function doubleClick(x, y) {
+    for (const clickCount of [1, 2]) for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount })
+  }
+
   async function step(s) {
     const [kind, value] = typeof s === 'string' ? ['press', s] : Object.entries(s)[0]
     if (kind === 'press') await press(value)
@@ -90,6 +103,8 @@ app.whenReady().then(async () => {
     } else if (kind === 'compose') await cdp('Input.imeSetComposition', { text: value, selectionStart: value.length, selectionEnd: value.length })
     else if (kind === 'commit' || kind === 'paste') await cdp('Input.insertText', { text: value })
     else if (kind === 'at') await click(...value)
+    else if (kind === 'drag') await drag(...value)
+    else if (kind === 'double') await doubleClick(...value)
     else if (kind === 'right') await click(...value, 'right')
     else if (kind === 'cell' || kind === 'shiftCell' || kind === 'rightCell') {
       // 표 편집기의 칸(행:열). 누르는 자리는 누르기 직전의 화면에서 잰다.
@@ -111,6 +126,7 @@ app.whenReady().then(async () => {
       if (!point) throw new Error(`누를 것이 없음: ${value}`)
       await click(...point)
     } else if (kind === 'store') await js(`{ const s = window.editorTest.state().getState(); s[${JSON.stringify(value[0])}](...${JSON.stringify(value.slice(1))}) }`)
+    else if (kind === 'clip') await js(`window.editorTest.setClip(${JSON.stringify(value)})`)
     else if (kind === 'open') await js(`window.editorTest.state().setState(${JSON.stringify(value)})`)
     else throw new Error(`모르는 동작: ${kind}`)
     await settle()

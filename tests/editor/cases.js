@@ -1,6 +1,6 @@
 // Copyright (c) dendr000. MIT License.
 // 편집창 시험 목록. start 의 ¦ 는 커서, «…» 는 선택한 글이다. 기대하는 결과는 expected.json 에 있다(갱신 방법: editorKeys.test.js).
-// 동작: '키 이름' | { type: 한 글자씩 치기 } | { compose, commit: 한글 조합과 확정 } | { paste } | { click: 단추 글자 } | { at: [x, y] } | { right: [x, y] 우클릭 } | { cell·shiftCell·rightCell: [행, 열] 표 편집기 칸 누르기 } | { region: 영역 확대창 } | { rightInRegion: [x, y] } | { store: [동작, ...값] } | { open: 상태 바꾸기 }
+// 동작: '키 이름' | { type: 한 글자씩 치기 } | { compose, commit: 한글 조합과 확정 } | { paste } | { click: 단추 글자 } | { at: [x, y] } | { right: [x, y] 우클릭 } | { drag: [x1, y1, x2, y2] } | { double: [x, y] } | { cell·shiftCell·rightCell: [행, 열] 표 편집기 칸 누르기 } | { region: 영역 확대창 } | { rightInRegion: [x, y] } | { store: [동작, ...값] } | { open: 상태 바꾸기 }
 const type = (text) => ({ type: text })
 const click = (text) => ({ click: text })
 const c = (name, start, steps, more = {}) => ({ name, start, steps, ...more })
@@ -10,6 +10,8 @@ const long = Array.from({ length: 80 }, (_, i) => `줄 ${i + 1}`).join('\n')
 
 const rows = Array.from({ length: 12 }, (_, i) => `||${i}가||${i}나||`).join('\n')
 const cells = { record: ['표칸'] }
+
+const copied = (dragCopy) => ({ record: ['클립보드'], clipboard: '전에 복사한 글', state: { dragCopy } })
 
 const music = { state: { imageIndex: Object.fromEntries(['밤', '가을', '바다', '밤바다'].map((name) => [name, { name, kind: 'audio' }])) } }
 const list = (caret) => `{{{#!재생목록 여름 | 반복\n[[파일:밤]]\n[[파일:바${caret}다|반복]]\n[[파일:옛 노래]]\n}}}`
@@ -287,6 +289,21 @@ export const CASES = [
   c('우클릭: 표에서 고른 범위 안을 누르면 여러 칸에 나눠 붙는다', `${rows}¦`, [click('표'), { cell: [1, 0] }, { shiftCell: [2, 1] }, { rightCell: [2, 1] }], { ...cells, clipboard: 'ㄱ\tㄴ\r\nㄷ\tㄹ\r\n' }),
   c('우클릭: 고른 범위 안을 눌러도 복사한 글이 없으면 그대로', `${rows}¦`, [click('표'), { cell: [1, 0] }, { shiftCell: [2, 1] }, { rightCell: [2, 1] }], cells),
   c('우클릭: 한 줄 칸에서 고른 글은 줄바꿈만 붙여도 그대로', '||가나||다||¦', [click('표'), { cell: [0, 0] }, 'Ctrl+A', { rightCell: [0, 0] }], { ...cells, clipboard: '\r\n' }),
+
+  c('우클릭: 설정에서 끄면 붙지 않는다', '가나\n다라¦', [{ right: [66, 96] }], { clipboard: 'X', state: { rightClickPaste: false } }),
+  c('우클릭: 설정에서 끄면 표의 고른 범위 안도 그대로', `${rows}¦`, [click('표'), { cell: [1, 0] }, { shiftCell: [2, 1] }, { rightCell: [2, 1] }], { ...cells, clipboard: 'X', state: { rightClickPaste: false } }),
+
+  // 드래그 복사. 읽기 화면 흉내는 y=632 에 "alpha beta"(x=2 부터)가 있다.
+  c('드래그 복사: 읽기 화면에서 드래그하면 복사된다', '가¦', [{ drag: [1, 632, 300, 632] }], copied('viewer')),
+  c('드래그 복사: 읽기 화면에서 더블클릭한 낱말도 복사된다', '가¦', [{ double: [8, 632] }], copied('viewer')),
+  c('드래그 복사: 고른 글을 그냥 클릭하면 다시 복사하지 않는다', '가¦', [{ double: [8, 632] }, { clip: '새 글' }, { at: [8, 632] }], copied('viewer')),
+  c('드래그 복사: 고른 글이 없는 클릭은 복사하지 않는다', '가¦', [{ at: [8, 632] }], copied('viewer')),
+  c('드래그 복사: 읽기 화면만일 때 편집창 드래그는 복사하지 않는다', '가나다¦', [{ drag: [66, 96, 300, 96] }], copied('viewer')),
+  c('드래그 복사: 편집창까지로 바꾸면 편집창도 복사된다', '가나다¦', [{ drag: [66, 96, 300, 96] }], copied('all')),
+  c('드래그 복사: 빈 칸뿐인 글은 복사하지 않는다', '    \n가¦', [{ drag: [65, 96, 300, 96] }], copied('all')),
+  c('드래그 복사: 줄 번호 여백을 끌면 복사하지 않는다', '«가나다»', [{ drag: [20, 96, 30, 96] }], copied('all')),
+  c('드래그 복사: 키보드로 고른 글은 복사하지 않는다', '가나다¦', ['Ctrl+A'], copied('all')),
+  c('드래그 복사: 끄면 복사하지 않는다', '가¦', [{ drag: [1, 632, 300, 632] }], copied('off')),
 
   // 줄 강조와 줄 번호
   c('줄 여백을 누르면 줄이 강조된다', '가\n나\n다¦', [{ at: [20, 125] }]),

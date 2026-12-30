@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import '../../src/index.css'
 import '../../src/App.css'
+import { DragCopy } from '../../src/components/DragCopy.jsx'
 import { EditorPane } from '../../src/components/EditorPane.jsx'
 import { openRegion } from '../../src/lib/magnifierRegion.js'
 import { installRightClickPaste } from '../../src/lib/rightClickPaste.js'
@@ -61,9 +62,17 @@ let clip = '' // 가짜 클립보드. 진짜 클립보드(쓰는 사람이 복�
 
 Object.defineProperty(navigator, 'clipboard', { value: { readText: async () => clip, writeText: async (text) => { clip = text } } })
 // 진짜 앱에서는 메인 프로세스(clipboard:paste)가 하는 일
-installRightClickPaste(document, () => async (singleLine) => {
+const fakePaste = async (singleLine) => {
   if (hasPasteText(clip, singleLine)) document.execCommand('insertText', false, clip)
-})
+}
+installRightClickPaste(document, () => (useAppStore.getState().rightClickPaste ? fakePaste : null))
+const execCommand = document.execCommand.bind(document)
+document.execCommand = (command, ...rest) => {
+  if (command !== 'copy') return execCommand(command, ...rest)
+  const el = document.activeElement
+  clip = el?.tagName === 'TEXTAREA' ? el.value.slice(el.selectionStart, el.selectionEnd) : getSelection().toString()
+  return true
+}
 const root = createRoot(document.getElementById('root'))
 
 // App.jsx 가 편집창을 쓰는 모양과 같다.
@@ -74,6 +83,12 @@ function Page() {
   return (
     <div className="app-content" style={{ width: 900, height: 600, display: 'flex' }}>
       <EditorPane text={rawText} onChange={updateText} disabled={!openPath} />
+      {/* 읽기 화면 흉내(드래그 복사 시험). 편집창 오른쪽 아래에 띄운다. */}
+      <div className="viewer-scroll" style={{ position: 'fixed', left: 0, top: 620, width: 400, height: 60, font: '16px/24px monospace' }}>
+        <div>alpha beta</div>
+        <button type="button">누름</button>
+      </div>
+      <DragCopy />
     </div>
   )
 }
@@ -165,6 +180,9 @@ window.editorTest = {
     }
   },
   state: () => useAppStore,
+  setClip(text) {
+    clip = text
+  },
   cellPoint([r, c]) {
     const box = document.querySelector(`[data-cell="${r}:${c}"] input`).getBoundingClientRect()
     return [box.left + box.width / 2, box.top + box.height / 2]
@@ -199,6 +217,7 @@ window.editorTest = {
     if (extra.includes('각주상자위치')) out.각주상자위치 = Math.round(document.querySelector('.footnote-edit-box').getBoundingClientRect().top)
     if (extra.includes('배경')) out.배경 = [...document.querySelectorAll('.editor-highlight-backdrop > div')].map((d) => `${d.className}: ${d.innerHTML}`)
     if (extra.includes('추천설정')) out.추천설정 = s.snippetSuggestEnabled
+    if (extra.includes('클립보드')) out.클립보드 = [clip, document.querySelector('.drag-copy-notice')?.textContent ?? '안내 없음']
     if (extra.includes('표칸')) out.표칸 = [...document.querySelectorAll('.table-editor-grid tr')].map((tr) => [...tr.querySelectorAll('td[data-cell] input')].map((input) => input.value).join(' / ')).filter(Boolean)
     if (extra.includes('찾은글')) out.찾은글 = [...(CSS.highlights.get('find-current') ?? [])].map((r) => r.toString())
     return out
