@@ -119,6 +119,7 @@ export function createDocuments(set, get, { saving }) {
       const api = getApi()
       // 폴더에 "새 폴더 구성"이 설정돼 있으면(lib/folderScaffold.js) 새 폴더 안에 그 문서들을 만들고 첫 문서를 연다.
       const scaffoldFiles = (await api.readFolderScaffold?.(dirPath)) ?? []
+      const startContents = scaffoldFiles.length > 0 ? ((await api.readFolderScaffoldContents?.(dirPath)) ?? {}) : {}
       const folderPath = await api.createFolder(dirPath, name)
       if (scaffoldFiles.length === 0) {
         await get().refreshTree()
@@ -129,6 +130,8 @@ export function createDocuments(set, get, { saving }) {
         for (const docName of scaffoldFiles) {
           const filePath = await api.createFile(folderPath, docName)
           if (firstPath === null) firstPath = filePath
+          // 설정에 시작 글이 적힌 문서는 기본 분류 줄 대신 그 글로 시작한다(lib/folderScaffold.js).
+          if (Object.hasOwn(startContents, docName)) await api.writeFile(filePath, startContents[docName])
           await writeAutoCategoryTags(api, filePath, folderPath)
         }
       } finally {

@@ -31,6 +31,7 @@ const LOCAL_RESULTS = {
   answerBeforeClose: () => undefined,
   chooseWorkspace: () => null,
   readFolderScaffold: () => [],
+  readFolderScaffoldContents: () => ({}),
   findSnippet: () => null,
   listDocHistory: () => [],
   readDocHistory: () => null,

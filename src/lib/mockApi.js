@@ -424,11 +424,24 @@ export function createMockApi() {
         return []
       }
     },
+    async readFolderScaffoldContents(folderPath) {
+      try {
+        const contents = JSON.parse(sampleDocs[`${folderPath}/${FOLDER_SCAFFOLD_FILE}`] ?? 'null')?.contents
+        if (!contents || typeof contents !== 'object' || Array.isArray(contents)) return {}
+        return Object.fromEntries(Object.entries(contents).filter(([, v]) => typeof v === 'string'))
+      } catch {
+        return {}
+      }
+    },
     async writeFolderScaffold(folderPath, files) {
       const cleaned = [...new Set((files ?? []).map((n) => String(n).trim()).filter(Boolean))]
       const key = `${folderPath}/${FOLDER_SCAFFOLD_FILE}`
       if (cleaned.length === 0) delete sampleDocs[key]
-      else sampleDocs[key] = JSON.stringify({ files: cleaned })
+      else {
+        const all = await this.readFolderScaffoldContents(folderPath)
+        const contents = Object.fromEntries(Object.entries(all).filter(([n]) => cleaned.includes(n)))
+        sampleDocs[key] = JSON.stringify(Object.keys(contents).length > 0 ? { files: cleaned, contents } : { files: cleaned })
+      }
     },
     // 폴더별 순서 목록 파일(_순서.txt) 내용 — electron/fileSystem.js 의 readSnippetOrders 와 같은 모양.
     async readSnippetOrders(workspacePath) {

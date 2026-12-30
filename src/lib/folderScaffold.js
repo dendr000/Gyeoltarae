@@ -5,6 +5,7 @@
 // 설정은 그 폴더 안의 숨김 파일 하나에 { "files": ["01 페르소나", ...] } 로 저장한다 — 폴더를 옮기거나 이름을 바꿔도
 // 설정이 같이 따라가도록. 설정이 있는 폴더 바로 아래에 만드는 폴더에만 적용되고(더 아래 폴더로는 이어지지 않는다),
 // 소설·웹툰·만화 폴더의 내장 작품 구성은 이 설정과 별개다.
+// 문서별 시작 글은 { "contents": { "02 유저노트": "..." } } 로 덧붙인다(설정 파일을 직접 고친다). 적힌 문서는 기본 분류 줄 없이 그 글로 시작한다.
 // (electron/fileSystem.js 의 FOLDER_SCAFFOLD_FILE_NAME 과 같은 이름이어야 하며 시험이 확인한다.)
 export const FOLDER_SCAFFOLD_FILE = '.wikidesk-folder-scaffold.json'
 

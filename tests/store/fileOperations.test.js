@@ -271,3 +271,18 @@ describe('이미 있는 이름으로 바꾸기', () => {
     expect(await api.readFile(b)).toBe('나의 글')
   })
 })
+
+describe('새 폴더 구성의 문서별 시작 글', () => {
+  it('시작 글이 적힌 문서는 그 글 그대로(빈 글이면 빈 문서), 적히지 않은 문서는 기본 분류 줄로 시작한다', async () => {
+    const { store, api } = await freshStore()
+    await store.getState().createFolder(ROOT, '챗')
+    const base = `${ROOT}/챗`
+    await api.writeFile(`${base}/.wikidesk-folder-scaffold.json`, JSON.stringify({ files: ['a', 'b', 'c'], contents: { a: '', b: '#규칙\n{{char}}\n' } }))
+
+    await store.getState().createFolder(base, '작품')
+
+    expect(await api.readFile(`${base}/작품/a.md`)).toBe('')
+    expect(await api.readFile(`${base}/작품/b.md`)).toBe('#규칙\n{{char}}\n')
+    expect(await api.readFile(`${base}/작품/c.md`)).toContain('[[분류:]]')
+  })
+})

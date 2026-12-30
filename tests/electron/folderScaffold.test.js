@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { FOLDER_SCAFFOLD_FILE_NAME, readFolderScaffold, scanTree, writeFolderScaffold } from '../../electron/fileSystem.js'
+import { FOLDER_SCAFFOLD_FILE_NAME, readFolderScaffold, readFolderScaffoldContents, scanTree, writeFolderScaffold } from '../../electron/fileSystem.js'
 import { FOLDER_SCAFFOLD_FILE } from '../../src/lib/folderScaffold.js'
 
 let root
@@ -53,6 +53,21 @@ describe('폴더 새 폴더 구성 설정 파일', () => {
   it('중복·빈 이름은 저장하지 않는다', () => {
     writeFolderScaffold(root, ['a', 'a', ' ', 'b'])
     expect(readFolderScaffold(root)).toEqual(['a', 'b'])
+  })
+
+  it('문서별 시작 글을 읽고, 목록을 다시 저장해도 남은 문서의 글은 지켜진다', () => {
+    const file = path.join(root, FOLDER_SCAFFOLD_FILE_NAME)
+    fs.writeFileSync(file, JSON.stringify({ files: ['a', 'b'], contents: { a: '', b: '글\n', c: 5 } }))
+    expect(readFolderScaffoldContents(root)).toEqual({ a: '', b: '글\n' })
+    writeFolderScaffold(root, ['b', 'd'])
+    expect(readFolderScaffold(root)).toEqual(['b', 'd'])
+    expect(readFolderScaffoldContents(root)).toEqual({ b: '글\n' })
+  })
+
+  it('시작 글이 없거나 모양이 틀리면 빈 객체', () => {
+    expect(readFolderScaffoldContents(root)).toEqual({})
+    fs.writeFileSync(path.join(root, FOLDER_SCAFFOLD_FILE_NAME), JSON.stringify({ files: ['a'], contents: ['x'] }))
+    expect(readFolderScaffoldContents(root)).toEqual({})
   })
 
   it('설정 파일은 파일 트리에 보이지 않는다', () => {

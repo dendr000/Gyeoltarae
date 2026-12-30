@@ -43,6 +43,7 @@ import {
   readDefaultTemplate,
   writeDefaultTemplate,
   readFolderScaffold,
+  readFolderScaffoldContents,
   writeFolderScaffold,
   ensureSnippet,
   findSnippet,
@@ -765,6 +766,8 @@ ipcMain.handle('defaulttemplate:write', (_event, folderPath, templateName) => {
 ipcMain.handle('folderscaffold:read', (_event, folderPath) => {
   return readFolderScaffold(folderPath)
 })
+
+ipcMain.handle('folderscaffold:readContents', (_event, folderPath) => readFolderScaffoldContents(folderPath))
 
 ipcMain.handle('folderscaffold:write', (_event, folderPath, files) => {
   writeFolderScaffold(folderPath, files)

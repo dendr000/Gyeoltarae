@@ -449,7 +449,20 @@ export function readFolderScaffold(folderPath) {
   }
 }
 
-// 설정을 쓴다. 목록이 비면 설정 파일을 지워서 해제한다.
+// 설정 파일의 "contents"(문서 이름 -> 그 문서의 시작 글). 적힌 문서는 기본 분류 줄 대신 이 글로 시작한다(빈 글이면 빈 문서).
+// 없거나 망가졌으면 빈 객체. 글이 아닌 값은 버린다.
+export function readFolderScaffoldContents(folderPath) {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(folderPath, FOLDER_SCAFFOLD_FILE_NAME), 'utf-8'))
+    const contents = data?.contents
+    if (!contents || typeof contents !== 'object' || Array.isArray(contents)) return {}
+    return Object.fromEntries(Object.entries(contents).filter(([, v]) => typeof v === 'string'))
+  } catch {
+    return {}
+  }
+}
+
+// 설정을 쓴다. 목록이 비면 설정 파일을 지워서 해제한다. 이름이 남아 있는 문서의 시작 글(contents)은 그대로 둔다.
 export function writeFolderScaffold(folderPath, files) {
   const cleaned = [...new Set((files ?? []).map((n) => String(n).trim()).filter(Boolean))]
   const file = path.join(folderPath, FOLDER_SCAFFOLD_FILE_NAME)
@@ -457,7 +470,9 @@ export function writeFolderScaffold(folderPath, files) {
     fs.rmSync(file, { force: true })
     return
   }
-  writeFileWhole(file, `${JSON.stringify({ files: cleaned }, null, 2)}\n`)
+  const contents = Object.fromEntries(Object.entries(readFolderScaffoldContents(folderPath)).filter(([n]) => cleaned.includes(n)))
+  const data = Object.keys(contents).length > 0 ? { files: cleaned, contents } : { files: cleaned }
+  writeFileWhole(file, `${JSON.stringify(data, null, 2)}\n`)
 }
 
 // 각 상용구 폴더의 순서 목록 파일(추천 팝업의 후보 순서를 정함)의 내용 — { 폴더 이름: 글 }. 파일이 없는
