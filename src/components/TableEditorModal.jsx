@@ -421,7 +421,9 @@ export function TableEditorModal({ initialRows, initialHeaderRow, onCancel, onCo
 
     if (!cells) {
       try {
-        const text = await navigator.clipboard.readText()
+        // 엑셀은 끝에 줄바꿈을 하나 더 붙인다. 그대로 나누면 빈 줄이 생겨 아래 칸이 지워진다.
+        const text = (await navigator.clipboard.readText()).replace(/\r?\n$/, '')
+        if (text === '') return
         cells = text.split(/\r?\n/).map((line) => line.split('\t').map((text) => ({ text, bg: '', color: '', align: '', bold: false })))
       } catch {
         return
@@ -780,7 +782,15 @@ export function TableEditorModal({ initialRows, initialHeaderRow, onCancel, onCo
                           if (e.shiftKey) {
                             e.preventDefault()
                             selectCell(r, c, true)
+                          } else if (e.button === 2 && isMultiCell && inRange(r, c)) {
+                            e.preventDefault() // 칸에 포커스가 가면 고른 범위가 풀린다
                           }
+                        }}
+                        // 고른 범위 안의 우클릭은 Ctrl+V 처럼 여러 칸에 나눠 붙인다. 그 밖의 칸은 lib/rightClickPaste.js 가 붙인다.
+                        onContextMenu={(e) => {
+                          if (e.button !== 2 || e.shiftKey || !isMultiCell || !inRange(r, c)) return
+                          e.preventDefault()
+                          handlePaste()
                         }}
                       >
                         <input

@@ -19,6 +19,7 @@ import { createCloseGuard } from './closeGuard.js'
 import { attachNavigationGuard } from './navigationGuard.js'
 import { createWindowRegistry } from './windowRegistry.js'
 import { cascadeBounds, planStartupWindows, serializeWindows, windowTitle } from './windowSession.js'
+import { hasPasteText } from '../shared/clipboardPaste.js'
 import { normalizeMagnifierSize } from '../shared/magnifier.js'
 import { normalizeTypewriterZone } from '../shared/typewriterZone.js'
 import {
@@ -631,8 +632,11 @@ ipcMain.handle('clipboard:writeText', (_event, text) => {
   if (typeof text !== 'string' || text.length > 100000) throw new Error('복사할 수 없는 값입니다')
   clipboard.writeText(text)
 })
-// 우클릭 붙여넣기용 읽기. 앱 창에서만 쓰며 폰 허용 목록에는 없다.
-ipcMain.handle('clipboard:readText', () => clipboard.readText())
+// 우클릭 붙여넣기: 포커스된 칸에 Ctrl+V 와 똑같이 붙인다. 앱 창에서만 쓰며 폰 허용 목록에는 없다.
+ipcMain.handle('clipboard:paste', async (event, singleLine) => {
+  // readText() 는 Promise 를 돌려준다(Electron 44).
+  if (hasPasteText(await clipboard.readText(), singleLine === true)) event.sender.paste()
+})
 
 // 화면이 시작할 때 읽는 설정(메뉴 "설정"에서 바꾼 값). 아직 저장된 것이 없으면 꺼짐(false)이다.
 ipcMain.handle('settings:get', () => readSettings())

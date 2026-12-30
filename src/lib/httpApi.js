@@ -45,7 +45,7 @@ const EVENT_NAMES = ['onBeforeClose', 'onWatchEvent', 'onSettingsChanged', 'onMe
 const REJECTED_NAMES = [
   'writeFile', 'createFile', 'deleteFile', 'renameFile', 'moveFile', 'createFolder', 'ensureCategoryPage', 'ensureDataEntry', 'writeAutoCategory', 'writeDefaultTemplate',
   'writeFolderScaffold', 'ensureSnippet', 'updateDict', 'ensureTemplate', 'importImage', 'renameImage', 'importImageData',
-  'getMobileStatus', 'setMobileEnabled', 'setMobilePort', 'getMobileToken', 'newMobileToken', 'copyText', 'readClipboardText',
+  'getMobileStatus', 'setMobileEnabled', 'setMobilePort', 'getMobileToken', 'newMobileToken', 'copyText', 'pasteClipboard',
 ]
 
 export function createHttpApi({ fetchImpl = (...a) => fetch(...a), baseUrl = '', getToken, onUnauthorized = () => {} }) {

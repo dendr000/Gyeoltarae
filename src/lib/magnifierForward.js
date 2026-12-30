@@ -35,19 +35,23 @@ export function dispatchMouse(target, type, point, original, extra = {}) {
 }
 
 // 입력 칸을 눌렀을 때 진짜 마우스라면 캐럿이 그 글자 사이로 가므로, 가능하면 같은 자리에 캐럿을 둔다.
-function placeCaret(target, point) {
+// 고른 글 위를 우클릭하면 진짜 마우스처럼 고른 채로 둔다.
+function placeCaret(target, point, button) {
   if (target.tagName !== 'TEXTAREA' && target.tagName !== 'INPUT') return
   const position = document.caretPositionFromPoint?.(point.x, point.y)
-  if (position && position.offsetNode === target) target.setSelectionRange(position.offset, position.offset)
+  if (!position || position.offsetNode !== target) return
+  const { selectionStart: start, selectionEnd: end } = target
+  if (button === 2 && start < end && position.offset >= start && position.offset <= end) return
+  target.setSelectionRange(position.offset, position.offset)
 }
 
-// mousedown 을 보낸 뒤 진짜 마우스처럼 포커스를 옮긴다(왼쪽 버튼만). 눌러진 곳이나 그 조상 중 포커스를 받을 수 있는 요소로 옮기고, 없으면 그대로 둔다.
+// mousedown 을 보낸 뒤 진짜 마우스처럼 포커스를 옮긴다(왼쪽·오른쪽 버튼). 눌러진 곳이나 그 조상 중 포커스를 받을 수 있는 요소로 옮기고, 없으면 그대로 둔다.
 export function focusLikeClick(target, point, event) {
-  if (event.defaultPrevented || event.button !== 0) return
+  if (event.defaultPrevented || (event.button !== 0 && event.button !== 2)) return
   const focusable = target.closest?.(FOCUSABLE)
   if (!focusable) return
   focusable.focus()
-  placeCaret(focusable, point)
+  placeCaret(focusable, point, event.button)
 }
 
 // 확대창 안의 마우스 오버를 진짜 요소에 전달한다. 요소가 바뀔 때마다 이전 요소에 mouseout, 새 요소에 mouseover 를 보낸다(React 의 onMouseEnter 등이 이걸로 동작한다).

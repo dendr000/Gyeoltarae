@@ -72,8 +72,8 @@ app.whenReady().then(async () => {
     await cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...base })
   }
 
-  async function click(x, y) {
-    const at = { x, y, button: 'left', clickCount: 1 }
+  async function click(x, y, button = 'left', modifiers = 0) {
+    const at = { x, y, button, modifiers, clickCount: 1 }
     await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
     await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', ...at })
     await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at })
@@ -90,6 +90,13 @@ app.whenReady().then(async () => {
     } else if (kind === 'compose') await cdp('Input.imeSetComposition', { text: value, selectionStart: value.length, selectionEnd: value.length })
     else if (kind === 'commit' || kind === 'paste') await cdp('Input.insertText', { text: value })
     else if (kind === 'at') await click(...value)
+    else if (kind === 'right') await click(...value, 'right')
+    else if (kind === 'cell' || kind === 'shiftCell' || kind === 'rightCell') {
+      // 표 편집기의 칸(행:열). 누르는 자리는 누르기 직전의 화면에서 잰다.
+      const point = await js(`window.editorTest.cellPoint(${JSON.stringify(value)})`)
+      await click(...point, kind === 'rightCell' ? 'right' : 'left', kind === 'shiftCell' ? MODIFIERS.Shift : 0)
+    } else if (kind === 'region') await js(`window.editorTest.openRegion(${JSON.stringify(value)})`)
+    else if (kind === 'rightInRegion') await click(...(await js(`window.editorTest.regionPoint(${JSON.stringify(value)})`)), 'right')
     else if (kind === 'click') {
       // 글자가 들어 있는(또는 도움말이 그 말로 시작하는) 단추·후보를 진짜 마우스로 누른다.
       const point = await js(`(() => {

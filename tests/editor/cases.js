@@ -1,12 +1,15 @@
 // Copyright (c) dendr000. MIT License.
 // 편집창 시험 목록. start 의 ¦ 는 커서, «…» 는 선택한 글이다. 기대하는 결과는 expected.json 에 있다(갱신 방법: editorKeys.test.js).
-// 동작: '키 이름' | { type: 한 글자씩 치기 } | { compose, commit: 한글 조합과 확정 } | { paste } | { click: 단추 글자 } | { at: [x, y] } | { store: [동작, ...값] } | { open: 상태 바꾸기 }
+// 동작: '키 이름' | { type: 한 글자씩 치기 } | { compose, commit: 한글 조합과 확정 } | { paste } | { click: 단추 글자 } | { at: [x, y] } | { right: [x, y] 우클릭 } | { cell·shiftCell·rightCell: [행, 열] 표 편집기 칸 누르기 } | { region: 영역 확대창 } | { rightInRegion: [x, y] } | { store: [동작, ...값] } | { open: 상태 바꾸기 }
 const type = (text) => ({ type: text })
 const click = (text) => ({ click: text })
 const c = (name, start, steps, more = {}) => ({ name, start, steps, ...more })
 const sql = (inside) => `글\n\`\`\`sql\n${inside}\n\`\`\`\n끝`
 const yml = (inside) => `\`\`\`yml\n${inside}\n\`\`\``
 const long = Array.from({ length: 80 }, (_, i) => `줄 ${i + 1}`).join('\n')
+
+const rows = Array.from({ length: 12 }, (_, i) => `||${i}가||${i}나||`).join('\n')
+const cells = { record: ['표칸'] }
 
 const music = { state: { imageIndex: Object.fromEntries(['밤', '가을', '바다', '밤바다'].map((name) => [name, { name, kind: 'audio' }])) } }
 const list = (caret) => `{{{#!재생목록 여름 | 반복\n[[파일:밤]]\n[[파일:바${caret}다|반복]]\n[[파일:옛 노래]]\n}}}`
@@ -272,6 +275,18 @@ export const CASES = [
   c('재생목록: 빼기, 그리고 되돌리기', `앞\n${list('¦')}\n뒤`, [click('재생목록'), click('목록에서 빼기'), click('적용'), 'Ctrl+Z'], music),
   c('재생목록: 취소하면 그대로', list('¦'), [click('재생목록'), click('목록에서 빼기'), 'Escape'], music),
   c('재생목록: 곡이 없으면 넣을 수 없다', '¦', [click('재생목록'), type('a'), 'Enter'], music),
+
+  // 우클릭 붙여넣기(clipboard 는 가짜 클립보드). 첫 줄 글자는 x=66 부터, y=96 쯤이다.
+  c('우클릭: 누른 자리에 붙는다', '가나\n다라¦', [{ right: [66, 96] }], { clipboard: 'X' }),
+  c('우클릭: 고른 글이 바뀌고 되돌릴 수 있다', '«가나다»\n라', [{ right: [74, 96] }, 'Ctrl+Z'], { clipboard: 'X' }),
+  c('우클릭: 줄 번호 여백에서는 아무 일도 없다', '가\n나\n다¦', [{ right: [20, 125] }], { clipboard: 'X' }),
+  c('우클릭: 영역 확대창 안에서도 누른 자리에 붙는다', '가나\n다라¦', [{ region: { x: 60, y: 80, width: 200, height: 100 } }, { rightInRegion: [66, 96] }], { clipboard: 'X' }),
+  c('우클릭: 창 가운데의 글을 확대해도 누른 자리에 붙는다', `${long}¦`, [{ store: ['requestEditorJump', 0] }, { region: { x: 60, y: 300, width: 400, height: 200 } }, { rightInRegion: [66, 336] }], { clipboard: 'X' }),
+  c('우클릭: 확대창에서 고른 글 위를 누르면 그 글이 바뀐다', '«가나다»\n라', [{ region: { x: 60, y: 80, width: 200, height: 100 } }, { rightInRegion: [80, 96] }], { clipboard: 'X' }),
+  c('우클릭: 표에서 범위를 고른 뒤 다른 칸을 눌러도 그 칸에 붙는다', `${rows}¦`, [click('표'), { cell: [0, 0] }, { shiftCell: [1, 1] }, { rightCell: [6, 1] }], { ...cells, clipboard: 'X' }),
+  c('우클릭: 표에서 고른 범위 안을 누르면 여러 칸에 나눠 붙는다', `${rows}¦`, [click('표'), { cell: [1, 0] }, { shiftCell: [2, 1] }, { rightCell: [2, 1] }], { ...cells, clipboard: 'ㄱ\tㄴ\r\nㄷ\tㄹ\r\n' }),
+  c('우클릭: 고른 범위 안을 눌러도 복사한 글이 없으면 그대로', `${rows}¦`, [click('표'), { cell: [1, 0] }, { shiftCell: [2, 1] }, { rightCell: [2, 1] }], cells),
+  c('우클릭: 한 줄 칸에서 고른 글은 줄바꿈만 붙여도 그대로', '||가나||다||¦', [click('표'), { cell: [0, 0] }, 'Ctrl+A', { rightCell: [0, 0] }], { ...cells, clipboard: '\r\n' }),
 
   // 줄 강조와 줄 번호
   c('줄 여백을 누르면 줄이 강조된다', '가\n나\n다¦', [{ at: [20, 125] }]),

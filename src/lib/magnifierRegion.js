@@ -45,7 +45,12 @@ export function openRegion({ rect }) {
     const target = pickTarget(point, host)
     if (!target) return
     const event = dispatchMouse(target, type, point, e)
-    if (type === 'mousedown') focusLikeClick(target, point, event)
+    if (type === 'mousedown') {
+      // 확대창이 원래 글을 덮고 있으면 캐럿 자리를 찾을 때 확대창이 잡히므로 잠깐 비켜 준다.
+      host.style.pointerEvents = 'none'
+      focusLikeClick(target, point, event)
+      host.style.pointerEvents = ''
+    }
     if (type === 'contextmenu') e.preventDefault()
   }
   const onMove = (e) => {

@@ -111,11 +111,22 @@ describe('focusLikeClick', () => {
     expect(plain.focused).toBe(false)
   })
 
-  it('앱이 mousedown 을 막았거나(defaultPrevented) 왼쪽 버튼이 아니면 옮기지 않는다', () => {
+  it('앱이 mousedown 을 막았거나(defaultPrevented) 왼쪽·오른쪽 버튼이 아니면 옮기지 않는다', () => {
     const input = fakeElement('input', { focusable: true })
     focusLikeClick(input, point, { defaultPrevented: true, button: 0 })
-    focusLikeClick(input, point, { defaultPrevented: false, button: 2 })
+    focusLikeClick(input, point, { defaultPrevented: false, button: 1 })
     expect(input.focused).toBe(false)
+  })
+
+  it('우클릭도 눌린 자리로 옮기되, 고른 글 위라면 고른 채로 둔다', () => {
+    const press = (offset) => {
+      const textarea = Object.assign(fakeElement('textarea', { focusable: true, tag: 'TEXTAREA' }), { selectionStart: 2, selectionEnd: 5 })
+      document.caretPositionFromPoint = () => ({ offsetNode: textarea, offset })
+      focusLikeClick(textarea, point, { defaultPrevented: false, button: 2 })
+      return textarea.selection
+    }
+    expect(press(7)).toEqual([7, 7])
+    expect(press(3)).toBeNull()
   })
 
   it('입력 칸이면 눌린 글자 사이로 캐럿을 둔다', () => {

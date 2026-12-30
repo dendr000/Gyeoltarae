@@ -409,6 +409,7 @@ export function EditorPane({ text: rawText, onChange, disabled }) {
             const hit = gutterHit(e)
             if (!hit) return
             e.preventDefault()
+            if (e.button !== 0) return // 우클릭은 아무것도 하지 않는다(붙여넣기도 rightClickPaste.js 가 건너뛴다)
             if (!hit.heading) {
               toggleLineMark(hit.line)
               setGutterHover({ ...hit, on: !hit.on }) // 눌러서 켜졌으면 빈 점 대신 채워진 점이 보이게(마우스를 움직이기 전에도)

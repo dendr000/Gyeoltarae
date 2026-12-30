@@ -6,6 +6,9 @@ import { flushSync } from 'react-dom'
 import '../../src/index.css'
 import '../../src/App.css'
 import { EditorPane } from '../../src/components/EditorPane.jsx'
+import { openRegion } from '../../src/lib/magnifierRegion.js'
+import { installRightClickPaste } from '../../src/lib/rightClickPaste.js'
+import { hasPasteText } from '../../shared/clipboardPaste.js'
 import { buildScopeWordIndex } from '../../src/lib/scopeWords.js'
 import { useAppStore } from '../../src/store/useAppStore.js'
 
@@ -53,6 +56,14 @@ const initial = useAppStore.getState()
 let calls = []
 let answers = []
 let count = 0
+let region = null // { rect, view } 영역 확대창
+let clip = '' // 가짜 클립보드. 진짜 클립보드(쓰는 사람이 복사해 둔 것)는 읽지도 바꾸지도 않는다.
+
+Object.defineProperty(navigator, 'clipboard', { value: { readText: async () => clip, writeText: async (text) => { clip = text } } })
+// 진짜 앱에서는 메인 프로세스(clipboard:paste)가 하는 일
+installRightClickPaste(document, () => async (singleLine) => {
+  if (hasPasteText(clip, singleLine)) document.execCommand('insertText', false, clip)
+})
 const root = createRoot(document.getElementById('root'))
 
 // App.jsx 가 편집창을 쓰는 모양과 같다.
@@ -112,9 +123,12 @@ function popup() {
 }
 
 window.editorTest = {
-  setup({ start, folder = '문서', state = {}, answers: prepared = [], docs = null, disabled = false }) {
+  setup({ start, folder = '문서', state = {}, answers: prepared = [], docs = null, disabled = false, clipboard = '' }) {
     count += 1
     calls = []
+    clip = clipboard
+    region?.view.close()
+    region = null
     answers = [...prepared]
     const { text, start: from, end } = parseMarked(start)
     const record = (name, result) => (...args) => {
@@ -151,6 +165,19 @@ window.editorTest = {
     }
   },
   state: () => useAppStore,
+  cellPoint([r, c]) {
+    const box = document.querySelector(`[data-cell="${r}:${c}"] input`).getBoundingClientRect()
+    return [box.left + box.width / 2, box.top + box.height / 2]
+  },
+  openRegion(rect) {
+    region = { rect, view: openRegion({ rect }) }
+  },
+  // 원래 화면의 점이 확대창 안에서 보이는 자리
+  regionPoint([x, y]) {
+    const { rect, view } = region
+    const panel = view.host.getBoundingClientRect()
+    return [panel.left + ((x - rect.x) / rect.width) * panel.width, panel.top + ((y - rect.y) / rect.height) * panel.height]
+  },
   // 눈에 보이는 결과. 비어 있는 것은 빼서 기록을 짧게 한다.
   result(extra = []) {
     const el = area()
@@ -172,6 +199,7 @@ window.editorTest = {
     if (extra.includes('각주상자위치')) out.각주상자위치 = Math.round(document.querySelector('.footnote-edit-box').getBoundingClientRect().top)
     if (extra.includes('배경')) out.배경 = [...document.querySelectorAll('.editor-highlight-backdrop > div')].map((d) => `${d.className}: ${d.innerHTML}`)
     if (extra.includes('추천설정')) out.추천설정 = s.snippetSuggestEnabled
+    if (extra.includes('표칸')) out.표칸 = [...document.querySelectorAll('.table-editor-grid tr')].map((tr) => [...tr.querySelectorAll('td[data-cell] input')].map((input) => input.value).join(' / ')).filter(Boolean)
     if (extra.includes('찾은글')) out.찾은글 = [...(CSS.highlights.get('find-current') ?? [])].map((r) => r.toString())
     return out
   },
