@@ -51,6 +51,8 @@ export function createSettingsMenu({
   onCountNewlinesChange = () => {},
   getRightClickPaste = () => true,
   onRightClickPasteChange = () => {},
+  getMouseUndo = () => true,
+  onMouseUndoChange = () => {},
   getDragCopy = () => 'viewer',
   onDragCopyChange = () => {},
   onOpenShortcuts = () => {},
@@ -101,6 +103,13 @@ export function createSettingsMenu({
         type: 'checkbox',
         checked: getRightClickPaste() !== false,
         click: (menuItem) => onRightClickPasteChange(menuItem.checked === true),
+      },
+      {
+        // 마우스 뒤로 단추 = 실행 취소, 앞으로 단추 = 다시 실행(기본 켜짐). 규칙은 src/lib/mouseUndo.js.
+        label: '마우스 옆 단추로 실행 취소',
+        type: 'checkbox',
+        checked: getMouseUndo() !== false,
+        click: (menuItem) => onMouseUndoChange(menuItem.checked === true),
       },
       { type: 'separator' },
       {

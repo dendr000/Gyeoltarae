@@ -103,6 +103,7 @@ app.whenReady().then(async () => {
     } else if (kind === 'compose') await cdp('Input.imeSetComposition', { text: value, selectionStart: value.length, selectionEnd: value.length })
     else if (kind === 'commit' || kind === 'paste') await cdp('Input.insertText', { text: value })
     else if (kind === 'at') await click(...value)
+    else if (kind === 'side') await click(300, 300, value) // 마우스 옆 단추: 'back' | 'forward'
     else if (kind === 'drag') await drag(...value)
     else if (kind === 'double') await doubleClick(...value)
     else if (kind === 'right') await click(...value, 'right')

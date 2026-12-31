@@ -228,7 +228,7 @@ function movePathPrefix(oldPath, newPath) {
 export function createMockApi() {
   let workspace = null
   const watchListeners = new Set()
-  let mockSettings = { sortFlip: false, typewriterZone: 0, headingHighlight: true, footnoteColor: true, restoreTabs: true, countNewlines: false, magnifierSize: 'normal', rightClickPaste: true, dragCopy: 'viewer' }
+  let mockSettings = { sortFlip: false, typewriterZone: 0, headingHighlight: true, footnoteColor: true, restoreTabs: true, countNewlines: false, magnifierSize: 'normal', rightClickPaste: true, mouseUndo: true, dragCopy: 'viewer' }
   const settingsListeners = new Set()
   const historyOpenListeners = new Set()
   const linkCheckOpenListeners = new Set()

@@ -1,6 +1,6 @@
 // Copyright (c) dendr000. MIT License.
 // 편집창 시험 목록. start 의 ¦ 는 커서, «…» 는 선택한 글이다. 기대하는 결과는 expected.json 에 있다(갱신 방법: editorKeys.test.js).
-// 동작: '키 이름' | { type: 한 글자씩 치기 } | { compose, commit: 한글 조합과 확정 } | { paste } | { click: 단추 글자 } | { at: [x, y] } | { right: [x, y] 우클릭 } | { drag: [x1, y1, x2, y2] } | { double: [x, y] } | { cell·shiftCell·rightCell: [행, 열] 표 편집기 칸 누르기 } | { region: 영역 확대창 } | { rightInRegion: [x, y] } | { store: [동작, ...값] } | { open: 상태 바꾸기 }
+// 동작: '키 이름' | { type: 한 글자씩 치기 } | { compose, commit: 한글 조합과 확정 } | { paste } | { click: 단추 글자 } | { at: [x, y] } | { right: [x, y] 우클릭 } | { drag: [x1, y1, x2, y2] } | { double: [x, y] } | { side: 'back'·'forward' 마우스 옆 단추 } | { cell·shiftCell·rightCell: [행, 열] 표 편집기 칸 누르기 } | { region: 영역 확대창 } | { rightInRegion: [x, y] } | { store: [동작, ...값] } | { open: 상태 바꾸기 }
 const type = (text) => ({ type: text })
 const click = (text) => ({ click: text })
 const c = (name, start, steps, more = {}) => ({ name, start, steps, ...more })
@@ -12,6 +12,9 @@ const rows = Array.from({ length: 12 }, (_, i) => `||${i}가||${i}나||`).join('
 const cells = { record: ['표칸'] }
 
 const copied = (dragCopy) => ({ record: ['클립보드'], clipboard: '전에 복사한 글', state: { dragCopy } })
+
+const back = { side: 'back' }
+const forward = { side: 'forward' }
 
 const music = { state: { imageIndex: Object.fromEntries(['밤', '가을', '바다', '밤바다'].map((name) => [name, { name, kind: 'audio' }])) } }
 const list = (caret) => `{{{#!재생목록 여름 | 반복\n[[파일:밤]]\n[[파일:바${caret}다|반복]]\n[[파일:옛 노래]]\n}}}`
@@ -304,6 +307,20 @@ export const CASES = [
   c('드래그 복사: 줄 번호 여백을 끌면 복사하지 않는다', '«가나다»', [{ drag: [20, 96, 30, 96] }], copied('all')),
   c('드래그 복사: 키보드로 고른 글은 복사하지 않는다', '가나다¦', ['Ctrl+A'], copied('all')),
   c('드래그 복사: 끄면 복사하지 않는다', '가¦', [{ drag: [1, 632, 300, 632] }], copied('off')),
+
+  // 마우스 옆 단추: 뒤로 = 실행 취소, 앞으로 = 다시 실행
+  c('옆 단추: 뒤로 단추로 되돌린다(Ctrl+Z 와 같음)', '가¦나', [{ paste: 'X' }, 'ArrowRight', { paste: 'Y' }, back]),
+  c('옆 단추: 같은 것을 Ctrl+Z 로', '가¦나', [{ paste: 'X' }, 'ArrowRight', { paste: 'Y' }, 'Ctrl+Z']),
+  c('옆 단추: 앞으로 단추로 다시 실행한다', '가¦나', [{ paste: 'X' }, 'ArrowRight', { paste: 'Y' }, back, back, forward]),
+  c('옆 단추: 되돌릴 것이 없으면 그대로', '가¦나', [back, forward]),
+  c('옆 단추: 찾기 칸에서는 그 칸만 되돌린다', '가¦', [{ paste: 'X' }, 'Ctrl+F', { paste: '나' }, back]),
+  c('옆 단추: 찾기 칸에 되돌릴 것이 없으면 본문도 그대로', '가¦', [{ paste: 'X' }, 'Ctrl+F', back]),
+  c('옆 단추: 찾기 칸에서 헛눌러도 본문의 되돌리기 기록은 남는다', '가¦', [{ paste: 'X' }, 'Ctrl+F', back, 'Escape', back]),
+  c('옆 단추: 찾기 칸에 다시 실행할 것이 없으면 본문도 그대로', '가¦', [{ paste: 'X' }, back, 'Ctrl+F', forward]),
+  c('옆 단추: 표 편집기의 찾기 칸에서 헛눌러도 뒤의 본문은 그대로', '||가||나||¦', [{ paste: ' ' }, click('표'), 'Ctrl+F', back]),
+  c('옆 단추: 표 편집기에서는 표만 되돌린다', '||가||나||¦', [{ paste: ' ' }, click('표'), { cell: [0, 0] }, 'End', { paste: 'X' }, { cell: [0, 1] }, 'End', { paste: 'Y' }, back], cells),
+  c('옆 단추: 표 편집기에서 다시 실행', '||가||나||¦', [click('표'), { cell: [0, 0] }, 'End', { paste: 'X' }, back, forward], cells),
+  c('옆 단추: 설정에서 끄면 그대로', '가¦', [{ paste: 'X' }, back], { state: { mouseUndo: false } }),
 
   // 줄 강조와 줄 번호
   c('줄 여백을 누르면 줄이 강조된다', '가\n나\n다¦', [{ at: [20, 125] }]),

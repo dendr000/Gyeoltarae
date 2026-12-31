@@ -150,6 +150,7 @@ function readSettings() {
     countNewlines: config.countNewlines === true, // 줄바꿈 포함 글자 수는 기본 꺼짐 — 켠(true) 때만 켜짐
     magnifierSize: normalizeMagnifierSize(config.magnifierSize), // 돋보기 크기: small·normal·large·xlarge (그 밖은 보통)
     rightClickPaste: config.rightClickPaste !== false, // 우클릭 붙여넣기는 기본 켜짐 — 꺼 둔(false) 때만 꺼짐
+    mouseUndo: config.mouseUndo !== false, // 마우스 옆 단추로 실행 취소는 기본 켜짐 — 꺼 둔(false) 때만 꺼짐
     dragCopy: normalizeDragCopy(config.dragCopy), // 드래그 복사: off·viewer·all (그 밖은 viewer = 읽기 화면만)
   }
 }
@@ -530,6 +531,11 @@ function buildMenu() {
       getRightClickPaste: () => readSettings().rightClickPaste,
       onRightClickPasteChange: (rightClickPaste) => {
         saveConfig({ ...loadConfig(), rightClickPaste })
+        sendToAll('settings:changed', readSettings())
+      },
+      getMouseUndo: () => readSettings().mouseUndo,
+      onMouseUndoChange: (mouseUndo) => {
+        saveConfig({ ...loadConfig(), mouseUndo })
         sendToAll('settings:changed', readSettings())
       },
       getDragCopy: () => readSettings().dragCopy,

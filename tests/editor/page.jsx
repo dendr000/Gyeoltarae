@@ -8,6 +8,7 @@ import '../../src/App.css'
 import { DragCopy } from '../../src/components/DragCopy.jsx'
 import { EditorPane } from '../../src/components/EditorPane.jsx'
 import { openRegion } from '../../src/lib/magnifierRegion.js'
+import { installMouseUndo } from '../../src/lib/mouseUndo.js'
 import { installRightClickPaste } from '../../src/lib/rightClickPaste.js'
 import { hasPasteText } from '../../shared/clipboardPaste.js'
 import { buildScopeWordIndex } from '../../src/lib/scopeWords.js'
@@ -66,6 +67,7 @@ const fakePaste = async (singleLine) => {
   if (hasPasteText(clip, singleLine)) document.execCommand('insertText', false, clip)
 }
 installRightClickPaste(document, () => (useAppStore.getState().rightClickPaste ? fakePaste : null))
+installMouseUndo(document, () => useAppStore.getState().mouseUndo)
 const execCommand = document.execCommand.bind(document)
 document.execCommand = (command, ...rest) => {
   if (command !== 'copy') return execCommand(command, ...rest)

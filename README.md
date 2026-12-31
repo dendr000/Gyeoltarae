@@ -184,6 +184,7 @@ MediaWiki 계열 위키에서 템플릿 문서를 `{{subst:틀}}`로 한 번만 
 - **이름에 못 쓰는 글자**: 문서·폴더 이름에 `:` `/` `?` 등을 써도 결타래 안에서는 쓴 그대로 보임(디스크에는 `：` `／` `？` 같은 전각 글자로 저장, 예전에는 `_` 로 바뀜). [`docs/features/file-name-chars.md`](docs/features/file-name-chars.md)
 - **음악(mp3) 재생**: 사이드바 "음악" 공간에 mp3 를 넣고 `[[파일:이름]]` 이라고 적으면 재생 막대가 나옴. 다른 탭이나 편집 모드로 가도 이어지고(맨 아래 줄의 막대나 Ctrl+Alt+P 로 멈춤) 폰에서도 재생됨. 한 곡 반복·문서 연속·전체 반복을 고를 수 있고, `[[파일:이름|반복]]` 은 그 곡만 반복함. 도구 모음의 "재생목록" 단추로 원하는 곡만 묶을 수 있음(`{{{#!재생목록 제목 | 반복`). [`docs/features/audio.md`](docs/features/audio.md)
 - **우클릭 붙여넣기**: 글 입력칸에서 우클릭하면 메뉴 없이 바로 붙여넣음(메뉴 "설정"에서 켜고 끔). [`docs/features/right-click-paste.md`](docs/features/right-click-paste.md)
+- **마우스 옆 단추로 실행 취소**: 뒤로 단추는 실행 취소, 앞으로 단추는 다시 실행. 메뉴 "설정"에서 켜고 끔. [`docs/features/mouse-undo.md`](docs/features/mouse-undo.md)
 - **드래그 복사**: 읽기 화면에서 마우스로 글을 고르면 바로 복사됨. 메뉴 "설정"에서 끔·읽기 화면만·편집창까지 중에 고름. [`docs/features/drag-copy.md`](docs/features/drag-copy.md)
 - **이미지 이름 바꾸기·우클릭 메뉴**: 이미지 영역의 이미지를 우클릭하면 문서에 넣기(클립보드 없이 커서 자리에)·문법 복사·이름 바꾸기·삭제 메뉴가 뜸. 이름을 바꾸면 문서에 이미 쓴 `[[파일:옛이름]]` 도 같이 바뀜. [`docs/features/image-rename.md`](docs/features/image-rename.md)
 - **수식 표시**: 모든 문서에서 `\(\sigma ^{2}\)`·`\(x_{i}\)` 처럼 쓰면 뷰어에서 진짜 수식으로 그려짐(`\[ \]`·`$$ $$` 는 큰 수식, 코드블록 안은 제외, 인터넷 불필요). [`docs/features/math-formula.md`](docs/features/math-formula.md)
